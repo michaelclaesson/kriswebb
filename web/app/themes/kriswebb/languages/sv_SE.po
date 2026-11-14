@@ -1,0 +1,155 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Kriswebb 1.0.0\n"
+"Language: sv_SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Main menu"
+msgstr "Huvudmeny"
+
+msgid "Skip to content"
+msgstr "Hoppa till innehåll"
+
+msgid "Menu"
+msgstr "Meny"
+
+#. translators: %s: the user's display name
+msgid "Logged in as %s"
+msgstr "Inloggad som %s"
+
+msgid "Log out"
+msgstr "Logga ut"
+
+msgid "Log in"
+msgstr "Logga in"
+
+msgid "Kriswebb: theme assets are not built. Run \"npm install && npm run build\" in the theme directory."
+msgstr "Kriswebb: temats resurser är inte byggda. Kör \"npm install && npm run build\" i temamappen."
+
+msgid "Footer links"
+msgstr "Sidfotslänkar"
+
+msgid "Footer menu"
+msgstr "Sidfotsmeny"
+
+msgid "Brand colors"
+msgstr "Varumärkesfärger"
+
+msgid "Buttons, links, hover states and the footer follow these colors. Text colors are adjusted automatically so they stay readable (WCAG AA)."
+msgstr "Knappar, länkar, hovertillstånd och sidfoten följer dessa färger. Textfärger justeras automatiskt så att de förblir läsbara (WCAG AA)."
+
+msgid "Primary color"
+msgstr "Primärfärg"
+
+msgid "Used for buttons, links and accents."
+msgstr "Används till knappar, länkar och accenter."
+
+msgid "Secondary color"
+msgstr "Sekundärfärg"
+
+msgid "Used for the footer and as a hover background."
+msgstr "Används till sidfoten och som hoverbakgrund."
+
+msgid "Footer"
+msgstr "Sidfot"
+
+
+msgid "Footer column 1"
+msgstr "Sidfot, kolumn 1"
+
+msgid "Footer column 2"
+msgstr "Sidfot, kolumn 2"
+
+msgid "Basic HTML is allowed."
+msgstr "Enkel HTML är tillåten."
+
+msgid "Copyright text"
+msgstr "Copyrighttext"
+
+
+msgid "No posts yet."
+msgstr "Inga inlägg ännu."
+
+msgid "Previous"
+msgstr "Föregående"
+
+msgid "Next"
+msgstr "Nästa"
+
+msgid "Posts navigation"
+msgstr "Inläggsnavigering"
+
+msgid "Posts"
+msgstr "Inlägg"
+
+msgid "News"
+msgstr "Nyheter"
+
+msgid "Page not found"
+msgstr "Sidan hittades inte"
+
+msgid "The page you are looking for does not exist or has been moved."
+msgstr "Sidan du letar efter finns inte eller har flyttats."
+
+msgid "Go to the start page"
+msgstr "Gå till startsidan"
+
+msgid "Display"
+msgstr "Visning"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "System"
+msgstr "System"
+
+msgid "Light"
+msgstr "Ljust"
+
+msgid "Dark"
+msgstr "Mörkt"
+
+msgid "Contrast"
+msgstr "Kontrast"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "High"
+msgstr "Hög"
+
+msgid "Account menu for %s"
+msgstr "Kontomeny för %s"
+
+msgid "Dark mode logo"
+msgstr "Logotyp för mörkt läge"
+
+msgid "Optional. Shown instead of the logo in dark mode, for example a light version of the logo."
+msgstr "Valfri. Visas i stället för logotypen i mörkt läge, till exempel en ljus version av logotypen."
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Phone:"
+msgstr "Telefon:"
+
+msgid "Email:"
+msgstr "E-post:"
+
+msgid "About this website"
+msgstr "Om webbplatsen"
+
+msgid "This website provides information during disruptions and crises."
+msgstr "Den här webbplatsen ger information vid störningar och kriser."
+
+msgid "Use {year} for the current year and {site_name} for the site name."
+msgstr "Använd {year} för innevarande år och {site_name} för webbplatsens namn."
+
+msgid "Clear a field to hide that part of the footer. The link list is a menu: edit it under Menus (location \"Footer links\")."
+msgstr "Töm ett fält för att dölja den delen av sidfoten. Länklistan är en meny: redigera den under Menyer (plats \"Sidfotslänkar\")."
+
+msgid "Display settings"
+msgstr "Visningsinställningar"

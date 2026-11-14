@@ -1,0 +1,70 @@
+# Production: `docker compose -f compose.prod.yaml up -d --build` (or `make prod`).
+# Needs a .env file (see .env.example). TLS is terminated outside this stack;
+# point your proxy/load balancer at WEB_PORT and send X-Forwarded-Proto.
+name: kriswebb-prod
+
+services:
+  db:
+    image: mariadb:12.3.3
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:?}
+      MARIADB_USER: ${DB_USER:?}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  php:
+    build: { context: ., target: prod }
+    image: kriswebb-php:prod
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      WP_ENV: production
+      DB_HOST: db
+    volumes:
+      - uploads:/var/www/html/web/app/uploads
+      - fastcgi-cache:/var/cache/nginx
+    depends_on:
+      db: { condition: service_healthy }
+
+  setup:
+    image: kriswebb-php:prod
+    command: ["setup"]
+    env_file: .env
+    environment:
+      WP_ENV: production
+      DB_HOST: db
+    volumes:
+      - uploads:/var/www/html/web/app/uploads
+    depends_on:
+      db: { condition: service_healthy }
+      php: { condition: service_started }
+    restart: "no"
+
+  nginx:
+    build: { context: ., target: nginx-prod }
+    restart: unless-stopped
+    environment:
+      APP_SKIP_CACHE: "0"
+      APP_STATIC_EXPIRES: 7d
+      APP_HASHED_EXPIRES: 1y
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - uploads:/var/www/html/web/app/uploads:ro
+      - fastcgi-cache:/var/cache/nginx
+    depends_on:
+      php: { condition: service_started }
+      setup: { condition: service_completed_successfully }
+
+volumes:
+  db-data:
+  uploads:
+  fastcgi-cache:

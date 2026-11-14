@@ -1,0 +1,23 @@
+<?php
+/**
+ * Single post.
+ *
+ * @package Kriswebb
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+get_header();
+
+while ( have_posts() ) {
+	the_post();
+	?>
+	<article <?php post_class( 'container' ); ?>>
+		<h1 class="page-title"><?php the_title(); ?></h1>
+		<p class="post-card__meta"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time></p>
+		<div class="entry-content"><?php the_content(); ?></div>
+	</article>
+	<?php
+}
+
+get_footer();

@@ -1,0 +1,88 @@
+# Development: `docker compose up --build` (or `make dev`).
+# Code is bind-mounted, PHP revalidates on every request, Vite rebuilds on change,
+# and the page cache is bypassed.
+name: kriswebb
+
+x-app-env: &app-env
+  WP_ENV: development
+  WP_HOME: http://localhost:${WEB_PORT:-8080}
+  WP_SITEURL: http://localhost:${WEB_PORT:-8080}/wp
+  DB_HOST: db
+  DB_NAME: kriswebb
+  DB_USER: kriswebb
+  DB_PASSWORD: kriswebb
+  WP_ADMIN_USER: admin
+  WP_ADMIN_PASSWORD: admin
+  WP_ADMIN_EMAIL: admin@example.test
+  AUTH_KEY: dev-auth-key
+  SECURE_AUTH_KEY: dev-secure-auth-key
+  LOGGED_IN_KEY: dev-logged-in-key
+  NONCE_KEY: dev-nonce-key
+  AUTH_SALT: dev-auth-salt
+  SECURE_AUTH_SALT: dev-secure-auth-salt
+  LOGGED_IN_SALT: dev-logged-in-salt
+  NONCE_SALT: dev-nonce-salt
+
+services:
+  db:
+    image: mariadb:12.3.3
+    environment:
+      MARIADB_DATABASE: kriswebb
+      MARIADB_USER: kriswebb
+      MARIADB_PASSWORD: kriswebb
+      MARIADB_ROOT_PASSWORD: root
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  php:
+    build: { context: ., target: dev }
+    environment: *app-env
+    volumes:
+      - .:/var/www/html
+      - fastcgi-cache:/var/cache/nginx
+    depends_on:
+      db: { condition: service_healthy }
+
+  setup:
+    build: { context: ., target: dev }
+    command: ["setup"]
+    environment: *app-env
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  nginx:
+    build: { context: ., target: nginx }
+    environment:
+      APP_SKIP_CACHE: "1"
+      APP_STATIC_EXPIRES: "off"
+      APP_HASHED_EXPIRES: "off"
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - ./web:/var/www/html/web:ro
+      - fastcgi-cache:/var/cache/nginx
+    depends_on:
+      php: { condition: service_started }
+      setup: { condition: service_completed_successfully }
+
+  # Rebuilds theme CSS/JS on every change.
+  node:
+    image: node:26.13.1-alpine
+    working_dir: /theme
+    command: sh -c "npm ci && npm run dev"
+    volumes:
+      - ./web/app/themes/kriswebb:/theme
+      - theme-node-modules:/theme/node_modules
+
+volumes:
+  db-data:
+  fastcgi-cache:
+  theme-node-modules:

@@ -1,0 +1,53 @@
+server {
+	listen 80 default_server;
+	server_name _;
+	root /var/www/html/web;
+	index index.php;
+
+	# Never serve dotfiles (except .well-known), PHP in uploads, or xmlrpc.
+	location ~ /\.(?!well-known) { deny all; }
+	location ~* ^/app/uploads/.*\.php$ { deny all; }
+	location = /wp/xmlrpc.php { deny all; }
+
+	# Built theme assets have content hashes in their names.
+	location ~* ^/app/themes/[^/]+/dist/ {
+		expires ${APP_HASHED_EXPIRES};
+		access_log off;
+		try_files $uri =404;
+	}
+
+	location ~* \.(?:css|js|woff2?|svg|png|jpe?g|webp|gif|ico)$ {
+		expires ${APP_STATIC_EXPIRES};
+		access_log off;
+		try_files $uri =404;
+	}
+
+	location / {
+		try_files $uri $uri/ /index.php?$args;
+	}
+
+	location ~ \.php$ {
+		# 1 = do not read from or write to the page cache.
+		set $skip_cache ${APP_SKIP_CACHE};
+		if ($request_method != GET) { set $skip_cache 1; }
+		if ($query_string != "") { set $skip_cache 1; }
+		if ($http_cookie ~* "wordpress_logged_in_|wp-postpass_|comment_author_") { set $skip_cache 1; }
+		if ($request_uri ~* "^/(wp/)?(wp-admin|wp-login\.php|wp-cron\.php)|^/wp-json/|^/\?rest_route=") { set $skip_cache 1; }
+
+		include fastcgi_params;
+		fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+		fastcgi_param HTTP_X_FORWARDED_PROTO $cache_scheme;
+		fastcgi_pass php:9000;
+		fastcgi_read_timeout 60s;
+
+		fastcgi_cache WORDPRESS;
+		fastcgi_cache_valid 200 301 302 1h;
+		fastcgi_cache_bypass $skip_cache;
+		fastcgi_no_cache $skip_cache;
+		fastcgi_cache_lock on;
+		# Keep serving the last good page if PHP or the database is down.
+		fastcgi_cache_use_stale error timeout invalid_header updating http_500 http_503;
+		fastcgi_cache_background_update on;
+		add_header X-Cache $upstream_cache_status always;
+	}
+}

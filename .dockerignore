@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+vendor
+web/wp
+web/app/uploads
+web/app/plugins/*
+**/node_modules
+**/dist
