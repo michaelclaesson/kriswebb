@@ -1,0 +1,239 @@
+<?php
+/**
+ * One module, built from its folder:
+ *
+ *   module.json   title, description, icon, fields, locked, multiple, defaultEnabled
+ *   render.php    markup (the same file on the public page and in the editor preview)
+ *   style.css     optional, loaded only on pages where the module is shown
+ *
+ * Modules are data plus a template. They have no class of their own and do not depend on
+ * each other.
+ *
+ * @package Kriswebb
+ */
+
+namespace Kriswebb\Modules;
+
+use Kriswebb\Fields\FieldTypes;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Module {
+
+	/**
+	 * @param string                            $name           Folder name, for example "hero".
+	 * @param string                            $dir            Absolute path of the folder.
+	 * @param string                            $title          Name shown to editors.
+	 * @param string                            $description    Short description shown to editors.
+	 * @param string                            $icon           Dashicon name.
+	 * @param bool                              $multiple       May be added more than once.
+	 * @param bool                              $locked         May not be turned off or removed.
+	 * @param bool                              $defaultEnabled Shown when newly added.
+	 * @param array<string,array<string,mixed>> $fields         Normalized field declarations.
+	 */
+	private function __construct(
+		public readonly string $name,
+		public readonly string $dir,
+		public readonly string $title,
+		public readonly string $description,
+		public readonly string $icon,
+		public readonly bool $multiple,
+		public readonly bool $locked,
+		public readonly bool $defaultEnabled,
+		public readonly array $fields,
+	) {}
+
+	/**
+	 * Reads a module folder. Returns null when the folder is not a valid module.
+	 * Call on or after "init" so that translations are loaded.
+	 */
+	public static function fromDirectory( string $dir ): ?self {
+		$name = basename( $dir );
+		if ( ! preg_match( '/^[a-z][a-z0-9-]*$/', $name ) || ! is_readable( $dir . '/module.json' ) || ! is_readable( $dir . '/render.php' ) ) {
+			return null;
+		}
+		$data = json_decode( (string) file_get_contents( $dir . '/module.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file.
+		if ( ! is_array( $data ) ) {
+			return null;
+		}
+
+		$fields = is_array( $data['fields'] ?? null ) ? $data['fields'] : array();
+		// "enabled" is the on/off attribute; a field may not take its name.
+		unset( $fields['enabled'] );
+		$fields = self::translateFields( $fields );
+
+		return new self(
+			name: $name,
+			dir: $dir,
+			title: self::translate( (string) ( $data['title'] ?? $name ) ),
+			description: self::translate( (string) ( $data['description'] ?? '' ) ),
+			icon: sanitize_key( $data['icon'] ?? 'block-default' ),
+			multiple: (bool) ( $data['multiple'] ?? true ),
+			locked: (bool) ( $data['locked'] ?? false ),
+			defaultEnabled: (bool) ( $data['defaultEnabled'] ?? true ),
+			fields: FieldTypes::normalize( $fields ),
+		);
+	}
+
+	/**
+	 * Translates the labels, help texts and defaults of field declarations, sub-fields included.
+	 *
+	 * @param array<string,mixed> $fields Field declarations from module.json.
+	 * @return array<string,mixed>
+	 */
+	private static function translateFields( array $fields ): array {
+		foreach ( $fields as $key => $field ) {
+			if ( ! is_array( $field ) ) {
+				continue;
+			}
+			foreach ( array( 'label', 'help', 'default' ) as $translatable ) {
+				if ( isset( $field[ $translatable ] ) ) {
+					$fields[ $key ][ $translatable ] = self::translate( $field[ $translatable ] );
+				}
+			}
+			if ( is_array( $field['fields'] ?? null ) ) {
+				$fields[ $key ]['fields'] = self::translateFields( $field['fields'] );
+			}
+		}
+		return $fields;
+	}
+
+	/**
+	 * Translates a string from module.json (the Swedish text lives in languages/sv_SE.po).
+	 *
+	 * @param mixed $value String, or array of strings (field defaults).
+	 */
+	private static function translate( mixed $value ): mixed {
+		if ( is_array( $value ) ) {
+			return array_map( self::translate( ... ), $value );
+		}
+		// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.LowLevelTranslationFunction -- Strings are declared in module.json.
+		return is_string( $value ) && '' !== $value ? translate( $value, 'kriswebb' ) : $value;
+	}
+
+	public function blockName(): string {
+		return Modules::BLOCK_NAMESPACE . $this->name;
+	}
+
+	/**
+	 * Style handle of style.css, or an empty string when the module has no CSS.
+	 */
+	public function styleHandle(): string {
+		return is_readable( $this->dir . '/style.css' ) ? 'kriswebb-module-' . $this->name : '';
+	}
+
+	/**
+	 * Whether an instance is shown. Locked modules cannot be turned off.
+	 *
+	 * @param array<string,mixed> $attrs Block attributes.
+	 */
+	public function isEnabled( array $attrs ): bool {
+		return $this->locked || (bool) ( $attrs['enabled'] ?? $this->defaultEnabled );
+	}
+
+	/**
+	 * Block attribute schema: "enabled" plus one attribute per field.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	public function blockAttributes(): array {
+		$enabled = array(
+			'type'    => 'boolean',
+			'default' => $this->defaultEnabled,
+		);
+
+		// Label of the on/off control in the block editor (see Modules::limitEditorControls()).
+		$enabled['label'] = __( 'Show on the page', 'kriswebb' );
+
+		$attributes = array( 'enabled' => $enabled );
+		$types      = FieldTypes::all();
+		foreach ( $this->fields as $name => $field ) {
+			$attributes[ $name ] = array(
+				'type'    => $types[ $field['type'] ]->attributeType(),
+				'default' => $field['default'],
+			);
+		}
+		return $attributes;
+	}
+
+	/**
+	 * Sanitizes stored block attributes before they are saved.
+	 *
+	 * Only values that are present are touched, so defaults are not frozen into the content.
+	 * Unknown attributes are dropped.
+	 *
+	 * @param array<string,mixed> $attrs Raw block attributes.
+	 * @return array<string,mixed>
+	 */
+	public function sanitizeAttributes( array $attrs ): array {
+		$clean = array();
+		foreach ( $attrs as $key => $value ) {
+			if ( isset( $this->fields[ $key ] ) ) {
+				$clean[ $key ] = FieldTypes::sanitize( $this->fields[ $key ], $value );
+			} elseif ( 'enabled' === $key ) {
+				$clean[ $key ] = $this->locked || (bool) $value;
+			} elseif ( in_array( $key, array( 'lock', 'metadata' ), true ) ) {
+				// Set by the block editor itself.
+				$clean[ $key ] = $value;
+			}
+		}
+		return $clean;
+	}
+
+	/**
+	 * Renders an instance. Values are sanitized again on the way out: stored data is never trusted.
+	 *
+	 * @param array<string,mixed> $attrs Block attributes.
+	 */
+	public function render( array $attrs ): string {
+		$html = $this->includeTemplate( FieldTypes::sanitizeValues( $this->fields, $attrs ) );
+		return '' === $html ? '' : '<div class="module module-' . esc_attr( $this->name ) . '">' . $html . '</div>';
+	}
+
+	/**
+	 * Field values of an instance, prepared for the front-end editor.
+	 *
+	 * @param array<string,mixed> $attrs Block attributes.
+	 * @return array<string,mixed>
+	 */
+	public function editorValues( array $attrs ): array {
+		return FieldTypes::editorValues( $this->fields, FieldTypes::sanitizeValues( $this->fields, $attrs ) );
+	}
+
+	/**
+	 * Runs render.php. Available in the template:
+	 *  - $fields: sanitized values, field name to value.
+	 *  - $render: callable( string $field, array $args = array() ): string, safe HTML for a field.
+	 *  - $module: this module.
+	 *
+	 * @param array<string,mixed> $fields Sanitized field values.
+	 */
+	private function includeTemplate( array $fields ): string {
+		$module = $this;
+		$render = static function ( string $field, array $args = array() ) use ( $module, $fields ): string {
+			return isset( $module->fields[ $field ] ) ? FieldTypes::render( $module->fields[ $field ], $fields[ $field ], $args ) : '';
+		};
+		ob_start();
+		include $this->dir . '/render.php';
+		return trim( (string) ob_get_clean() );
+	}
+
+	/**
+	 * What an editor interface needs to list the module and build its form.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function catalogEntry(): array {
+		return array(
+			'name'           => $this->name,
+			'block'          => $this->blockName(),
+			'title'          => $this->title,
+			'description'    => $this->description,
+			'icon'           => $this->icon,
+			'multiple'       => $this->multiple,
+			'locked'         => $this->locked,
+			'defaultEnabled' => $this->defaultEnabled,
+			'fields'         => $this->fields,
+		);
+	}
+}

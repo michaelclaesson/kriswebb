@@ -9,7 +9,7 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--space) 2rem;
-	max-width: 80rem;
+	max-width: var(--frame);
 	margin: 0 auto;
 	padding: var(--space);
 }
@@ -19,8 +19,9 @@
 	align-items: center;
 	min-height: 2.75rem;
 	color: var(--color-text);
-	font-size: 1.25rem;
-	font-weight: 700;
+	font-size: 1.3125rem;
+	font-weight: 800;
+	letter-spacing: -.01em;
 	text-decoration: none;
 }
 .site-logo { display: block; width: auto; max-width: 15rem; height: auto; max-height: 4rem; }
@@ -47,7 +48,7 @@
 .main-nav__list ul a { padding-left: 1.25rem; }
 
 /* Header tools: display settings and account */
-.header-tools { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
+.header-tools { display: flex; align-items: center; gap: .75rem; margin-left: auto; }
 .button--small { min-height: 2.5rem; padding: .375rem 1rem; }
 
 .header-tool { position: relative; }
@@ -70,13 +71,21 @@
 .header-tool__button:hover { border-color: var(--color-text); }
 .header-tool[open] > .header-tool__button { border-color: var(--color-text); }
 
+/* Round, same size as the account avatar. */
 .header-tool__button--icon {
 	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
 	padding: 0;
 	border-radius: 50%;
+	background: var(--color-secondary);
+	color: var(--color-on-secondary);
 	border-color: transparent;
 }
+.header-tool__button--icon:hover,
+.header-tool[open] > .header-tool__button--icon { border-color: var(--color-border); }
 .account .header-tool__button {
+	min-height: 0;
 	padding: 0;
 	border-radius: 50%;
 	border-color: transparent;
@@ -149,3 +158,31 @@
 	.main-nav__list { flex-direction: column; }
 	.main-nav__list a { display: block; }
 }
+
+/* Edit shortcut to the Customizer (editors only) */
+.edit-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border: 2px dashed var(--color-border);
+	border-radius: 50%;
+	background: var(--color-bg);
+	color: var(--color-text);
+}
+.edit-link:hover { border-style: solid; border-color: var(--color-text); }
+
+/* With a mouse the pencil appears when the area is hovered; keyboard focus shows it too.
+   On touch screens (no hover) it stays visible. */
+@media (hover: hover) {
+	.edit-link { opacity: 0; transition: opacity .15s; }
+	.site-header:hover .edit-link,
+	.site-footer:hover .edit-link,
+	.edit-link:focus-visible { opacity: 1; }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+	.edit-link { transition: none; }
+}
+.site-footer { position: relative; }
+.site-footer > .edit-link { position: absolute; top: .75rem; right: .75rem; }

@@ -9,10 +9,24 @@ defined( 'ABSPATH' ) || exit;
 
 define( 'KRISWEBB_VERSION', '1.0.0' );
 
-require_once get_template_directory() . '/inc/assets.php';
-require_once get_template_directory() . '/inc/colors.php';
-require_once get_template_directory() . '/inc/customizer.php';
-require_once get_template_directory() . '/inc/template-tags.php';
+// Classes: Kriswebb\Fields\TextField is loaded from app/Fields/TextField.php (PSR-4).
+spl_autoload_register(
+	static function ( $class_name ) {
+		if ( str_starts_with( $class_name, 'Kriswebb\\' ) ) {
+			$file = __DIR__ . '/app/' . str_replace( '\\', '/', substr( $class_name, 9 ) ) . '.php';
+			if ( is_readable( $file ) ) {
+				require $file;
+			}
+		}
+	}
+);
+
+Kriswebb\Theme\Assets::boot();
+Kriswebb\Theme\Palette::boot();
+Kriswebb\Theme\Customizer::boot();
+Kriswebb\Theme\Cache::boot();
+Kriswebb\Modules\Modules::boot();
+Kriswebb\Editor\Editor::boot();
 
 add_action(
 	'after_setup_theme',
@@ -21,6 +35,9 @@ add_action(
 
 		add_theme_support( 'title-tag' );
 		add_theme_support( 'html5', array( 'search-form', 'style', 'script' ) );
+
+		// Live preview and edit shortcuts (pencils) for menus in the Customizer.
+		add_theme_support( 'customize-selective-refresh-widgets' );
 
 		// Logo set in the Customizer (Appearance > Customize > Site Identity).
 		add_theme_support(

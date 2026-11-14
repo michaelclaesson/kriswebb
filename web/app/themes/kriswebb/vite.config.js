@@ -14,6 +14,9 @@ export default defineConfig( {
 			input: {
 				main: 'src/js/main.js',
 				style: 'src/scss/main.scss',
+				// Front-end editor: only loaded for logged-in editors.
+				editor: 'src/js/editor/index.js',
+				editorStyle: 'src/scss/editor.scss',
 			},
 		},
 	},

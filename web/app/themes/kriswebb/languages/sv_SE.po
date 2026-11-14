@@ -153,3 +153,226 @@ msgstr "Töm ett fält för att dölja den delen av sidfoten. Länklistan är en
 
 msgid "Display settings"
 msgstr "Visningsinställningar"
+
+msgid "Modules"
+msgstr "Moduler"
+
+msgid "Show on the page"
+msgstr "Visa på sidan"
+
+#. translators: %s: module name
+msgid "%s: hidden on the page"
+msgstr "%s: dold på sidan"
+
+msgid "Hero"
+msgstr "Toppyta"
+
+msgid "Large heading with an introduction, a button and an optional image."
+msgstr "Stor rubrik med ingress, knapp och valfri bild."
+
+msgid "Heading"
+msgstr "Rubrik"
+
+msgid "Introduction"
+msgstr "Ingress"
+
+msgid "Button"
+msgstr "Knapp"
+
+msgid "Image"
+msgstr "Bild"
+
+msgid "Information during a crisis"
+msgstr "Information vid kris"
+
+msgid "When a crisis or disruption affects the community, current information is published here."
+msgstr "När en kris eller störning påverkar samhället publiceras aktuell information här."
+
+msgid "This module can only be added once."
+msgstr "Den här modulen kan bara läggas till en gång."
+
+msgid "The change could not be made."
+msgstr "Ändringen kunde inte göras."
+
+msgid "This module is always shown and cannot be hidden or removed."
+msgstr "Den här modulen visas alltid och kan inte döljas eller tas bort."
+
+msgid "The page was changed by someone else."
+msgstr "Sidan har ändrats av någon annan."
+
+msgid "The page was not found."
+msgstr "Sidan hittades inte."
+
+msgid "Edit page"
+msgstr "Redigera sidan"
+
+msgid "Done"
+msgstr "Klar"
+
+msgid "Close"
+msgstr "Stäng"
+
+msgid "Every change is published as soon as it is saved."
+msgstr "Varje ändring publiceras direkt när den sparas."
+
+msgid "Add module"
+msgstr "Lägg till modul"
+
+msgid "Add module here"
+msgstr "Lägg till modul här"
+
+msgid "Already on the page"
+msgstr "Finns redan på sidan"
+
+msgid "The page has no modules yet."
+msgstr "Sidan har inga moduler ännu."
+
+msgid "Edit"
+msgstr "Redigera"
+
+msgid "Move up"
+msgstr "Flytta upp"
+
+msgid "Move down"
+msgstr "Flytta ned"
+
+msgid "Hide"
+msgstr "Dölj"
+
+msgid "Show"
+msgstr "Visa"
+
+msgid "Duplicate"
+msgstr "Duplicera"
+
+msgid "Remove"
+msgstr "Ta bort"
+
+msgid "Hidden on the page"
+msgstr "Dold på sidan"
+
+msgid "Always shown"
+msgstr "Visas alltid"
+
+msgid "Text and other content"
+msgstr "Text och annat innehåll"
+
+msgid "Edit in the block editor"
+msgstr "Redigera i blockredigeraren"
+
+msgid "Save changes"
+msgstr "Spara ändringar"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Saving…"
+msgstr "Sparar…"
+
+msgid "Changes saved"
+msgstr "Ändringarna är sparade"
+
+msgid "Loading…"
+msgstr "Läser in…"
+
+#. translators: %s: module name
+msgid "Edit %s"
+msgstr "Redigera %s"
+
+msgid "Remove module?"
+msgstr "Ta bort modulen?"
+
+#. translators: %s: module name
+msgid "%s is removed from the page. An earlier version of the page can be restored from its revisions."
+msgstr "%s tas bort från sidan. En tidigare version av sidan kan återställas från sidans versioner."
+
+msgid "Remove module"
+msgstr "Ta bort modulen"
+
+msgid "You have changes that are not saved."
+msgstr "Du har ändringar som inte är sparade."
+
+msgid "Discard changes"
+msgstr "Kasta ändringarna"
+
+msgid "Keep editing"
+msgstr "Fortsätt redigera"
+
+msgid "Someone else changed the page, so your last change was not saved. Load the page again to continue."
+msgstr "Någon annan har ändrat sidan, så din senaste ändring sparades inte. Läs in sidan igen för att fortsätta."
+
+msgid "Load again"
+msgstr "Läs in igen"
+
+msgid "The change was not saved. Try again."
+msgstr "Ändringen sparades inte. Försök igen."
+
+msgid "The modules could not be loaded. Try again."
+msgstr "Modulerna kunde inte läsas in. Försök igen."
+
+msgid "Link address"
+msgstr "Länkadress"
+
+msgid "Link text"
+msgstr "Länktext"
+
+msgid "Both are needed for the link to be shown."
+msgstr "Båda behövs för att länken ska visas."
+
+msgid "Choose image"
+msgstr "Välj bild"
+
+msgid "Replace image"
+msgstr "Byt bild"
+
+msgid "Remove image"
+msgstr "Ta bort bilden"
+
+msgid "No image chosen."
+msgstr "Ingen bild vald."
+
+msgid "Image description"
+msgstr "Bildbeskrivning"
+
+msgid "Read aloud to people who cannot see the image."
+msgstr "Läses upp för den som inte kan se bilden."
+
+msgid "The image is only decoration"
+msgstr "Bilden är bara dekoration"
+
+msgid "Nothing is read aloud. Choose this when the image adds no information."
+msgstr "Inget läses upp. Välj det här när bilden inte tillför någon information."
+
+msgid "Add row"
+msgstr "Lägg till rad"
+
+msgid "Remove row"
+msgstr "Ta bort raden"
+
+#. translators: %s: row number
+msgid "Row %s"
+msgstr "Rad %s"
+
+msgid "Editing tools"
+msgstr "Redigeringsverktyg"
+
+msgid "More tools"
+msgstr "Fler verktyg"
+
+msgid "Edit this page in the admin"
+msgstr "Redigera den här sidan i adminpanelen"
+
+msgid "Write a news post"
+msgstr "Skriv en nyhet"
+
+msgid "Customize appearance"
+msgstr "Anpassa utseendet"
+
+msgid "Go to the admin"
+msgstr "Till adminpanelen"
+
+msgid "Edit footer"
+msgstr "Redigera sidfot"
+
+msgid "Edit header"
+msgstr "Redigera sidhuvud"

@@ -102,10 +102,10 @@ modules/<modulnamn>/
 ## 11. Öppna frågor
 
 - ~~Var lagras modullistan?~~ Avgjort: dynamiska block i `post_content` (se avsnitt 5).
-- Hur låser vi blocken i Gutenberg så att fält inte ändras där, och hur beter sig Gutenberg mot block utan egen `edit`-komponent? Verifieras i PoC.
-- Fungerar `@wordpress/components` och mediaväljaren på framsidan för inloggade redaktörer? Verifieras i PoC.
-- Överlever blockens JSON-attribut `wp_kses` för redaktörer utan `unfiltered_html` (länkar, specialtecken)?
-- Vilken ram för frontend-editorn: ren JS, eller ett litet bibliotek (t.ex. Preact)?
+- ~~Hur låser vi blocken i Gutenberg, och hur beter sig block utan egen `edit`?~~ Avgjort: `autoRegister` ger en förhandsvisning som inte går att redigera; de automatiska sidopanelskontrollerna stängs av för allt utom av/på. Se `docs/NASTA-STEG.md`.
+- ~~Fungerar `@wordpress/components` och mediaväljaren på framsidan?~~ Ja, verifierat. Editorn byggs med dem.
+- ~~Överlever blockens JSON-attribut `wp_kses`?~~ Ja, men `&` blir `&amp;`; fältsaneringen avkodar först.
+- ~~Vilken ram för frontend-editorn?~~ Avgjort: React och komponenterna som följer med WordPress (`wp.element`, `wp.components`), laddas bara för inloggade redaktörer.
 - Hur ser flerspråkighet och tillgänglighetskrav (WCAG) ut för editorn?
 - Statisk ögonblicksbild: byggsteg i samma container eller separat tjänst?
 - Behövs flera sidor med moduler, eller bara startsidan?

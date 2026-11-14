@@ -1,0 +1,351 @@
+/*
+ * Editing chrome. Only loaded for logged-in editors.
+ *
+ * It uses the page's own color tokens, so it is light in light mode, dark in dark mode and
+ * follows high contrast. Shapes are rounded "chips" so the tools read as a layer on top of the
+ * page rather than as part of its content.
+ */
+$paper: #fff;
+$ink: #1e1e1e;
+$shadow: 0 .125rem .375rem rgb(0 0 0 / .12), 0 .5rem 1.5rem rgb(0 0 0 / .14);
+
+/*
+ * The editing tint: a warm highlighter tone mixed into the page background. It marks what
+ * belongs to the editor, and is deliberately not a brand color so it never blends into a module.
+ */
+:root {
+	--kw-tint: color-mix(in srgb, #f5b800 16%, var(--color-bg));
+	--kw-tint-strong: color-mix(in srgb, #f5b800 42%, var(--color-bg));
+}
+
+/* ---------- Shared pieces ---------- */
+.kw-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: .375rem;
+	min-height: 2.5rem;
+	padding: .375rem 1rem;
+	border: 1px solid var(--color-border);
+	border-radius: 2rem;
+	color: var(--color-text);
+	background: var(--color-bg);
+	font: inherit;
+	font-size: .9375rem;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.kw-chip:hover { border-color: var(--color-text); color: var(--color-text); }
+
+.kw-chip--primary,
+.kw-chip--primary:hover {
+	border-color: var(--color-primary-border);
+	color: var(--color-on-primary);
+	background: var(--color-primary);
+}
+
+.kw-chip--primary:hover { background: var(--color-primary-hover); }
+
+.kw-icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: var(--color-text);
+	background: none;
+	cursor: pointer;
+}
+
+.kw-icon-button:hover { background: color-mix(in srgb, var(--color-text) 10%, transparent); }
+.kw-icon-button.is-danger:hover { color: var(--color-bg); background: var(--color-text); }
+
+.kw-chip[aria-disabled="true"],
+.kw-icon-button[aria-disabled="true"] { opacity: .4; cursor: default; }
+.kw-icon-button[aria-disabled="true"]:hover { background: none; }
+
+/* ---------- Dock: the floating control in the corner ---------- */
+.kw-dock {
+	position: fixed;
+	right: var(--space);
+	bottom: var(--space);
+	z-index: 9990;
+	display: flex;
+	align-items: center;
+	gap: .25rem;
+	padding: .375rem;
+	border: 1px solid var(--color-border);
+	border-radius: 2rem;
+	color: var(--color-text);
+	background: var(--color-bg);
+	box-shadow: $shadow;
+}
+
+.kw-dock__editor:empty { display: none; }
+.kw-dock__controls { display: flex; align-items: center; gap: .375rem; }
+.kw-dock__busy { display: inline-flex; padding: 0 .25rem; }
+.kw-dock__busy .components-spinner { margin: 0; }
+.kw-dock__menu { position: relative; }
+
+.kw-dock__more {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 50%;
+	list-style: none;
+	cursor: pointer;
+}
+
+.kw-dock__more::-webkit-details-marker { display: none; }
+.kw-dock__more:hover,
+.kw-dock__menu[open] > .kw-dock__more { background: color-mix(in srgb, var(--color-text) 10%, transparent); }
+
+.kw-dock__links {
+	position: absolute;
+	right: -.375rem;
+	bottom: calc(100% + .875rem);
+	min-width: 17rem;
+	margin: 0;
+	padding: .375rem;
+	border: 1px solid var(--color-border);
+	border-radius: .875rem;
+	background: var(--color-bg);
+	box-shadow: $shadow;
+	list-style: none;
+}
+
+.kw-dock__links a {
+	display: block;
+	padding: .625rem .875rem;
+	border-radius: .5rem;
+	color: var(--color-text);
+	font-size: .9375rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.kw-dock__links a:hover { background: var(--color-secondary); color: var(--color-on-secondary); }
+
+/* Messages (a change that was not saved) appear above the dock. */
+.kw-toast {
+	position: absolute;
+	right: 0;
+	bottom: calc(100% + .875rem);
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: .75rem;
+	width: min(24rem, calc(100vw - 2 * var(--space)));
+	padding: 1rem;
+	border: 2px solid var(--color-text);
+	border-radius: .875rem;
+	background: var(--color-bg);
+	box-shadow: $shadow;
+	font-size: .9375rem;
+}
+
+.kw-toast p { margin: 0; font-weight: 600; }
+
+/*
+ * Keep the end of the page (and focused elements) clear of the dock. The room is added inside
+ * the footer, so the footer still reaches the bottom of the window.
+ */
+.site-footer__inner { padding-bottom: 5.5rem; }
+html { scroll-padding-bottom: 6rem; }
+
+/* ---------- Module list while editing ---------- */
+.kw-note {
+	max-width: var(--frame);
+	margin: 0 auto;
+	padding: 1rem var(--space) 0;
+	color: var(--color-muted);
+	font-size: .9375rem;
+}
+
+.kw-slot {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: .75rem var(--space);
+}
+
+/* A dashed line on both sides shows where the new module would go. */
+.kw-slot::before,
+.kw-slot::after { content: ""; flex: 1; border-top: 1px dashed var(--color-border); }
+.kw-slot .kw-chip { min-height: 2.25rem; font-size: .875rem; }
+
+/* Pointing at (or tabbing to) the button lights up the place where the module will land. */
+.kw-slot:has(.kw-chip:hover),
+.kw-slot:has(.kw-chip:focus-visible) { background: var(--kw-tint-strong); }
+.kw-slot:has(.kw-chip:hover)::before,
+.kw-slot:has(.kw-chip:hover)::after,
+.kw-slot:has(.kw-chip:focus-visible)::before,
+.kw-slot:has(.kw-chip:focus-visible)::after { border-top: 2px solid var(--color-text); }
+
+.kw-item { border-block: 1px solid var(--color-border); }
+.kw-item:focus-within { border-color: var(--color-text); }
+.kw-item__bar { background: var(--kw-tint); }
+
+.kw-item__bar-inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .25rem 1rem;
+	max-width: var(--frame);
+	margin: 0 auto;
+	padding: .5rem var(--space);
+}
+
+.kw-item__title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .625rem;
+	margin: 0 auto 0 0;
+	font-size: .9375rem;
+	font-weight: 700;
+}
+
+.kw-item__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .125rem; }
+.kw-item__actions .kw-chip { margin-right: .375rem; }
+
+.kw-badge {
+	padding: .125rem .625rem;
+	border: 1px solid var(--color-text);
+	border-radius: 1rem;
+	color: var(--color-bg);
+	background: var(--color-text);
+	font-size: .8125rem;
+	font-weight: 600;
+}
+
+.kw-badge--quiet { color: var(--color-text); background: none; }
+
+/* A hidden module is shown faded, with its state written out next to its name (never by color alone). */
+.kw-item.is-hidden .kw-item__body { opacity: .4; }
+
+.kw-item__body--text {
+	max-width: var(--frame);
+	margin: 0 auto;
+	padding: 1rem var(--space) 1.5rem;
+}
+
+.kw-item__body--text > * { max-width: var(--measure); }
+.kw-item__body--text > :first-child { margin-top: 0; }
+.kw-item__body--text > :last-child { margin-bottom: 0; }
+
+/* ---------- Slide-out ---------- */
+.kw-slideout-overlay.components-modal__screen-overlay { justify-content: flex-end; align-items: stretch; }
+
+.kw-slideout.components-modal__frame {
+	position: relative;
+	width: min(36rem, 100vw);
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	border-radius: 1rem 0 0 1rem;
+	animation: kw-slide-in .18s ease-out;
+}
+
+@keyframes kw-slide-in {
+	from { transform: translateX(2rem); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.kw-slideout.components-modal__frame { animation: none; }
+}
+
+.kw-slideout .components-modal__content { display: flex; flex-direction: column; padding-bottom: 0; }
+.kw-slideout .components-modal__content > :last-child { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+/* Larger, sentence-case labels and 16px inputs: easier to read and no zoom-on-focus on phones. */
+.kw-slideout .components-base-control__label,
+.kw-slideout .components-toggle-control__label,
+.kw-slideout .kw-label {
+	margin-bottom: .375rem;
+	font-size: .875rem;
+	font-weight: 600;
+	line-height: 1.4;
+	text-transform: none;
+}
+
+.kw-slideout .components-text-control__input,
+.kw-slideout .components-textarea-control__input { font-size: 1rem; }
+.kw-slideout .components-base-control__help { font-size: .8125rem; }
+.kw-richtext .mce-tinymce { box-shadow: none; border: 1px solid #949494; }
+
+.kw-form { display: flex; flex: 1; flex-direction: column; }
+.kw-form__fields { display: grid; flex: 1; align-content: start; gap: 1.5rem; padding-bottom: 1.5rem; }
+
+.kw-form__footer {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem;
+	margin-inline: -2rem;
+	padding: 1rem 2rem;
+	border-top: 1px solid #ddd;
+	background: $paper;
+}
+
+.kw-form__confirm { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.kw-form__confirm p { flex-basis: 100%; margin: 0; font-weight: 600; }
+
+.kw-group { min-width: 0; margin: 0; padding: 1rem; border: 1px solid #949494; border-radius: .625rem; }
+.kw-group > * + * { margin-top: 1rem; }
+.kw-group__legend { padding: 0 .375rem; font-size: .875rem; font-weight: 600; }
+.kw-group__help { margin: 0 0 .25rem; color: #555; font-size: .8125rem; }
+.kw-group > .kw-group__help + * { margin-top: .75rem; }
+
+.kw-label { display: block; margin-bottom: .5rem; font-size: .8125rem; font-weight: 600; }
+.kw-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.kw-image__preview { display: block; max-width: 100%; max-height: 12rem; border-radius: .5rem; }
+.kw-image__empty { margin: 0; color: #555; }
+
+.kw-repeater__row { min-width: 0; margin: 0; padding: .75rem; border: 1px dashed #949494; }
+.kw-repeater__row > * + * { margin-top: .75rem; }
+.kw-repeater__legend { padding: 0 .375rem; font-size: .8125rem; font-weight: 600; }
+
+/* ---------- Catalog ---------- */
+.kw-catalog__list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+
+.kw-catalog__item {
+	display: flex;
+	align-items: flex-start;
+	gap: .875rem;
+	width: 100%;
+	padding: .875rem 1rem;
+	border: 1px solid #949494;
+	border-radius: .625rem;
+	color: $ink;
+	background: $paper;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.kw-catalog__item:hover:not(:disabled) { border-color: #3858e9; box-shadow: inset 0 0 0 1px #3858e9; }
+.kw-catalog__item:focus-visible { outline: 2px solid #3858e9; outline-offset: 2px; box-shadow: none; }
+.kw-catalog__item:disabled { color: #757575; cursor: default; }
+.kw-catalog__item .dashicons { flex: none; width: 1.75rem; height: 1.75rem; font-size: 1.75rem; }
+.kw-catalog__text { display: grid; gap: .125rem; }
+
+/* The text editor's link dialog and the media library open above the slide-out. */
+.mce-floatpanel, .mce-toolbar-grp.mce-inline-toolbar-grp, #wp-link-wrap, #wp-link-backdrop, .ui-autocomplete { z-index: 1000100 !important; }
+.media-modal { z-index: 1000200; }
+.media-modal-backdrop { z-index: 1000190; }
+
+@media (forced-colors: active) {
+	.kw-chip--primary { border: 2px solid ButtonText; }
+	.kw-icon-button { border: 1px solid ButtonText; }
+}

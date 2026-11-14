@@ -32,9 +32,10 @@ as_www wp theme activate kriswebb
 as_www wp plugin activate nginx-helper
 
 # Front page and news page (page titles are site content, override with env vars).
+# The front page starts with the hero module and its default texts.
 # Created only while no front page is set, so editors' changes are never overwritten.
 if [ "$(as_www wp option get page_on_front)" = "0" ]; then
-	front_id="$(as_www wp post create --post_type=page --post_status=publish --post_title="${WP_FRONT_PAGE_TITLE:-Start}" --porcelain)"
+	front_id="$(as_www wp post create --post_type=page --post_status=publish --post_title="${WP_FRONT_PAGE_TITLE:-Start}" --post_content='<!-- wp:kriswebb/hero /-->' --porcelain)"
 	posts_id="$(as_www wp post create --post_type=page --post_status=publish --post_title="${WP_POSTS_PAGE_TITLE:-Nyheter}" --porcelain)"
 	as_www wp option update show_on_front page
 	as_www wp option update page_on_front "$front_id"

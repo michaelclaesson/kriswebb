@@ -1,0 +1,28 @@
+{
+	"title": "Hero",
+	"description": "Large heading with an introduction, a button and an optional image.",
+	"icon": "cover-image",
+	"multiple": true,
+	"locked": false,
+	"defaultEnabled": true,
+	"fields": {
+		"heading": {
+			"type": "text",
+			"label": "Heading",
+			"default": "Information during a crisis"
+		},
+		"lead": {
+			"type": "richtext",
+			"label": "Introduction",
+			"default": "When a crisis or disruption affects the community, current information is published here."
+		},
+		"button": {
+			"type": "link",
+			"label": "Button"
+		},
+		"image": {
+			"type": "image",
+			"label": "Image"
+		}
+	}
+}

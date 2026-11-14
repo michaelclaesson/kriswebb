@@ -1,9 +1,9 @@
 /**
- * Header popovers (account menu, display settings) are native <details> elements.
+ * Popovers (account menu, display settings, the editors' dock) are native <details> elements.
  * This adds the behavior people expect: only one open at a time, Escape closes
  * and returns focus, and clicking or tabbing outside closes.
  */
-const tools = Array.from( document.querySelectorAll( 'details.header-tool' ) );
+const tools = Array.from( document.querySelectorAll( 'details.header-tool, details.kw-dock__menu' ) );
 
 function closeAll( except ) {
 	tools.forEach( ( tool ) => {

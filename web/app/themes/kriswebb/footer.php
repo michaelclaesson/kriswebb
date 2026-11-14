@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 ?>
 </main>
-<?php kriswebb_the_footer(); ?>
+<?php \Kriswebb\Theme\Footer::render(); ?>
 <?php wp_footer(); ?>
 </body>
 </html>

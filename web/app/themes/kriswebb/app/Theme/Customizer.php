@@ -1,29 +1,31 @@
 <?php
 /**
- * Customizer settings: colors and footer.
+ * Customizer settings: dark-mode logo, brand colors and footer, plus live preview with edit pencils.
  *
  * @package Kriswebb
  */
 
+namespace Kriswebb\Theme;
+
 defined( 'ABSPATH' ) || exit;
 
-/**
- * Neutral default footer content. An editor turns a part off by clearing its field.
- *
- * @return array<string,string>
- */
-function kriswebb_footer_defaults() {
-	return array(
-		'kriswebb_footer_col1' => '<strong>' . __( 'Contact', 'kriswebb' ) . '</strong><br>' . __( 'Phone:', 'kriswebb' ) . ' 000-000 00 00<br>' . __( 'Email:', 'kriswebb' ) . ' <a href="mailto:info@example.com">info@example.com</a>',
-		'kriswebb_footer_col2' => '<strong>' . __( 'About this website', 'kriswebb' ) . '</strong><br>' . __( 'This website provides information during disruptions and crises.', 'kriswebb' ),
-		'kriswebb_footer_copy' => '© {year} {site_name}',
-	);
-}
+final class Customizer {
 
-add_action(
-	'customize_register',
-	static function ( WP_Customize_Manager $wp_customize ) {
-		// ---------- Dark-mode logo (Site Identity) ----------
+	public static function boot(): void {
+		add_action( 'customize_register', array( self::class, 'register' ) );
+	}
+
+	public static function register( \WP_Customize_Manager $wp_customize ): void {
+		self::registerLogo( $wp_customize );
+		self::registerColors( $wp_customize );
+		self::registerFooter( $wp_customize );
+		self::registerPartials( $wp_customize );
+	}
+
+	/**
+	 * Dark-mode logo (Site Identity).
+	 */
+	private static function registerLogo( \WP_Customize_Manager $wp_customize ): void {
 		$wp_customize->add_setting(
 			'kriswebb_logo_dark',
 			array(
@@ -32,7 +34,7 @@ add_action(
 			)
 		);
 		$wp_customize->add_control(
-			new WP_Customize_Media_Control(
+			new \WP_Customize_Media_Control(
 				$wp_customize,
 				'kriswebb_logo_dark',
 				array(
@@ -44,8 +46,9 @@ add_action(
 				)
 			)
 		);
+	}
 
-		// ---------- Colors ----------
+	private static function registerColors( \WP_Customize_Manager $wp_customize ): void {
 		$wp_customize->add_section(
 			'kriswebb_colors',
 			array(
@@ -56,8 +59,8 @@ add_action(
 		);
 
 		$colors = array(
-			'kriswebb_color_primary'   => array( __( 'Primary color', 'kriswebb' ), KRISWEBB_DEFAULT_PRIMARY, __( 'Used for buttons, links and accents.', 'kriswebb' ) ),
-			'kriswebb_color_secondary' => array( __( 'Secondary color', 'kriswebb' ), KRISWEBB_DEFAULT_SECONDARY, __( 'Used for the footer and as a hover background.', 'kriswebb' ) ),
+			'kriswebb_color_primary'   => array( __( 'Primary color', 'kriswebb' ), Colors::DEFAULT_PRIMARY, __( 'Used for buttons, links and accents.', 'kriswebb' ) ),
+			'kriswebb_color_secondary' => array( __( 'Secondary color', 'kriswebb' ), Colors::DEFAULT_SECONDARY, __( 'Used for the footer and as a hover background.', 'kriswebb' ) ),
 		);
 		foreach ( $colors as $id => $color ) {
 			$wp_customize->add_setting(
@@ -68,7 +71,7 @@ add_action(
 				)
 			);
 			$wp_customize->add_control(
-				new WP_Customize_Color_Control(
+				new \WP_Customize_Color_Control(
 					$wp_customize,
 					$id,
 					array(
@@ -79,8 +82,9 @@ add_action(
 				)
 			);
 		}
+	}
 
-		// ---------- Footer ----------
+	private static function registerFooter( \WP_Customize_Manager $wp_customize ): void {
 		$wp_customize->add_section(
 			'kriswebb_footer',
 			array(
@@ -90,17 +94,17 @@ add_action(
 			)
 		);
 
-		$footer = array(
+		$fields = array(
 			'kriswebb_footer_col1' => array( __( 'Footer column 1', 'kriswebb' ), 'textarea', 'wp_kses_post', __( 'Basic HTML is allowed.', 'kriswebb' ) ),
 			'kriswebb_footer_col2' => array( __( 'Footer column 2', 'kriswebb' ), 'textarea', 'wp_kses_post', __( 'Basic HTML is allowed.', 'kriswebb' ) ),
 			'kriswebb_footer_copy' => array( __( 'Copyright text', 'kriswebb' ), 'text', 'sanitize_text_field', __( 'Use {year} for the current year and {site_name} for the site name.', 'kriswebb' ) ),
 		);
-		$footer_defaults = kriswebb_footer_defaults();
-		foreach ( $footer as $id => $field ) {
+		$defaults = Footer::defaults();
+		foreach ( $fields as $id => $field ) {
 			$wp_customize->add_setting(
 				$id,
 				array(
-					'default'           => $footer_defaults[ $id ],
+					'default'           => $defaults[ $id ],
 					'sanitize_callback' => $field[2],
 				)
 			);
@@ -115,16 +119,33 @@ add_action(
 			);
 		}
 	}
-);
 
-/**
- * Empties the page cache when appearance changes, since every page is affected.
- */
-function kriswebb_purge_page_cache() {
-	global $nginx_purger;
-	if ( isset( $nginx_purger ) && is_object( $nginx_purger ) && method_exists( $nginx_purger, 'purge_all' ) ) {
-		$nginx_purger->purge_all();
+	/**
+	 * Live preview with edit shortcuts (pencils). The partials show a pencil in the Customizer
+	 * preview that jumps to the right control, and update the markup without a page reload.
+	 * They do nothing on the public site.
+	 */
+	private static function registerPartials( \WP_Customize_Manager $wp_customize ): void {
+		if ( ! isset( $wp_customize->selective_refresh ) ) {
+			return;
+		}
+		$wp_customize->selective_refresh->add_partial(
+			'kriswebb_brand',
+			array(
+				'selector'            => '.site-brand',
+				'settings'            => array( 'custom_logo', 'kriswebb_logo_dark', 'blogname' ),
+				'render_callback'     => array( Header::class, 'brand' ),
+				'container_inclusive' => true,
+			)
+		);
+		$wp_customize->selective_refresh->add_partial(
+			'kriswebb_footer',
+			array(
+				'selector'            => '.site-footer',
+				'settings'            => array( 'kriswebb_footer_col1', 'kriswebb_footer_col2', 'kriswebb_footer_copy' ),
+				'render_callback'     => array( Footer::class, 'render' ),
+				'container_inclusive' => true,
+			)
+		);
 	}
 }
-add_action( 'customize_save_after', 'kriswebb_purge_page_cache' );
-add_action( 'wp_update_nav_menu', 'kriswebb_purge_page_cache' );

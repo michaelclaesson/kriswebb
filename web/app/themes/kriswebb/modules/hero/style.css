@@ -1,0 +1,64 @@
+/* Hero. Sits on the secondary surface, so text and links use the "on secondary" color. */
+.module-hero {
+	border-bottom: 1px solid var(--color-border);
+	background: var(--color-secondary);
+	color: var(--color-on-secondary);
+}
+
+.module-hero__inner {
+	display: grid;
+	gap: 2rem;
+	align-items: center;
+	max-width: var(--frame, 80rem);
+	margin: 0 auto;
+	padding: clamp(2.5rem, 7vw, 5.5rem) var(--space);
+}
+
+.module-hero__text { max-width: var(--measure, 44rem); }
+
+.module-hero__heading {
+	margin: 0;
+	font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+	line-height: 1.05;
+	letter-spacing: -.025em;
+}
+
+.module-hero__lead {
+	margin-top: 1.25rem;
+	font-size: clamp(1.125rem, 1.05rem + .35vw, 1.3125rem);
+	line-height: 1.55;
+}
+
+.module-hero__lead > :first-child { margin-top: 0; }
+.module-hero__lead > :last-child { margin-bottom: 0; }
+
+.module-hero__lead a { color: inherit; text-underline-offset: .2em; }
+.module-hero__lead a:hover { color: inherit; text-decoration-thickness: 3px; }
+
+.module-hero__actions { margin: 2rem 0 0; }
+
+/* The button keeps a visible edge even when the brand colors are close to each other. */
+.module-hero .button,
+.module-hero .button:hover { border-color: var(--color-primary-border-on-secondary, var(--color-primary-border)); }
+
+.module-hero :focus-visible { outline-color: var(--color-on-secondary); }
+
+.module-hero__image {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-radius: .5rem;
+}
+
+@media (min-width: 56em) {
+	.module-hero__inner--media {
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+		gap: 3.5rem;
+	}
+}
+
+@media (forced-colors: active) {
+	.module-hero { border-bottom-color: CanvasText; }
+}
