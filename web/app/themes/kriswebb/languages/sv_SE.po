@@ -165,7 +165,7 @@ msgid "%s: hidden on the page"
 msgstr "%s: dold på sidan"
 
 msgid "Hero"
-msgstr "Toppyta"
+msgstr "Hero"
 
 msgid "Large heading with an introduction, a button and an optional image."
 msgstr "Stor rubrik med ingress, knapp och valfri bild."
@@ -768,3 +768,12 @@ msgstr "Kategori: %s"
 
 msgid "Breadcrumb"
 msgstr "Brödsmulor"
+
+msgid "Search modules"
+msgstr "Sök modul"
+
+msgid "%d modules found"
+msgstr "%d moduler hittades"
+
+msgid "No modules match your search."
+msgstr "Ingen modul matchar sökningen."

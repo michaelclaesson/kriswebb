@@ -123,6 +123,10 @@ final class Editor {
 			'editingMode'     => __( 'Editing mode', 'kriswebb' ),
 			'editingNote'     => __( 'Every change is published as soon as it is saved.', 'kriswebb' ),
 			'addModule'       => __( 'Add module', 'kriswebb' ),
+			'searchModules'   => __( 'Search modules', 'kriswebb' ),
+			/* translators: %d: number of modules. */
+			'modulesFound'    => __( '%d modules found', 'kriswebb' ),
+			'noModulesFound'  => __( 'No modules match your search.', 'kriswebb' ),
 			'addModuleHere'   => __( 'Add module here', 'kriswebb' ),
 			/* translators: %s: module name in lower case, for example "card" */
 			'addTo'           => __( 'Add %s here', 'kriswebb' ),

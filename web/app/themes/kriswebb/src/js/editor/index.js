@@ -512,14 +512,30 @@ function ModuleEditor( { item, module, strings, busy, onSave, onClose } ) {
 }
 
 function Catalog( { catalog, strings, canAdd, onChoose, onClose } ) {
-	// canAdd already limits the list to what may be added here.
+	const [ query, setQuery ] = useState( '' );
+	// Alphabetical in the language of the page; canAdd already limits the list to what may be added here.
+	const collator = new Intl.Collator( document.documentElement.lang || undefined );
+	const needle = query.trim().toLocaleLowerCase();
+	const shown = [ ...catalog ]
+		.sort( ( a, b ) => collator.compare( a.title, b.title ) )
+		.filter( ( module ) => ! needle || `${ module.title } ${ module.description }`.toLocaleLowerCase().includes( needle ) );
+
+	// Tell screen reader users how many modules match, as the list changes under the search field.
+	useEffect( () => {
+		if ( needle ) {
+			speak( shown.length ? strings.modulesFound.replace( '%d', shown.length ) : strings.noModulesFound );
+		}
+	}, [ needle, shown.length ] ); // eslint-disable-line react-hooks/exhaustive-deps
+
 	return h(
 		Modal,
 		{ title: strings.addModule, className: 'kw-catalog', onRequestClose: onClose },
+		h( TextControl, { ...SIZE, type: 'search', label: strings.searchModules, value: query, onChange: setQuery, className: 'kw-catalog__search' } ),
+		shown.length === 0 ? h( 'p', { className: 'kw-catalog__empty' }, strings.noModulesFound ) : null,
 		h(
 			'ul',
 			{ className: 'kw-catalog__list' },
-			catalog.map( ( module ) => {
+			shown.map( ( module ) => {
 				const available = canAdd( module.name );
 				return h(
 					'li',
