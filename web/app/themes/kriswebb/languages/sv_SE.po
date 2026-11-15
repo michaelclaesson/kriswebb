@@ -753,3 +753,9 @@ msgstr "Kategorin kunde inte tas bort."
 
 msgid "There is no news right now."
 msgstr "Det finns inga nyheter just nu."
+
+msgid "Edit news post"
+msgstr "Redigera nyhet"
+
+msgid "News categories"
+msgstr "Nyhetskategorier"

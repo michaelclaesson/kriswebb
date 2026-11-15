@@ -73,3 +73,10 @@
 
 .post-categories { margin-left: .75rem; font-weight: 700; }
 .post-lead { margin: 0 0 1.5rem; font-size: 1.1875rem; line-height: 1.5; font-weight: 600; }
+
+/* Category navigation on the news page and category archives */
+.category-nav { margin: 0 0 2rem; }
+.category-nav__list { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.category-nav__list a { display: inline-block; padding: .375rem .875rem; border: 2px solid currentColor; border-radius: 999px; font-weight: 700; text-decoration: none; }
+.category-nav__list a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.category-nav__list a[aria-current="page"] { background: var(--color-text, currentColor); color: var(--color-bg, #fff); border-color: var(--color-text, currentColor); }

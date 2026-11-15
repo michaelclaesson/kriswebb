@@ -11,6 +11,7 @@ get_header();
 ?>
 <div class="container">
 	<h1 class="page-title"><?php echo esc_html( single_post_title( '', false ) ?: __( 'News', 'kriswebb' ) ); ?></h1>
+	<?php Kriswebb\Theme\Posts::categoryNav(); ?>
 	<?php get_template_part( 'template-parts/loop' ); ?>
 </div>
 <?php

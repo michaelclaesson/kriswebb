@@ -27,7 +27,8 @@ if [ ! -f web/app/languages/admin-sv_SE.mo ]; then
 fi
 as_www wp site switch-language sv_SE
 as_www wp option update timezone_string Europe/Stockholm
-as_www wp rewrite structure '/%postname%/'
+# News items live under /nyhet/ and their categories under /nyhet/kategori/.
+as_www wp rewrite structure '/nyhet/%postname%/' --category-base=nyhet/kategori
 as_www wp theme activate kriswebb
 as_www wp plugin activate nginx-helper
 
