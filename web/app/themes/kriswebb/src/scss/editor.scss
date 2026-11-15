@@ -273,6 +273,7 @@ html { scroll-padding-bottom: 6rem; }
 .kw-slotbox .kw-slot .kw-chip { padding-inline: .625rem; font-size: .8125rem; }
 .kw-item--nested { border: 1px solid var(--color-border); border-radius: .5rem; overflow: hidden; background: var(--color-bg); }
 .kw-item--nested .kw-item__bar-inner { padding: .375rem .5rem; }
+.kw-item--nested .module-image__inner { max-width: none; margin: 0; padding: 0; }
 .kw-item--nested .kw-item__body { padding: .5rem; pointer-events: none; }
 
 /* ---------- Slide-out ---------- */

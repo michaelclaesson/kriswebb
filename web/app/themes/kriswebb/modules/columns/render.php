@@ -35,6 +35,7 @@ if ( ! array_sum( $shown ) ) {
 
 $heading     = $render( 'heading' );
 $count       = '2' === $fields['count'] ? 2 : 3;
+$free        = 'free' === $fields['layout'];
 $heading_tag = '' !== $heading ? Kriswebb\Modules\PageHeading::tag() : '';
 
 // Cards sit one level below the module heading (h2 without one; the module heading may be the h1).
@@ -55,7 +56,7 @@ Kriswebb\Modules\Context::clear( 'card_tag' );
 		printf( '<%1$s class="module-columns__heading">%2$s</%1$s>', $heading_tag, $heading );
 	}
 	?>
-	<div class="module-columns__grid module-columns__grid--<?php echo (int) $count; ?>" style="--rows:<?php echo (int) max( $shown ); ?>">
+	<div class="module-columns__grid module-columns__grid--<?php echo (int) $count; ?><?php echo $free ? ' module-columns__grid--free' : ''; ?>" style="--rows:<?php echo (int) max( $shown ); ?>">
 		<?php echo implode( '', $columns ); ?>
 	</div>
 </div>

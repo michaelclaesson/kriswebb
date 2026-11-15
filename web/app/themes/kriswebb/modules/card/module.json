@@ -4,7 +4,6 @@
 	"icon": "id",
 	"multiple": true,
 	"standalone": false,
-	"element": "li",
 	"defaultEnabled": true,
 	"fields": {
 		"title": {

@@ -1,0 +1,23 @@
+/* Image. On the page it follows the page frame; in a column it fills the column (see below). */
+.module-image__inner {
+	max-width: var(--frame, 80rem);
+	margin: 0 auto;
+	padding: clamp(1.5rem, 4vw, 2.5rem) var(--space);
+}
+
+.module-image__img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: .5rem;
+}
+
+.module-image__caption {
+	margin-top: .625rem;
+	color: var(--color-muted);
+	font-size: .9375rem;
+	line-height: 1.4;
+}
+
+/* In a column the column sets the width and the spacing. */
+.module-column__item .module-image__inner { max-width: none; margin: 0; padding: 0; }

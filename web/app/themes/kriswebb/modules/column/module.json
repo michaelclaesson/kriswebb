@@ -6,7 +6,7 @@
 	"internal": true,
 	"standalone": false,
 	"element": "ul",
-	"accepts": [ "card" ],
+	"accepts": [ "card", "image" ],
 	"defaults": [ "card" ],
 	"fields": {}
 }

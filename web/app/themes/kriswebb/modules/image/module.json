@@ -1,0 +1,19 @@
+{
+	"title": "Image",
+	"description": "An image with an optional caption. Can be placed on the page or in a column.",
+	"icon": "format-image",
+	"multiple": true,
+	"locked": false,
+	"defaultEnabled": true,
+	"fields": {
+		"image": {
+			"type": "image",
+			"label": "Image"
+		},
+		"caption": {
+			"type": "text",
+			"label": "Caption",
+			"help": "Shown under the image. Optional."
+		}
+	}
+}

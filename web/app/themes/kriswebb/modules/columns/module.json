@@ -11,6 +11,16 @@
 			"type": "text",
 			"label": "Heading"
 		},
+		"layout": {
+			"type": "select",
+			"label": "Row height",
+			"help": "Aligned: cards in the same row are equally tall. Free: every card keeps its own height.",
+			"default": "aligned",
+			"options": {
+				"aligned": "Aligned rows",
+				"free": "Free height"
+			}
+		},
 		"count": {
 			"type": "select",
 			"label": "Number of columns",

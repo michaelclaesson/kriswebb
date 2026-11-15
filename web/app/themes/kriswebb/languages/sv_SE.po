@@ -568,3 +568,24 @@ msgstr "Två eller tre kolumner. Korten läggs till i varje kolumn direkt på si
 
 msgid "On narrow screens the columns are shown one after another. Lowering the number moves the cards to the last remaining column."
 msgstr "På smala skärmar visas kolumnerna efter varandra. Om du minskar antalet flyttas korten till den sista kolumnen som blir kvar."
+
+msgid "An image with an optional caption. Can be placed on the page or in a column."
+msgstr "En bild med valfri bildtext. Kan läggas på sidan eller i en kolumn."
+
+msgid "Caption"
+msgstr "Bildtext"
+
+msgid "Shown under the image. Optional."
+msgstr "Visas under bilden. Valfri."
+
+msgid "Row height"
+msgstr "Radhöjd"
+
+msgid "Aligned: cards in the same row are equally tall. Free: every card keeps its own height."
+msgstr "Linjerad: kort på samma rad är lika höga. Fri: varje kort behåller sin egen höjd."
+
+msgid "Aligned rows"
+msgstr "Linjerade rader"
+
+msgid "Free height"
+msgstr "Fri höjd"

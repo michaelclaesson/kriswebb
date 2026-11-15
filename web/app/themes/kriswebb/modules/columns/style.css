@@ -29,7 +29,8 @@
 
 	/* Without subgrid each column stretches its cards instead; cards in a row may then differ. */
 	.module-columns__grid > .module-column { align-content: start; }
-	.module-columns__grid > .module-column > .module-card { flex: 1 1 auto; }
+	.module-columns__grid > .module-column > .module-column__item { display: flex; flex-direction: column; }
+	.module-columns__grid > .module-column > .module-column__item > .module-card { flex: 1 1 auto; }
 }
 
 /* One grid row per card position: cards in the same row get the same height. */
@@ -41,5 +42,14 @@
 			grid-template-rows: subgrid;
 		}
 		.module-columns__gap { grid-row: span var(--rows); }
+		.module-columns__grid > .module-column > .module-column__item { display: flex; flex-direction: column; }
 	}
+}
+
+/* Free height: the columns do not share rows, so every card keeps the height of its own content. */
+@media (min-width: 56em) {
+	.module-columns__grid--free { grid-template-rows: none; align-items: start; }
+	.module-columns__grid--free > .module-column { grid-row: auto; grid-template-rows: none; align-content: start; }
+	.module-columns__grid--free > .module-column > .module-column__item > .module-card { flex: 0 1 auto; }
+	.module-columns__grid--free .module-columns__gap { grid-row: auto; }
 }

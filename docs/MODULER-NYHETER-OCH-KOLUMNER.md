@@ -187,3 +187,10 @@ Kolumnmodulens innehåll redigeras inte längre i modulens egen ruta. Kolumnerna
 ### Inte testat
 
 Smal skärm (redigeraren och den publika sidan), tangentbordsgenomgång av ytorna, skärmläsare, `forced-colors`, mörkt läge. Flytta kort mellan kolumner är inte byggt (bara upp/ned i samma kolumn).
+
+### Bildmodul och radhöjd (byggt, ej committat)
+
+- **Bild** (`modules/image`): bild (med alt-text eller "bara dekoration") och valfri bildtext. Fristående på sidan eller i en kolumn (`column.accepts` = `["card","image"]`). I en kolumn styr kolumnen bredd och avstånd; på sidan följer bilden sidans ram.
+- **Kolumnlistan:** varje modul i en kolumn lindas nu in i ett listobjekt (`li.module-column__item`) av kolumnen, så korten behöver inte vara `li` själva (`element` på kortet är borttaget). Det gör att kort och bilder kan blandas i samma lista med korrekt semantik.
+- **Radhöjd** (fältet `layout` på Kolumner): *Linjerade rader* (standard, subgrid, kort på samma rad lika höga) eller *Fri höjd* (varje kort behåller sin egen höjd, kolumnerna delar inga rader). Det är inte "äkta" masonry där moduler flödar till kortaste kolumnen; kolumnerna är fortfarande redaktörens val.
+- Bild utan vald bild visar ingenting. En bild utan alt-text och utan "bara dekoration" blir i praktiken dekorativ; fältets hjälptext säger det men det finns ingen tvingande kontroll än.

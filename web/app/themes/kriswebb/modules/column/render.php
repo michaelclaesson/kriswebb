@@ -1,13 +1,18 @@
 <?php
 /**
- * Column: a list of the modules inside it (cards).
+ * Column: a list. Each module inside it (a card, an image) is one list item.
  *
  * @package Kriswebb
  *
- * @var callable $children Returns the rendered children.
+ * @var WP_Block|null $block The column with its modules.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-// The children are modules that print their own escaped markup.
-echo $children(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+foreach ( $block ? $block->inner_blocks : array() as $inner ) {
+	$html = $inner->render();
+	if ( '' !== $html ) {
+		// The modules inside print their own escaped markup.
+		echo '<li class="module-column__item">' . $html . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+}
