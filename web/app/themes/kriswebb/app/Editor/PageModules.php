@@ -101,6 +101,8 @@ final class PageModules {
 				'icon'     => $module->icon,
 				'enabled'  => $enabled,
 				'locked'   => $module->locked,
+				'spaceTop'    => $module->spaceOn( $attrs, 'top' ),
+				'spaceBottom' => $module->spaceOn( $attrs, 'bottom' ),
 				'values'   => $module->editorValues( $attrs ),
 				'html'     => $enabled ? render_block( $block ) : PageHeading::without( static fn () => render_block( $forced ) ),
 				'children' => self::describeBlocks( (array) ( $block['innerBlocks'] ?? array() ), $path ),
@@ -231,6 +233,20 @@ final class PageModules {
 					return self::locked();
 				}
 				$attrs['enabled']          = ! empty( $op['enabled'] );
+				$blocks[ $index ]['attrs'] = $attrs;
+				return $blocks;
+
+			case 'space':
+				// Only for modules on the page; in a column the column sets the spacing.
+				$key = 'top' === ( $op['side'] ?? '' ) ? 'spaceTop' : ( 'bottom' === ( $op['side'] ?? '' ) ? 'spaceBottom' : '' );
+				if ( '' === $key || $container ) {
+					return self::invalid();
+				}
+				if ( ! empty( $op['value'] ) === $module->spaceDefault ) {
+					unset( $attrs[ $key ] ); // The default needs no attribute: keep the content clean.
+				} else {
+					$attrs[ $key ] = ! empty( $op['value'] );
+				}
 				$blocks[ $index ]['attrs'] = $attrs;
 				return $blocks;
 

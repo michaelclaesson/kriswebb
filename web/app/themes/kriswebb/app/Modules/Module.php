@@ -4,7 +4,8 @@
  *
  *   module.json   title, description, icon, fields, locked, multiple, defaultEnabled and, for
  *                 modules that contain other modules: element, internal, standalone, accepts,
- *                 defaults, slots (see docs/MODULER-NYHETER-OCH-KOLUMNER.md)
+ *                 defaults, slots (see docs/MODULER-NYHETER-OCH-KOLUMNER.md); "space" and
+ *                 "spaceDefault" for the space above and below (see spaceOn())
  *   render.php    markup (the same file on the public page and in the editor preview)
  *   style.css     optional, loaded only on pages where the module is shown
  *
@@ -38,6 +39,8 @@ final class Module {
 	 * @param string[]                          $accepts        Modules that may be added inside this one.
 	 * @param string[]                          $defaults       Modules a new instance starts with inside it.
 	 * @param array<string,string>              $slots          Child module and the field that sets how many ("module", "countField").
+	 * @param string                            $space          What space above/below means: "padding" (the module's own padding, the default) or "margin" (empty space outside a module that has a background).
+	 * @param bool                              $spaceDefault   Whether the space is on for a new instance.
 	 */
 	private function __construct(
 		public readonly string $name,
@@ -55,6 +58,8 @@ final class Module {
 		public readonly array $accepts = array(),
 		public readonly array $defaults = array(),
 		public readonly array $slots = array(),
+		public readonly string $space = 'padding',
+		public readonly bool $spaceDefault = true,
 	) {}
 
 	/**
@@ -95,6 +100,8 @@ final class Module {
 				'module'     => sanitize_key( $data['slots']['module'] ?? '' ),
 				'countField' => (string) ( $data['slots']['countField'] ?? '' ),
 			) : array(),
+			space: 'margin' === ( $data['space'] ?? '' ) ? 'margin' : 'padding',
+			spaceDefault: (bool) ( $data['spaceDefault'] ?? true ),
 		);
 	}
 
@@ -163,6 +170,17 @@ final class Module {
 	}
 
 	/**
+	 * Whether the space above ("top") or below ("bottom") is on for an instance.
+	 *
+	 * @param array<string,mixed> $attrs Block attributes.
+	 * @param string              $side  "top" or "bottom".
+	 */
+	public function spaceOn( array $attrs, string $side ): bool {
+		$key = 'top' === $side ? 'spaceTop' : 'spaceBottom';
+		return isset( $attrs[ $key ] ) ? (bool) $attrs[ $key ] : $this->spaceDefault;
+	}
+
+	/**
 	 * Block attribute schema: "enabled" plus one attribute per field.
 	 *
 	 * @return array<string,array<string,mixed>>
@@ -176,7 +194,12 @@ final class Module {
 		// Label of the on/off control in the block editor (see Modules::limitEditorControls()).
 		$enabled['label'] = __( 'Show on the page', 'kriswebb' );
 
-		$attributes = array( 'enabled' => $enabled );
+		// Space above and below on the page (a module in a column never has it); on unless turned off.
+		$attributes = array(
+			'enabled'     => $enabled,
+			'spaceTop'    => array( 'type' => 'boolean', 'default' => $this->spaceDefault ),
+			'spaceBottom' => array( 'type' => 'boolean', 'default' => $this->spaceDefault ),
+		);
 		$types      = FieldTypes::all();
 		foreach ( $this->fields as $name => $field ) {
 			$attributes[ $name ] = array(
@@ -203,6 +226,8 @@ final class Module {
 				$clean[ $key ] = FieldTypes::sanitize( $this->fields[ $key ], $value );
 			} elseif ( 'enabled' === $key ) {
 				$clean[ $key ] = $this->locked || (bool) $value;
+			} elseif ( in_array( $key, array( 'spaceTop', 'spaceBottom' ), true ) ) {
+				$clean[ $key ] = (bool) $value;
 			} elseif ( in_array( $key, array( 'lock', 'metadata' ), true ) ) {
 				// Set by the block editor itself.
 				$clean[ $key ] = $value;
@@ -219,7 +244,16 @@ final class Module {
 	 */
 	public function render( array $attrs, ?\WP_Block $block = null ): string {
 		$html = $this->includeTemplate( FieldTypes::sanitizeValues( $this->fields, $attrs ), $block );
-		return '' === $html ? '' : '<' . $this->element . ' class="module module-' . esc_attr( $this->name ) . '">' . $html . '</' . $this->element . '>';
+		$classes = 'module module-' . $this->name;
+		foreach ( array( 'top', 'bottom' ) as $side ) {
+			$on = $this->spaceOn( $attrs, $side );
+			if ( 'margin' === $this->space ) {
+				$classes .= $on ? " module--space-$side" : '';
+			} else {
+				$classes .= $on ? '' : " module--flush-$side";
+			}
+		}
+		return '' === $html ? '' : '<' . $this->element . ' class="' . esc_attr( $classes ) . '">' . $html . '</' . $this->element . '>';
 	}
 
 	/**

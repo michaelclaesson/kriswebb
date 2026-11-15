@@ -7,16 +7,18 @@
  *
  * @package Kriswebb
  *
- * @var callable $render Returns safe HTML for a field.
+ * @var array<string,mixed> $fields Sanitized field values.
+ * @var callable            $render Returns safe HTML for a field.
  */
 
 defined( 'ABSPATH' ) || exit;
 
+$full  = 'full' === $fields['width'];
 $image = $render(
 	'image',
 	array(
 		'class' => 'module-image__img',
-		'sizes' => '(min-width: 56em) 40rem, 100vw',
+		'sizes' => $full ? '100vw' : '(min-width: 56em) 40rem, 100vw',
 	)
 );
 if ( '' === $image ) {
@@ -27,7 +29,7 @@ $caption = $render( 'caption' );
 // $image and $caption are escaped by the field types.
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
 ?>
-<figure class="module-image__inner">
+<figure class="module-image__inner<?php echo $full ? ' module-image__inner--full' : ''; ?>">
 	<?php echo $image; ?>
 	<?php if ( '' !== $caption ) : ?>
 		<figcaption class="module-image__caption"><?php echo $caption; ?></figcaption>

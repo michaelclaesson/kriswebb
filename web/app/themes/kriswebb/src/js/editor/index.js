@@ -61,7 +61,7 @@ function AddSlot( { parent, position, label, strings, onAdd, disabled } ) {
 }
 
 /** Icon-only action. The name is in aria-label and in a tooltip shown on hover and on keyboard focus. */
-function IconAction( { icon, label, title, focusKey, disabled, danger, onClick } ) {
+function IconAction( { icon, label, title, focusKey, disabled, danger, pressed, onClick } ) {
 	return h(
 		Tooltip,
 		{ text: label },
@@ -69,9 +69,10 @@ function IconAction( { icon, label, title, focusKey, disabled, danger, onClick }
 			'button',
 			{
 				type: 'button',
-				className: `kw-icon-button${ danger ? ' is-danger' : '' }`,
+				className: `kw-icon-button${ danger ? ' is-danger' : '' }${ pressed ? ' is-pressed' : '' }`,
 				'aria-label': `${ label }: ${ title }`,
 				'aria-disabled': disabled || undefined,
+				'aria-pressed': pressed === undefined ? undefined : pressed,
 				'data-kw-focus': focusKey,
 				onClick: disabled ? undefined : onClick,
 			},
@@ -150,6 +151,8 @@ function Item( { item, count, strings, blockEditorUrl, busy, actions, catalog, n
 							: null,
 					icon( 'up', 'up', strings.moveUp, { disabled: item.index === 0, onClick: () => actions.move( item.path, item.index - 1, 'up' ) } ),
 					icon( 'down', 'down', strings.moveDown, { disabled: item.index === count - 1, onClick: () => actions.move( item.path, item.index + 1, 'down' ) } ),
+					isModule && ! nested ? icon( 'spaceTop', 'spaceTop', strings.spaceTop, { pressed: item.spaceTop, onClick: () => actions.space( item, 'top' ) } ) : null,
+					isModule && ! nested ? icon( 'spaceBottom', 'spaceBottom', strings.spaceBottom, { pressed: item.spaceBottom, onClick: () => actions.space( item, 'bottom' ) } ) : null,
 					isModule && ! item.locked ? icon( 'toggle', item.enabled ? 'hide' : 'show', item.enabled ? strings.hide : strings.show, { onClick: () => actions.toggle( item ) } ) : null,
 					isModule ? icon( 'duplicate', 'duplicate', strings.duplicate, { disabled: ! actions.canAdd( item.name, nested ), onClick: () => actions.duplicate( item.path ) } ) : null,
 					isModule && ! item.locked ? icon( 'remove', 'remove', strings.remove, { danger: true, onClick: () => actions.askRemove( item ) } ) : null
@@ -698,6 +701,7 @@ function App( { config, container } ) {
 			return change( { type: 'move', path: from, to }, [ `${ direction }:${ keyOf( [ ...parent, to ] ) }`, `${ direction === 'up' ? 'down' : 'up' }:${ keyOf( [ ...parent, to ] ) }` ] );
 		},
 		toggle: ( item ) => change( { type: 'toggle', path: item.path, enabled: ! item.enabled }, `toggle:${ keyOf( item.path ) }` ),
+		space: ( item, side ) => change( { type: 'space', path: item.path, side, value: ! ( side === 'top' ? item.spaceTop : item.spaceBottom ) }, `${ side === 'top' ? 'spaceTop' : 'spaceBottom' }:${ keyOf( item.path ) }` ),
 		duplicate: ( path ) => change( { type: 'duplicate', path }, `edit:${ keyOf( [ ...path.slice( 0, -1 ), path[ path.length - 1 ] + 1 ] ) }` ),
 		askRemove: setRemoving,
 		createNews: () => setDialog( 'news' ),

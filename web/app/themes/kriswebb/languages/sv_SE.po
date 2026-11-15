@@ -777,3 +777,21 @@ msgstr "%d moduler hittades"
 
 msgid "No modules match your search."
 msgstr "Ingen modul matchar sökningen."
+
+msgid "Width"
+msgstr "Bredd"
+
+msgid "Full width: the image spans the whole width of the screen."
+msgstr "Fullbredd: bilden går hela skärmbredden."
+
+msgid "Page width"
+msgstr "Sidbredd"
+
+msgid "Full width"
+msgstr "Fullbredd"
+
+msgid "Space above"
+msgstr "Luft ovanför"
+
+msgid "Space below"
+msgstr "Luft under"

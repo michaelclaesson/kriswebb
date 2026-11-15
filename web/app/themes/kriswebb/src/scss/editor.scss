@@ -577,3 +577,7 @@ html { scroll-padding-bottom: 6rem; }
 .kw-catalog.components-modal__frame { width: min(48rem, 100vw); height: min(46rem, 100dvh - 4rem); }
 .kw-catalog__search { margin-bottom: 1rem; }
 .kw-catalog__empty { margin: 0; }
+
+/* Toggle buttons (space above/below): pressed is shown with a filled background, not by color alone. */
+.kw-icon-button[aria-pressed="true"] { background: #1e1e1e; color: #fff; }
+.kw-icon-button[aria-pressed="false"] { border-style: dashed; }

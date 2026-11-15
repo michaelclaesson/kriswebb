@@ -23,5 +23,10 @@
 	line-height: 1.4;
 }
 
+/* Full width: edge to edge. The space above and below is set with the space buttons, like for any module; the caption keeps the page frame. */
+.module-image__inner--full { max-width: none; padding-inline: 0; }
+.module-image__inner--full .module-image__img { border-radius: 0; }
+.module-image__inner--full .module-image__caption { max-width: var(--frame, 80rem); margin: 0 auto; padding: .625rem var(--space) 0; }
+
 /* In a column the column sets the width and the spacing. */
 .module-column__item .module-image__inner { max-width: none; margin: 0; padding: 0; }

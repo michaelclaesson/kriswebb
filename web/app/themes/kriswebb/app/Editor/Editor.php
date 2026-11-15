@@ -136,6 +136,8 @@ final class Editor {
 			'edit'            => __( 'Edit', 'kriswebb' ),
 			'moveUp'          => __( 'Move up', 'kriswebb' ),
 			'moveDown'        => __( 'Move down', 'kriswebb' ),
+			'spaceTop'        => __( 'Space above', 'kriswebb' ),
+			'spaceBottom'     => __( 'Space below', 'kriswebb' ),
 			'hide'            => __( 'Hide', 'kriswebb' ),
 			'show'            => __( 'Show', 'kriswebb' ),
 			'duplicate'       => __( 'Duplicate', 'kriswebb' ),

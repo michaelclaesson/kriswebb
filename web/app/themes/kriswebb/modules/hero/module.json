@@ -5,6 +5,8 @@
 	"multiple": true,
 	"locked": false,
 	"defaultEnabled": true,
+	"space": "margin",
+	"spaceDefault": false,
 	"fields": {
 		"heading": {
 			"type": "text",

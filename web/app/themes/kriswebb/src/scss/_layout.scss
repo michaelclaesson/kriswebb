@@ -91,3 +91,18 @@
 .breadcrumbs__list { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin: 0; padding: 0; list-style: none; }
 .breadcrumbs li + li::before { content: "›"; margin-right: .5rem; color: var(--color-muted); }
 .breadcrumbs [aria-current="page"] { font-weight: 700; }
+
+/* Modules without space above or below (turned off in the editor): their own padding goes. */
+.modules > .module.module--flush-top,
+.modules > .module.module--flush-top > :first-child { padding-top: 0; }
+.modules > .module.module--flush-bottom,
+.modules > .module.module--flush-bottom > :last-child { padding-bottom: 0; }
+/* The first and last thing inside must not add space of their own (for example a heading's margin). */
+.modules > .module.module--flush-top > :first-child > :first-child { margin-top: 0; }
+.modules > .module.module--flush-bottom > :last-child > :last-child { margin-bottom: 0; }
+/* The page's own space under the last module goes too, so it can meet the footer. */
+.modules:has(> .module--flush-bottom:last-child) { padding-bottom: 0; }
+
+/* Modules with a background (the hero) get empty space outside it when the space is turned on. */
+.modules > .module.module--space-top { margin-top: var(--module-space, clamp(1.5rem, 4vw, 2.5rem)); }
+.modules > .module.module--space-bottom { margin-bottom: var(--module-space, clamp(1.5rem, 4vw, 2.5rem)); }
