@@ -846,3 +846,12 @@ msgstr "Normal"
 
 msgid "Narrow"
 msgstr "Smal"
+
+msgid "Show as"
+msgstr "Visa som"
+
+msgid "A list with a rule between the news items, or cards side by side."
+msgstr "En lista med linje mellan nyheterna, eller kort bredvid varandra."
+
+msgid "List"
+msgstr "Lista"

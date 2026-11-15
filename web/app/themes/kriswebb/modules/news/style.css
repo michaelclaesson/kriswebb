@@ -1,7 +1,8 @@
 /*
  * News. A list with a rule between items, like the news page.
  * Settings (on :root or .module-news): --news-max-width, --news-item-padding,
- * --news-border-color, --news-heading-size, --news-title-size.
+ * --news-border-color, --news-heading-size, --news-title-size; for cards --news-card-min, --news-card-gap,
+ * --news-card-padding, --news-card-radius, --news-card-border-color.
  */
 .module-news__inner {
 	max-width: var(--module-max, var(--frame, 80rem));
@@ -37,3 +38,40 @@
 .module-news__actions { margin: 1.5rem 0 0; }
 
 .module-news__empty { margin: 0; padding: var(--news-item-padding, 1.25rem) 0; border-block: 1px solid var(--news-border-color, var(--color-border)); color: var(--color-muted); max-width: var(--news-max-width, var(--measure, 44rem)); }
+
+/*
+ * Cards. One link per card (the title); its ::after covers the whole card, so the whole card is
+ * clickable without a second link for screen readers and keyboard users.
+ */
+.module-news__list--cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--news-card-min, 18rem)), 1fr));
+	gap: var(--news-card-gap, 1.25rem);
+	max-width: none;
+}
+
+.module-news__list--cards .module-news__item,
+.module-news__list--cards .module-news__item:last-child {
+	position: relative;
+	padding: var(--news-card-padding, 1.25rem);
+	border: 2px solid var(--news-card-border-color, var(--color-border));
+	border-radius: var(--news-card-radius, .5rem);
+	background: var(--color-bg);
+}
+
+.module-news__list--cards .module-news__title { font-size: var(--news-card-title-size, 1.25rem); }
+.module-news__list--cards .module-news__title a { color: inherit; text-decoration: none; }
+.module-news__list--cards .module-news__title a::after { content: ""; position: absolute; inset: 0; }
+.module-news__list--cards .module-news__title a:focus-visible { outline: none; box-shadow: none; }
+.module-news__list--cards .module-news__item:has(.module-news__title a:hover) { border-color: var(--color-text); }
+.module-news__list--cards .module-news__item:has(.module-news__title a:hover) .module-news__title a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.module-news__list--cards .module-news__item:has(.module-news__title a:focus-visible) {
+	outline: 3px solid var(--color-text);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 5px var(--color-focus);
+}
+
+@media (forced-colors: active) {
+	.module-news__list--cards .module-news__item { border-color: CanvasText; }
+	.module-news__list--cards .module-news__item:has(.module-news__title a:focus-visible) { outline-color: Highlight; box-shadow: none; }
+}

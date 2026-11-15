@@ -11,6 +11,16 @@
 			"label": "Heading",
 			"default": "Latest news"
 		},
+		"display": {
+			"type": "select",
+			"label": "Show as",
+			"help": "A list with a rule between the news items, or cards side by side.",
+			"default": "list",
+			"options": {
+				"list": "List",
+				"cards": "Cards"
+			}
+		},
 		"count": {
 			"type": "select",
 			"label": "Number of news items",
