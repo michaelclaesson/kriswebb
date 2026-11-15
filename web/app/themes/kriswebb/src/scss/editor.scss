@@ -491,7 +491,8 @@ html { scroll-padding-bottom: 6rem; }
  * (no hover) keep the tools in the flow, always visible.
  */
 @media (hover: hover) {
-	.kw-list { padding-block: 3.5rem 2rem; }
+	/* No room is reserved for the floating tools, so editing does not push the page content around. */
+	.kw-list > .kw-item > .kw-item__body--text { padding-block: 0; }
 
 	.kw-list > .kw-slot {
 		position: relative;
@@ -564,3 +565,10 @@ html { scroll-padding-bottom: 6rem; }
 .kw-category { display: grid; gap: .5rem; padding-bottom: 1rem; border-bottom: 1px solid #ddd; }
 .kw-category--new { padding-top: .5rem; border-bottom: 0; }
 .kw-category__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/*
+ * The page gives its first text a top margin, but a module that starts the page (a hero or a
+ * notice) sits directly under the header. The list keeps that, so entering editing mode does not
+ * push the modules down.
+ */
+.modules.modules--editing > .kw-list:not(:has(> .kw-item:first-child > .kw-item__body--text)) { margin-top: 0; }
