@@ -12,7 +12,7 @@ import { FieldControl } from './fields.js';
 import { Icon } from './icons.js';
 
 const { createElement: h, createPortal, createRoot, useCallback, useEffect, useRef, useState } = window.wp.element;
-const { Button, Modal, Spinner, Tooltip } = window.wp.components;
+const { Button, CheckboxControl, Modal, SelectControl, Spinner, TextControl, TextareaControl, Tooltip } = window.wp.components;
 const apiFetch = window.wp.apiFetch;
 const speak = ( message ) => window.wp.a11y && window.wp.a11y.speak( message );
 
@@ -88,6 +88,14 @@ function Item( { item, count, strings, blockEditorUrl, busy, actions } ) {
 								strings.edit
 						  )
 						: h( 'a', { className: 'kw-chip', href: blockEditorUrl }, strings.openBlockEditor ),
+					isModule && item.name === 'news'
+						? h(
+								'button',
+								{ type: 'button', className: 'kw-chip', 'aria-label': `${ strings.createNews }: ${ title }`, 'aria-disabled': busy || undefined, 'data-kw-focus': `news:${ item.index }`, onClick: busy ? undefined : () => actions.createNews( item.index ) },
+								h( Icon, { name: 'plus', size: 16 } ),
+								strings.createNews
+						  )
+						: null,
 					icon( 'up', 'up', strings.moveUp, { disabled: item.index === 0, onClick: () => actions.move( item.index, item.index - 1, 'up' ) } ),
 					icon( 'down', 'down', strings.moveDown, { disabled: item.index === count - 1, onClick: () => actions.move( item.index, item.index + 1, 'down' ) } ),
 					isModule && ! item.locked ? icon( 'toggle', item.enabled ? 'hide' : 'show', item.enabled ? strings.hide : strings.show, { onClick: () => actions.toggle( item ) } ) : null,
@@ -97,6 +105,92 @@ function Item( { item, count, strings, blockEditorUrl, busy, actions } ) {
 			)
 		),
 		h( Preview, { html: item.html, className: `kw-item__body${ isModule ? '' : ' kw-item__body--text' }` } )
+	);
+}
+
+/** The slide-out for a new news item. It creates an ordinary post, stored like one written in the block editor. */
+function NewsEditor( { news, strings, onCreated, onClose } ) {
+	const [ values, setValues ] = useState( { title: '', excerpt: '', content: '', categories: [], status: news.canPublish ? 'publish' : 'draft' } );
+	const [ dirty, setDirty ] = useState( false );
+	const [ confirming, setConfirming ] = useState( false );
+	const [ saving, setSaving ] = useState( false );
+	const [ error, setError ] = useState( '' );
+	const set = ( key ) => ( value ) => {
+		setValues( ( current ) => ( { ...current, [ key ]: value } ) );
+		setDirty( true );
+	};
+	const requestClose = () => ( dirty ? setConfirming( true ) : onClose() );
+	const toggleCategory = ( id, checked ) => set( 'categories' )( checked ? [ ...values.categories, id ] : values.categories.filter( ( value ) => value !== id ) );
+
+	const submit = ( event ) => {
+		event.preventDefault();
+		if ( ! values.title.trim() ) {
+			setError( strings.newsNeedsHeading );
+			return;
+		}
+		setSaving( true );
+		setError( '' );
+		apiFetch( { path: news.path, method: 'POST', data: values } )
+			.then( onCreated )
+			.catch( ( failure ) => {
+				setError( ( failure && failure.message ) || strings.error );
+				setSaving( false );
+			} );
+	};
+
+	return h(
+		Modal,
+		{ title: strings.createNews, className: 'kw-slideout', overlayClassName: 'kw-slideout-overlay', shouldCloseOnClickOutside: false, onRequestClose: requestClose },
+		h(
+			'form',
+			{ className: 'kw-form', onSubmit: submit },
+			h(
+				'div',
+				{ className: 'kw-form__fields' },
+				h( 'div', { className: 'kw-field' }, h( TextControl, { ...SIZE, __nextHasNoMarginBottom: true, label: strings.newsHeading, value: values.title, onChange: set( 'title' ), required: true } ) ),
+				h( 'div', { className: 'kw-field' }, h( TextareaControl, { __nextHasNoMarginBottom: true, label: strings.newsSummary, help: strings.newsSummaryHelp, rows: 3, value: values.excerpt, onChange: set( 'excerpt' ) } ) ),
+				h( FieldControl, { field: { type: 'richtext', label: strings.newsBody }, strings, id: 'kw-news-body', value: values.content, onChange: set( 'content' ) } ),
+				news.categories.length
+					? h(
+							'fieldset',
+							{ className: 'kw-group kw-field' },
+							h( 'legend', { className: 'kw-group__legend' }, strings.newsCategories ),
+							news.categories.map( ( category ) => h( CheckboxControl, { key: category.id, __nextHasNoMarginBottom: true, label: category.name, checked: values.categories.includes( category.id ), onChange: ( checked ) => toggleCategory( category.id, checked ) } ) )
+					  )
+					: null,
+				news.canPublish
+					? h(
+							'div',
+							{ className: 'kw-field' },
+							h( SelectControl, {
+								...SIZE,
+								__nextHasNoMarginBottom: true,
+								label: strings.newsStatus,
+								value: values.status,
+								options: [ { value: 'publish', label: strings.newsPublish }, { value: 'draft', label: strings.newsDraft } ],
+								onChange: set( 'status' ),
+							} )
+					  )
+					: null
+			),
+			h(
+				'div',
+				{ className: 'kw-form__footer' },
+				error ? h( 'p', { className: 'kw-form__error', role: 'alert' }, error ) : null,
+				confirming
+					? h(
+							'div',
+							{ className: 'kw-form__confirm', role: 'alert' },
+							h( 'p', null, strings.discardText ),
+							h( Button, { ...SIZE, variant: 'secondary', isDestructive: true, onClick: onClose }, strings.discard ),
+							h( Button, { ...SIZE, variant: 'tertiary', onClick: () => setConfirming( false ) }, strings.keepEditing )
+					  )
+					: [
+							h( Button, { ...SIZE, key: 'save', variant: 'primary', type: 'submit', isBusy: saving, disabled: saving, accessibleWhenDisabled: true }, saving ? strings.saving : values.status === 'publish' ? strings.newsPublish : strings.newsDraft ),
+							h( Button, { ...SIZE, key: 'cancel', variant: 'tertiary', onClick: requestClose }, strings.cancel ),
+					  ]
+			)
+		)
 	);
 }
 
@@ -187,7 +281,7 @@ function Catalog( { catalog, strings, canAdd, onChoose, onClose } ) {
 }
 
 function App( { config, container } ) {
-	const { strings, path, blockEditorUrl } = config;
+	const { strings, path, blockEditorUrl, news } = config;
 	const [ editing, setEditing ] = useState( false );
 	const [ data, setData ] = useState( null );
 	const [ busy, setBusy ] = useState( false );
@@ -195,6 +289,8 @@ function App( { config, container } ) {
 	const [ editIndex, setEditIndex ] = useState( null );
 	const [ addAt, setAddAt ] = useState( null );
 	const [ removing, setRemoving ] = useState( null );
+	const [ newsFor, setNewsFor ] = useState( null ); // Index of the news module the dialog was opened from.
+	const [ notice, setNotice ] = useState( null ); // { message, url }
 	const [ list, setList ] = useState( null ); // Element the list is rendered into.
 	const focusNext = useRef( null );
 
@@ -284,6 +380,7 @@ function App( { config, container } ) {
 		toggle: ( item ) => change( { type: 'toggle', index: item.index, enabled: ! item.enabled }, `toggle:${ item.index }` ),
 		duplicate: ( index ) => change( { type: 'duplicate', index }, `edit:${ index + 1 }` ),
 		askRemove: setRemoving,
+		createNews: setNewsFor,
 	};
 
 	const add = ( name ) => {
@@ -303,6 +400,21 @@ function App( { config, container } ) {
 		}, 50 );
 	};
 
+	// A news item was created: close the dialog, reload the modules so the list shows it, and tell the editor.
+	const newsCreated = ( result ) => {
+		const index = newsFor;
+		setNewsFor( null );
+		const message = result.status === 'publish' ? strings.newsPublished : strings.newsDrafted;
+		setNotice( { message, url: result.editUrl } );
+		speak( message );
+		load().then( () => {
+			const button = list && list.querySelector( `[data-kw-focus="news:${ index }"]` );
+			if ( button ) {
+				button.focus();
+			}
+		} );
+	};
+
 	const editItem = editIndex !== null ? items[ editIndex ] : null;
 
 	return h(
@@ -316,6 +428,15 @@ function App( { config, container } ) {
 					problem.conflict
 						? h( 'button', { type: 'button', className: 'kw-chip kw-chip--primary', onClick: load }, strings.reload )
 						: h( 'button', { type: 'button', className: 'kw-chip', onClick: () => setProblem( null ) }, strings.close )
+			  )
+			: null,
+		notice
+			? h(
+					'div',
+					{ className: 'kw-toast', role: 'status' },
+					h( 'p', null, notice.message ),
+					notice.url ? h( 'a', { className: 'kw-chip', href: notice.url }, strings.newsEdit ) : null,
+					h( 'button', { type: 'button', className: 'kw-chip', onClick: () => setNotice( null ) }, strings.close )
 			  )
 			: null,
 		editing
@@ -356,6 +477,7 @@ function App( { config, container } ) {
 					onSave: ( values ) => change( { type: 'update', index: editItem.index, values } ).then( ( next ) => next && closeEditor( editItem.index ) ),
 			  } )
 			: null,
+		newsFor !== null ? h( NewsEditor, { news, strings, onCreated: newsCreated, onClose: () => setNewsFor( null ) } ) : null,
 		addAt !== null ? h( Catalog, { catalog, strings, canAdd, onChoose: add, onClose: () => setAddAt( null ) } ) : null,
 		removing
 			? h(

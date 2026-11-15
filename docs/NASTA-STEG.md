@@ -122,7 +122,8 @@ En ny fälttyp behöver alltså två delar: en klass i `app/Fields/` och en kont
 
 ## Nästa steg (i den här ordningen)
 
-1. **Fler moduler:** Status (låst, kritisk), "Vad händer just nu" (senaste inlägg under kris), Kontaktkort. Låsning mot borttagning i Gutenberg görs med Status. Moduler med egen logik får en valfri klass som ärver `Module`.
+1. **Moduler Nyheter och Kolumner:** byggda, se `docs/MODULER-NYHETER-OCH-KOLUMNER.md` (status och vad som inte är testat).
+1b. **Fler moduler:** Status (låst, kritisk), "Vad händer just nu" (senaste inlägg under kris), Kontaktkort. Låsning mot borttagning i Gutenberg görs med Status. Moduler med egen logik får en valfri klass som ärver `Module`.
 2. **Förinställda lägen** (Ingen kris / Pågående störning / Avslutad) som sätter av/på och ordning med ett klick, samt "återställ till standard".
 3. **Mobil och tillgänglighet:** kontrollera smal skärm, gå igenom editorn med tangentbord och skärmläsare, testa `forced-colors`.
 4. **Skalet i samma editor:** sidfotens texter redigeras fortfarande i Anpassaren.

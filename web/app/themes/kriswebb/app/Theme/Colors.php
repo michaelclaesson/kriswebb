@@ -13,6 +13,8 @@ final class Colors {
 
 	public const DEFAULT_PRIMARY   = '#334155';
 	public const DEFAULT_SECONDARY = '#e2e8f0';
+	public const DEFAULT_NOTICE    = '#ffd60a';
+	public const DEFAULT_WARNING   = '#9b1c1c';
 	public const MIN_CONTRAST      = 4.5;
 
 	/**

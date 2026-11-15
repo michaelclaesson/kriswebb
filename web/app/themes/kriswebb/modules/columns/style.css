@@ -1,0 +1,69 @@
+/* Columns. Mobile first: one column, cards after each other in document order. */
+.module-columns__inner {
+	max-width: var(--frame, 80rem);
+	margin: 0 auto;
+	padding: clamp(2rem, 5vw, 3.5rem) var(--space);
+}
+
+.module-columns__heading {
+	margin: 0 0 1.5rem;
+	font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+	line-height: 1.15;
+}
+
+.module-columns__grid,
+.module-columns__column {
+	display: grid;
+	gap: 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.module-columns__card {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 1.25rem;
+	border: 2px solid var(--color-border);
+	border-radius: .5rem;
+	background: var(--color-bg);
+	color: var(--color-text);
+}
+
+.module-columns__title {
+	margin: 0 0 .5rem;
+	font-size: 1.25rem;
+	line-height: 1.25;
+}
+
+.module-columns__text > :first-child { margin-top: 0; }
+.module-columns__text > :last-child { margin-bottom: 0; }
+
+/* The link sits at the bottom, so links line up in a row of cards. */
+.module-columns__more { margin: auto 0 0; padding-top: 1rem; }
+.module-columns__link { font-weight: 600; text-underline-offset: .2em; }
+
+@media (min-width: 56em) {
+	.module-columns__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.module-columns__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+	/* Without subgrid each column stretches its cards instead; cards in a row may then differ. */
+	.module-columns__column { align-content: start; }
+	.module-columns__card { flex: 1 1 auto; }
+}
+
+/* One grid row per card position: cards in the same row get the same height. */
+@supports (grid-template-rows: subgrid) {
+	@media (min-width: 56em) {
+		.module-columns__grid { grid-template-rows: repeat(var(--rows), auto); }
+		.module-columns__column {
+			grid-row: span var(--rows);
+			grid-template-rows: subgrid;
+		}
+	}
+}
+
+@media (forced-colors: active) {
+	.module-columns__card { border-color: CanvasText; }
+}

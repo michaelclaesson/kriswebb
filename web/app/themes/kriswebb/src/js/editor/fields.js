@@ -5,7 +5,7 @@
  * so a new module needs no editor code.
  */
 const { createElement: h, useEffect, useRef } = window.wp.element;
-const { Button, TextControl, TextareaControl, ToggleControl } = window.wp.components;
+const { Button, SelectControl, TextControl, TextareaControl, ToggleControl } = window.wp.components;
 
 const SIZE = { __next40pxDefaultSize: true, __nextHasNoMarginBottom: true };
 
@@ -21,6 +21,15 @@ function Group( { label, help, children } ) {
 
 function TextField( { field, value, onChange } ) {
 	return h( TextControl, { ...SIZE, label: field.label, help: field.help || undefined, value, onChange } );
+}
+
+function TextareaField( { field, value, onChange } ) {
+	return h( TextareaControl, { __nextHasNoMarginBottom: true, label: field.label, help: field.help || undefined, value, onChange, rows: 4 } );
+}
+
+function SelectField( { field, value, onChange } ) {
+	const options = Object.entries( field.options || {} ).map( ( [ optionValue, label ] ) => ( { value: optionValue, label } ) );
+	return h( SelectControl, { ...SIZE, label: field.label, help: field.help || undefined, value, options, onChange } );
 }
 
 /**
@@ -130,7 +139,7 @@ function RepeaterField( { field, value, onChange, id, strings } ) {
 		Group,
 		{ label: field.label, help: field.help },
 		value.map( ( row, index ) => {
-			const name = strings.row.replace( '%s', index + 1 );
+			const name = ( field.rowLabel || strings.row ).replace( '%s', index + 1 );
 			return h(
 				'fieldset',
 				{ className: 'kw-repeater__row', key: index },
@@ -154,12 +163,14 @@ function RepeaterField( { field, value, onChange, id, strings } ) {
 				)
 			);
 		} ),
-		h( Button, { ...SIZE, variant: 'secondary', icon: 'plus-alt2', disabled: value.length >= max, accessibleWhenDisabled: true, onClick: () => onChange( [ ...value, emptyRow() ] ) }, strings.addRow )
+		h( Button, { ...SIZE, variant: 'secondary', icon: 'plus-alt2', disabled: value.length >= max, accessibleWhenDisabled: true, onClick: () => onChange( [ ...value, emptyRow() ] ) }, field.addLabel || strings.addRow )
 	);
 }
 
 const CONTROLS = {
 	text: TextField,
+	select: SelectField,
+	textarea: TextareaField,
 	richtext: RichTextField,
 	link: LinkField,
 	image: ImageField,

@@ -14,7 +14,13 @@ while ( have_posts() ) {
 	?>
 	<article <?php post_class( 'container' ); ?>>
 		<h1 class="page-title"><?php the_title(); ?></h1>
-		<p class="post-card__meta"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time></p>
+		<p class="post-card__meta">
+			<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
+			<?php Kriswebb\Theme\Posts::categories(); ?>
+		</p>
+		<?php if ( has_excerpt() ) : ?>
+			<p class="post-lead"><?php echo esc_html( get_the_excerpt() ); ?></p>
+		<?php endif; ?>
 		<div class="entry-content"><?php the_content(); ?></div>
 	</article>
 	<?php

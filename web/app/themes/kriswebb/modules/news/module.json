@@ -1,0 +1,46 @@
+{
+	"title": "News",
+	"description": "The latest news with summary and a link to each article, and an optional link to the news archive.",
+	"icon": "megaphone",
+	"multiple": true,
+	"locked": false,
+	"defaultEnabled": true,
+	"fields": {
+		"heading": {
+			"type": "text",
+			"label": "Heading",
+			"default": "Latest news"
+		},
+		"count": {
+			"type": "select",
+			"label": "Number of news items",
+			"default": "3",
+			"options": {
+				"1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6",
+				"8": "8", "10": "10", "12": "12"
+			}
+		},
+		"category": {
+			"type": "select",
+			"label": "Category",
+			"help": "Only show news in this category.",
+			"default": "",
+			"options": "categories"
+		},
+		"showCategories": {
+			"type": "select",
+			"label": "Show categories on each item",
+			"default": "yes",
+			"options": {
+				"yes": "Yes",
+				"no": "No"
+			}
+		},
+		"archiveLink": {
+			"type": "link",
+			"label": "Link to all news",
+			"help": "Leave the address empty to link to the news page.",
+			"default": { "url": "", "label": "All news" }
+		}
+	}
+}

@@ -30,7 +30,7 @@ final class FieldTypes {
 			 */
 			$types = apply_filters(
 				'kriswebb_field_types',
-				array( new TextField(), new RichTextField(), new LinkField(), new ImageField(), new RepeaterField() )
+				array( new TextField(), new SelectField(), new TextareaField(), new RichTextField(), new LinkField(), new ImageField(), new RepeaterField() )
 			);
 
 			self::$types = array();
@@ -64,10 +64,37 @@ final class FieldTypes {
 			if ( isset( $field['fields'] ) ) {
 				$field['fields'] = self::normalize( $field['fields'] );
 			}
+			// Options named by a source (for example "categories") are resolved here.
+			if ( isset( $field['options'] ) && is_string( $field['options'] ) ) {
+				$field['options'] = self::optionsFromSource( $field['options'] );
+			}
 			$field['default'] = $type->sanitize( $field['default'] ?? $type->emptyValue(), $field );
 			$result[ $name ]  = $field;
 		}
 		return $result;
+	}
+
+	/**
+	 * Options for a select field whose list comes from the site, for example the categories.
+	 *
+	 * @param string $source Source name from module.json.
+	 * @return array<string,string> Value to label.
+	 */
+	private static function optionsFromSource( string $source ): array {
+		$options = array();
+		if ( 'categories' === $source ) {
+			$options[''] = __( 'All categories', 'kriswebb' );
+			foreach ( get_categories( array( 'hide_empty' => false ) ) as $category ) {
+				$options[ (string) $category->term_id ] = $category->name;
+			}
+		}
+		/**
+		 * Filters the options of a select field with a named source.
+		 *
+		 * @param array<string,string> $options Value to label.
+		 * @param string               $source  Source name.
+		 */
+		return apply_filters( 'kriswebb_select_sources', $options, $source );
 	}
 
 	/**

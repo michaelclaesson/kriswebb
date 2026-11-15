@@ -298,6 +298,7 @@ html { scroll-padding-bottom: 6rem; }
 }
 
 .kw-form__confirm { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.kw-form__error { flex-basis: 100%; margin: 0; color: #b32d2e; font-weight: 600; }
 .kw-form__confirm p { flex-basis: 100%; margin: 0; font-weight: 600; }
 
 .kw-group { min-width: 0; margin: 0; padding: 1rem; border: 1px solid #949494; border-radius: .625rem; }

@@ -19,6 +19,7 @@ final class Editor {
 	public static function boot(): void {
 		Dock::boot();
 		add_action( 'rest_api_init', array( RestController::class, 'register' ) );
+		add_action( 'rest_api_init', array( NewsController::class, 'register' ) );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ), 30 );
 	}
 
@@ -62,6 +63,17 @@ final class Editor {
 				'path'           => '/' . RestController::ROUTE_NAMESPACE . '/pages/' . $page_id . '/modules',
 				'blockEditorUrl' => (string) get_edit_post_link( $page_id, 'raw' ),
 				'strings'        => self::strings(),
+				'news'           => array(
+					'path'       => '/' . RestController::ROUTE_NAMESPACE . '/news',
+					'canPublish' => current_user_can( 'publish_posts' ),
+					'categories' => array_map(
+						static fn ( \WP_Term $term ) => array(
+							'id'   => $term->term_id,
+							'name' => $term->name,
+						),
+						get_categories( array( 'hide_empty' => false ) )
+					),
+				),
 			)
 		);
 	}
@@ -121,6 +133,19 @@ final class Editor {
 			'altHelp'         => __( 'Read aloud to people who cannot see the image.', 'kriswebb' ),
 			'decorative'      => __( 'The image is only decoration', 'kriswebb' ),
 			'decorativeHelp'  => __( 'Nothing is read aloud. Choose this when the image adds no information.', 'kriswebb' ),
+			'createNews'      => __( 'Create news', 'kriswebb' ),
+			'newsHeading'     => __( 'Heading', 'kriswebb' ),
+			'newsSummary'     => __( 'Summary', 'kriswebb' ),
+			'newsSummaryHelp' => __( 'Shown in the news list. Keep it to a sentence or two.', 'kriswebb' ),
+			'newsBody'        => __( 'Full text', 'kriswebb' ),
+			'newsCategories'  => __( 'Categories', 'kriswebb' ),
+			'newsStatus'      => __( 'When saved', 'kriswebb' ),
+			'newsPublish'     => __( 'Publish now', 'kriswebb' ),
+			'newsDraft'       => __( 'Save as draft', 'kriswebb' ),
+			'newsNeedsHeading' => __( 'Write a heading first.', 'kriswebb' ),
+			'newsPublished'   => __( 'The news item was published.', 'kriswebb' ),
+			'newsDrafted'     => __( 'The news item was saved as a draft.', 'kriswebb' ),
+			'newsEdit'        => __( 'Edit it in the admin', 'kriswebb' ),
 			'addRow'          => __( 'Add row', 'kriswebb' ),
 			'removeRow'       => __( 'Remove row', 'kriswebb' ),
 			/* translators: %s: row number */

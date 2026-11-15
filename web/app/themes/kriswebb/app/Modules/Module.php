@@ -86,7 +86,7 @@ final class Module {
 			if ( ! is_array( $field ) ) {
 				continue;
 			}
-			foreach ( array( 'label', 'help', 'default' ) as $translatable ) {
+			foreach ( array( 'label', 'help', 'default', 'options', 'rowLabel', 'addLabel' ) as $translatable ) {
 				if ( isset( $field[ $translatable ] ) ) {
 					$fields[ $key ][ $translatable ] = self::translate( $field[ $translatable ] );
 				}

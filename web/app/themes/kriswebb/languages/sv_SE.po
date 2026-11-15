@@ -376,3 +376,174 @@ msgstr "Redigera sidfot"
 
 msgid "Edit header"
 msgstr "Redigera sidhuvud"
+
+msgid "Banner"
+msgstr "Banner"
+
+msgid "A short message across the page: a notice (yellow) or a warning (red), with an optional link."
+msgstr "Ett kort meddelande tvärs över sidan: en notis (gul) eller en varning (röd), med valfri länk."
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Notice (yellow)"
+msgstr "Notis (gul)"
+
+msgid "Warning (red)"
+msgstr "Varning (röd)"
+
+msgid "Message"
+msgstr "Meddelande"
+
+msgid "Link"
+msgstr "Länk"
+
+msgid "Short message to visitors."
+msgstr "Kort meddelande till besökare."
+
+msgid "Notice"
+msgstr "Notis"
+
+msgid "Warning"
+msgstr "Varning"
+
+msgid "Notice color"
+msgstr "Notisfärg"
+
+msgid "Warning color"
+msgstr "Varningsfärg"
+
+msgid "Background of a notice in the banner module. Its text color is chosen automatically."
+msgstr "Bakgrund för en notis i bannermodulen. Textfärgen väljs automatiskt."
+
+msgid "Background of a warning in the banner module. Its text color is chosen automatically."
+msgstr "Bakgrund för en varning i bannermodulen. Textfärgen väljs automatiskt."
+
+msgid "Columns"
+msgstr "Kolumner"
+
+msgid "Two or three columns with cards (title, text and an optional link). Cards in the same row are equally tall."
+msgstr "Två eller tre kolumner med kort (titel, text och valfri länk). Kort på samma rad är lika höga."
+
+msgid "Number of columns"
+msgstr "Antal kolumner"
+
+msgid "On narrow screens the columns are shown one after another."
+msgstr "På smala skärmar visas kolumnerna efter varandra."
+
+msgid "Two columns"
+msgstr "Två kolumner"
+
+msgid "Three columns"
+msgstr "Tre kolumner"
+
+msgid "Only as many columns as chosen above are shown, counted from the first."
+msgstr "Bara så många kolumner som valts ovan visas, räknat från den första."
+
+msgid "Column %s"
+msgstr "Kolumn %s"
+
+msgid "Add column"
+msgstr "Lägg till kolumn"
+
+msgid "Cards"
+msgstr "Kort"
+
+msgid "Card %s"
+msgstr "Kort %s"
+
+msgid "Add card"
+msgstr "Lägg till kort"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Use link text that makes sense on its own, not just \"Read more\"."
+msgstr "Använd länktext som fungerar för sig själv, inte bara \"Läs mer\"."
+
+msgid "Card title"
+msgstr "Kortets titel"
+
+msgid "Short text about the card."
+msgstr "Kort text om kortet."
+
+msgid "The latest news with summary and a link to each article, and an optional link to the news archive."
+msgstr "De senaste nyheterna med ingress och länk till varje nyhet, samt valfri länk till nyhetsarkivet."
+
+msgid "Latest news"
+msgstr "Senaste nyheterna"
+
+msgid "Number of news items"
+msgstr "Antal nyheter"
+
+msgid "Category"
+msgstr "Kategori"
+
+msgid "Only show news in this category."
+msgstr "Visa bara nyheter i den här kategorin."
+
+msgid "Show categories on each item"
+msgstr "Visa kategorier på varje nyhet"
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "No"
+msgstr "Nej"
+
+msgid "Link to all news"
+msgstr "Länk till alla nyheter"
+
+msgid "Leave the address empty to link to the news page."
+msgstr "Lämna adressen tom för att länka till nyhetssidan."
+
+msgid "All news"
+msgstr "Alla nyheter"
+
+msgid "All categories"
+msgstr "Alla kategorier"
+
+msgid "Category:"
+msgstr "Kategori:"
+
+msgid "Create news"
+msgstr "Skapa nyhet"
+
+msgid "Summary"
+msgstr "Ingress"
+
+msgid "Shown in the news list. Keep it to a sentence or two."
+msgstr "Visas i nyhetslistan. Håll den till en eller två meningar."
+
+msgid "Full text"
+msgstr "Hela texten"
+
+msgid "Categories"
+msgstr "Kategorier"
+
+msgid "When saved"
+msgstr "När den sparas"
+
+msgid "Publish now"
+msgstr "Publicera nu"
+
+msgid "Save as draft"
+msgstr "Spara som utkast"
+
+msgid "Write a heading first."
+msgstr "Skriv en rubrik först."
+
+msgid "The news item was published."
+msgstr "Nyheten publicerades."
+
+msgid "The news item was saved as a draft."
+msgstr "Nyheten sparades som utkast."
+
+msgid "Edit it in the admin"
+msgstr "Redigera i adminpanelen"
+
+msgid "The news item needs a heading."
+msgstr "Nyheten behöver en rubrik."

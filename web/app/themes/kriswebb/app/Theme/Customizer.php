@@ -61,6 +61,8 @@ final class Customizer {
 		$colors = array(
 			'kriswebb_color_primary'   => array( __( 'Primary color', 'kriswebb' ), Colors::DEFAULT_PRIMARY, __( 'Used for buttons, links and accents.', 'kriswebb' ) ),
 			'kriswebb_color_secondary' => array( __( 'Secondary color', 'kriswebb' ), Colors::DEFAULT_SECONDARY, __( 'Used for the footer and as a hover background.', 'kriswebb' ) ),
+			'kriswebb_color_notice'    => array( __( 'Notice color', 'kriswebb' ), Colors::DEFAULT_NOTICE, __( 'Background of a notice in the banner module. Its text color is chosen automatically.', 'kriswebb' ) ),
+			'kriswebb_color_warning'   => array( __( 'Warning color', 'kriswebb' ), Colors::DEFAULT_WARNING, __( 'Background of a warning in the banner module. Its text color is chosen automatically.', 'kriswebb' ) ),
 		);
 		foreach ( $colors as $id => $color ) {
 			$wp_customize->add_setting(

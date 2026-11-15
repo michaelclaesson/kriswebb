@@ -1,0 +1,28 @@
+{
+	"title": "Banner",
+	"description": "A short message across the page: a notice (yellow) or a warning (red), with an optional link.",
+	"icon": "megaphone",
+	"multiple": false,
+	"locked": false,
+	"defaultEnabled": true,
+	"fields": {
+		"level": {
+			"type": "select",
+			"label": "Type",
+			"default": "notice",
+			"options": {
+				"notice": "Notice (yellow)",
+				"warning": "Warning (red)"
+			}
+		},
+		"message": {
+			"type": "text",
+			"label": "Message",
+			"default": "Short message to visitors."
+		},
+		"link": {
+			"type": "link",
+			"label": "Link"
+		}
+	}
+}
