@@ -3,7 +3,9 @@
  * This adds the behavior people expect: only one open at a time, Escape closes
  * and returns focus, and clicking or tabbing outside closes.
  */
-const tools = Array.from( document.querySelectorAll( 'details.header-tool, details.kw-dock__menu' ) );
+const tools = Array.from(
+	document.querySelectorAll( 'details.header-tool, details.kw-dock__menu' )
+);
 
 function closeAll( except ) {
 	tools.forEach( ( tool ) => {
@@ -28,7 +30,11 @@ tools.forEach( ( tool ) => {
 	} );
 
 	tool.addEventListener( 'focusout', ( event ) => {
-		if ( tool.open && event.relatedTarget && ! tool.contains( event.relatedTarget ) ) {
+		if (
+			tool.open &&
+			event.relatedTarget &&
+			! tool.contains( event.relatedTarget )
+		) {
 			tool.open = false;
 		}
 	} );

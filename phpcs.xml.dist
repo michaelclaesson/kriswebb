@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<ruleset name="Kriswebb">
+	<description>Security and translation checks for the theme. Formatting is handled by Pint (PER), see pint.json.</description>
+
+	<file>web/app/themes/kriswebb</file>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/dist/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<!-- Output escaping, nonces and sanitized input. -->
+	<rule ref="WordPress.Security"/>
+
+	<!-- Translatable strings: literal text, the right text domain, translator comments. -->
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="kriswebb"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Database queries must be prepared. -->
+	<rule ref="WordPress.DB.PreparedSQL"/>
+	<rule ref="WordPress.DB.PreparedSQLPlaceholders"/>
+
+	<!-- WordPress globals are not overwritten, and enqueued assets say how they are versioned. -->
+	<rule ref="WordPress.WP.GlobalVariablesOverride">
+		<!-- Module templates run inside Module::includeTemplate(), so their variables ($title, $link) are local. -->
+		<exclude-pattern>*/modules/*/render.php</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.EnqueuedResourceParameters"/>
+</ruleset>

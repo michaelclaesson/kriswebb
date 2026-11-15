@@ -9,11 +9,11 @@
  * @var callable $render Returns safe HTML for a field.
  */
 
-defined( 'ABSPATH' ) || exit;
+defined('ABSPATH') || exit;
 
-$body = $render( 'body' );
-if ( '' === $body ) {
-	return;
+$body = $render('body');
+if ('' === $body) {
+    return;
 }
 
 // $body is sanitized by the field type.

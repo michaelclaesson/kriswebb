@@ -5,7 +5,7 @@
  * @package Kriswebb
  */
 
-defined( 'ABSPATH' ) || exit;
+defined('ABSPATH') || exit;
 ?>
 </main>
 <?php \Kriswebb\Theme\Footer::render(); ?>

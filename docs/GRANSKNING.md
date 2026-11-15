@@ -2,7 +2,7 @@
 
 Granskning av temat `web/app/themes/kriswebb` samt nginx/Docker, utifrån kodstruktur, kodkvalitet och WCAG. Varje punkt har en status och, när den är åtgärdad, en beskrivning av hur och hur det kontrollerades.
 
-Status: **Åtgärdad**, **Öppen** eller **Kräver beslut**. Inget är committat.
+Status: **Åtgärdad** eller **Öppen**. Åtgärderna ligger på grenen `granskning-atgarder`: en commit för rättningarna och en för omformatering och lint.
 
 ## Läget
 
@@ -19,7 +19,7 @@ Status: **Åtgärdad**, **Öppen** eller **Kräver beslut**. Inget är committat
 | W6 | Spärrade moduler i katalogen nås inte med tangentbord | Åtgärdad |
 | S1 | Säkerhetsheaders saknas | Åtgärdad |
 | K1 | Inga tester | Öppen |
-| K2 | Linten går inte ihop med koden | Kräver beslut |
+| K2 | Linten går inte ihop med koden | Åtgärdad |
 | K3 | `editor/index.js` är svår att underhålla | Öppen |
 | K4 | Modul-routen begränsar inte posttyp | Åtgärdad |
 | K5 | `Colors::ensureContrast()` väljer riktning med fel tröskel | Åtgärdad |
@@ -137,9 +137,24 @@ Kontrollerat i dev-stacken (`localhost:8080`): PHP-syntax, att Vite byggde, svar
 
 Bara `tests/Feature/ExampleTest.php` finns. `Sanitize`, `Colors`/`Palette`, `PageModules::apply()`, `Modules::sanitizeBlocks()` och nu `Security::policy()` är säkerhetskritiska och lätta att testa.
 
-### K2. Linten går inte ihop med koden — Kräver beslut
+### K2. Linten går inte ihop med koden — Åtgärdad
 
-`composer lint` kör Pint med PER-preset och fäller varje temafil, eftersom temat är skrivet i WordPress-stil. Koden har `phpcs:ignore`- och `eslint-disable`-kommentarer, men varken phpcs- eller eslint-konfiguration finns, och ingen CI. Förslag: phpcs med WPCS för temat, temat undantas från Pint, eslint för `src/js`.
+**Problem.** `composer lint` körde Pint med PER-preset och fällde varje temafil, eftersom temat var skrivet i WordPress-stil. Koden hade `phpcs:ignore`- och `eslint-disable`-kommentarer, men varken phpcs- eller eslint-konfiguration fanns.
+
+**Beslut.** PER (PSR-stil) för all PHP i repot. WordPress formateringsregler är till för core och för kod som publiceras på wordpress.org; temat var redan PSR i strukturen (namnrymder, PSR-4, camelCase). Från WordPress-reglerna behålls det som hittar riktiga fel: escaping, nonce, SQL och textdomän. JavaScript behåller WordPress-stilen, eftersom redigeraren bygger på WordPress React-paket.
+
+**Åtgärd.**
+- `pint.json`: temat formateras nu av Pint. Tillagda regler tar bort mellanrum i hakparenteser och uppradade tilldelningar som blev kvar från WordPress-stilen. Genererade mappar (`languages`, `upgrade`, `uploads`, `node_modules`, `dist`) är undantagna, och den överblivna raden för `twentytwentyfive` är borttagen (temat finns varken i `composer.json` eller på disk).
+- Alla PHP-filer i temat är omformaterade av Pint: fyra mellanslag, `[]`, inga mellanrum i parenteser. HTML-delen av mallarna är orörd och har kvar sina tabbar.
+- Ny `phpcs.xml.dist`: kör bara `WordPress.Security`, `WordPress.WP.I18n` (textdomän `kriswebb`), `WordPress.DB.PreparedSQL*`, `WordPress.WP.GlobalVariablesOverride` och `WordPress.WP.EnqueuedResourceParameters` på temat. Modulernas `render.php` är undantagna från globals-regeln, eftersom deras variabler (`$title`, `$link`) är lokala i `Module::includeTemplate()`.
+- `composer.json`: `wp-coding-standards/wpcs` 3.4.1 och `dealerdirect/phpcodesniffer-composer-installer` 1.2.1 som dev-beroenden, låsta till exakta versioner. `composer lint` kör `pint --test` och `phpcs`.
+- Sex `phpcs:ignore`-kommentarer för regler som inte längre körs är borttagna. De som gäller escaping är kvar och har nu en funktion.
+- Ny `eslint.config.mjs` i temat med `@wordpress/eslint-plugin` 28.1.0 (eslint 10.15.0, `wp-prettier` 3.9.6, typescript 6.0.3 som plugin-krav). `npm run lint` och `npm run lint:fix`. Kravet på en `@param`-rad per React-prop är avstängt.
+- `src/js` är omformaterat av eslint/prettier (långa rader radbryts). Fyra fynd rättade för hand: två skuggade variabelnamn i `editor/index.js` och två oanvända `catch`-variabler i `preferences.js`.
+
+**Kontroll.** `composer lint` och `npm run lint` går igenom utan anmärkningar. Renderad HTML för alla publicerade sidor och nyheter, 404, kategoriarkiv och sök, samt redigerarens data för varje sida, paletten och CSP:n, är byte för byte identiska före och efter PHP-omformateringen. Efter JavaScript-ändringarna skiljer en enda rad per sida: filnamnet på `main`-skriptet, som fick ny innehållshash när `catch`-variablerna togs bort. Den byggda `editor`-filen fick samma innehållshash som före.
+
+**Kvar.** Ingen CI kör linten. Den körs för hand: `composer lint` i repots rot och `npm run lint` i temat.
 
 ### K3. `editor/index.js` är svår att underhålla — Öppen
 

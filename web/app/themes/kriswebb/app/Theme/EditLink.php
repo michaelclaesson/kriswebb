@@ -10,39 +10,41 @@
 
 namespace Kriswebb\Theme;
 
-defined( 'ABSPATH' ) || exit;
+defined('ABSPATH') || exit;
 
-final class EditLink {
-
-	/**
-	 * @param string $section Customizer section to open.
-	 * @param string $label   Accessible name, for example "Edit footer".
-	 */
-	public static function render( string $section, string $label ): void {
-		if ( is_customize_preview() || ! current_user_can( 'customize' ) ) {
-			return;
-		}
-		?>
-		<a class="edit-link" href="<?php echo esc_url( self::url( $section ) ); ?>">
+final class EditLink
+{
+    /**
+     * @param string $section Customizer section to open.
+     * @param string $label   Accessible name, for example "Edit footer".
+     */
+    public static function render(string $section, string $label): void
+    {
+        if (is_customize_preview() || ! current_user_can('customize')) {
+            return;
+        }
+        ?>
+		<a class="edit-link" href="<?php echo esc_url(self::url($section)); ?>">
 			<svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-			<span class="screen-reader-text"><?php echo esc_html( $label ); ?></span>
+			<span class="screen-reader-text"><?php echo esc_html($label); ?></span>
 		</a>
 		<?php
-	}
+    }
 
-	/**
-	 * Customizer URL that opens the section and returns to the current page.
-	 */
-	public static function url( string $section ): string {
-		global $wp;
-		$current = home_url( $wp instanceof \WP ? $wp->request : '' );
+    /**
+     * Customizer URL that opens the section and returns to the current page.
+     */
+    public static function url(string $section): string
+    {
+        global $wp;
+        $current = home_url($wp instanceof \WP ? $wp->request : '');
 
-		return add_query_arg(
-			array(
-				'autofocus' => array( 'section' => $section ),
-				'url'       => rawurlencode( $current ),
-			),
-			admin_url( 'customize.php' )
-		);
-	}
+        return add_query_arg(
+            [
+                'autofocus' => ['section' => $section],
+                'url' => rawurlencode($current),
+            ],
+            admin_url('customize.php'),
+        );
+    }
 }

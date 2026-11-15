@@ -50,8 +50,10 @@
     "wp-plugin/nginx-helper": "2.4.1"
   },
   "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "1.2.1",
     "laravel/pint": "1.32.3",
-    "pestphp/pest": "4.7.8"
+    "pestphp/pest": "4.7.8",
+    "wp-coding-standards/wpcs": "3.4.1"
   },
   "config": {
     "optimize-autoloader": true,
@@ -59,7 +61,8 @@
     "allow-plugins": {
       "composer/installers": true,
       "roots/wordpress-core-installer": true,
-      "pestphp/pest-plugin": true
+      "pestphp/pest-plugin": true,
+      "dealerdirect/phpcodesniffer-composer-installer": true
     },
     "sort-packages": true
   },
@@ -80,7 +83,10 @@
     "wordpress-install-dir": "web/wp"
   },
   "scripts": {
-    "lint": "pint --test",
+    "lint": [
+      "pint --test",
+      "phpcs"
+    ],
     "lint:fix": "pint",
     "test": "pest"
   }

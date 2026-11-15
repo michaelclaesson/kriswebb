@@ -9,14 +9,22 @@ const root = document.documentElement;
 const panel = document.querySelector( '[data-display-settings]' );
 
 const settings = [
-	{ name: 'kriswebb-theme', attribute: 'theme', allowed: [ 'light', 'dark' ] },
-	{ name: 'kriswebb-contrast', attribute: 'contrast', allowed: [ 'standard', 'more' ] },
+	{
+		name: 'kriswebb-theme',
+		attribute: 'theme',
+		allowed: [ 'light', 'dark' ],
+	},
+	{
+		name: 'kriswebb-contrast',
+		attribute: 'contrast',
+		allowed: [ 'standard', 'more' ],
+	},
 ];
 
 function read( key ) {
 	try {
 		return window.localStorage.getItem( key ) || '';
-	} catch ( e ) {
+	} catch {
 		return '';
 	}
 }
@@ -28,14 +36,16 @@ function write( key, value ) {
 		} else {
 			window.localStorage.removeItem( key );
 		}
-	} catch ( e ) {
+	} catch {
 		// Storage unavailable: the choice applies until the page is closed.
 	}
 }
 
 if ( panel ) {
 	settings.forEach( ( setting ) => {
-		const radios = Array.from( panel.querySelectorAll( `input[name="${ setting.name }"]` ) );
+		const radios = Array.from(
+			panel.querySelectorAll( `input[name="${ setting.name }"]` )
+		);
 		const saved = read( setting.name );
 		const current = setting.allowed.includes( saved ) ? saved : '';
 

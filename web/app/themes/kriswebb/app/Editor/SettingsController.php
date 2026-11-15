@@ -1,4 +1,5 @@
 <?php
+
 /**
  * REST routes for the settings of one page or news item in the front-end editor.
  *
@@ -16,88 +17,93 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
 
-defined( 'ABSPATH' ) || exit;
+defined('ABSPATH') || exit;
 
-final class SettingsController {
+final class SettingsController
+{
+    public static function register(): void
+    {
+        register_rest_route(
+            RestController::ROUTE_NAMESPACE,
+            '/posts/(?P<id>\d+)',
+            [
+                [
+                    'methods' => WP_REST_Server::CREATABLE,
+                    'permission_callback' => static fn(WP_REST_Request $request) => self::editable((int) $request['id']) && current_user_can('edit_post', (int) $request['id']),
+                    'callback' => [self::class, 'update'],
+                ],
+                [
+                    'methods' => WP_REST_Server::DELETABLE,
+                    'permission_callback' => static fn(WP_REST_Request $request) => self::editable((int) $request['id']) && current_user_can('delete_post', (int) $request['id']),
+                    'callback' => [self::class, 'trash'],
+                ],
+            ],
+        );
+    }
 
-	public static function register(): void {
-		register_rest_route(
-			RestController::ROUTE_NAMESPACE,
-			'/posts/(?P<id>\d+)',
-			array(
-				array(
-					'methods'             => WP_REST_Server::CREATABLE,
-					'permission_callback' => static fn ( WP_REST_Request $request ) => self::editable( (int) $request['id'] ) && current_user_can( 'edit_post', (int) $request['id'] ),
-					'callback'            => array( self::class, 'update' ),
-				),
-				array(
-					'methods'             => WP_REST_Server::DELETABLE,
-					'permission_callback' => static fn ( WP_REST_Request $request ) => self::editable( (int) $request['id'] ) && current_user_can( 'delete_post', (int) $request['id'] ),
-					'callback'            => array( self::class, 'trash' ),
-				),
-			)
-		);
-	}
+    /**
+     * Only pages and news items. The front page and the news page cannot be removed or unpublished here.
+     */
+    public static function editable(int $id): bool
+    {
+        $post = get_post($id);
+        return $post && in_array($post->post_type, ['page', 'post'], true);
+    }
 
-	/**
-	 * Only pages and news items. The front page and the news page cannot be removed or unpublished here.
-	 */
-	public static function editable( int $id ): bool {
-		$post = get_post( $id );
-		return $post && in_array( $post->post_type, array( 'page', 'post' ), true );
-	}
+    /**
+     * Whether the page is one the site depends on (front page, news page).
+     */
+    public static function isEssential(int $id): bool
+    {
+        return in_array($id, [(int) get_option('page_on_front'), (int) get_option('page_for_posts')], true);
+    }
 
-	/**
-	 * Whether the page is one the site depends on (front page, news page).
-	 */
-	public static function isEssential( int $id ): bool {
-		return in_array( $id, array( (int) get_option( 'page_on_front' ), (int) get_option( 'page_for_posts' ) ), true );
-	}
+    public static function update(WP_REST_Request $request): WP_REST_Response|WP_Error
+    {
+        $post = get_post((int) $request['id']);
+        $data = ['ID' => $post->ID];
 
-	public static function update( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$post = get_post( (int) $request['id'] );
-		$data = array( 'ID' => $post->ID );
+        if (isset($request['title'])) {
+            $title = Sanitize::text($request['title']);
+            if ('' === $title) {
+                return new WP_Error('kriswebb_no_title', __('A heading is needed.', 'kriswebb'), ['status' => 400]);
+            }
+            $data['post_title'] = $title;
+        }
+        if (isset($request['excerpt']) && 'post' === $post->post_type) {
+            $data['post_excerpt'] = NewContent::excerpt($request['excerpt']);
+        }
+        if (isset($request['status']) && in_array($request['status'], ['publish', 'draft'], true) && $request['status'] !== $post->post_status) {
+            if (self::isEssential($post->ID) || ('publish' === $request['status'] && ! current_user_can('publish_post', $post->ID))) {
+                return new WP_Error('kriswebb_forbidden', __('The status of this page cannot be changed.', 'kriswebb'), ['status' => 403]);
+            }
+            $data['post_status'] = $request['status'];
+        }
 
-		if ( isset( $request['title'] ) ) {
-			$title = Sanitize::text( $request['title'] );
-			if ( '' === $title ) {
-				return new WP_Error( 'kriswebb_no_title', __( 'A heading is needed.', 'kriswebb' ), array( 'status' => 400 ) );
-			}
-			$data['post_title'] = $title;
-		}
-		if ( isset( $request['excerpt'] ) && 'post' === $post->post_type ) {
-			$data['post_excerpt'] = NewContent::excerpt( $request['excerpt'] );
-		}
-		if ( isset( $request['status'] ) && in_array( $request['status'], array( 'publish', 'draft' ), true ) && $request['status'] !== $post->post_status ) {
-			if ( self::isEssential( $post->ID ) || ( 'publish' === $request['status'] && ! current_user_can( 'publish_post', $post->ID ) ) ) {
-				return new WP_Error( 'kriswebb_forbidden', __( 'The status of this page cannot be changed.', 'kriswebb' ), array( 'status' => 403 ) );
-			}
-			$data['post_status'] = $request['status'];
-		}
+        $result = wp_update_post(wp_slash($data), true);
+        if ($result instanceof WP_Error) {
+            return $result;
+        }
+        \Kriswebb\Theme\Cache::purge();
 
-		$result = wp_update_post( wp_slash( $data ), true );
-		if ( $result instanceof WP_Error ) {
-			return $result;
-		}
-		\Kriswebb\Theme\Cache::purge();
+        return new WP_REST_Response(
+            [
+                'status' => get_post_status($post->ID),
+                'url' => (string) get_permalink($post->ID),
+            ],
+        );
+    }
 
-		return new WP_REST_Response(
-			array(
-				'status' => get_post_status( $post->ID ),
-				'url'    => (string) get_permalink( $post->ID ),
-			)
-		);
-	}
-
-	public static function trash( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$id = (int) $request['id'];
-		if ( self::isEssential( $id ) ) {
-			return new WP_Error( 'kriswebb_forbidden', __( 'This page cannot be removed.', 'kriswebb' ), array( 'status' => 403 ) );
-		}
-		if ( ! wp_trash_post( $id ) ) {
-			return new WP_Error( 'kriswebb_failed', __( 'The page could not be removed.', 'kriswebb' ), array( 'status' => 500 ) );
-		}
-		\Kriswebb\Theme\Cache::purge();
-		return new WP_REST_Response( array( 'url' => home_url( '/' ) ) );
-	}
+    public static function trash(WP_REST_Request $request): WP_REST_Response|WP_Error
+    {
+        $id = (int) $request['id'];
+        if (self::isEssential($id)) {
+            return new WP_Error('kriswebb_forbidden', __('This page cannot be removed.', 'kriswebb'), ['status' => 403]);
+        }
+        if (! wp_trash_post($id)) {
+            return new WP_Error('kriswebb_failed', __('The page could not be removed.', 'kriswebb'), ['status' => 500]);
+        }
+        \Kriswebb\Theme\Cache::purge();
+        return new WP_REST_Response(['url' => home_url('/')]);
+    }
 }

@@ -4,13 +4,13 @@
 ( function () {
 	'use strict';
 
-	var toggle = document.querySelector( '.nav-toggle' );
-	var nav = document.getElementById( 'main-nav' );
+	const toggle = document.querySelector( '.nav-toggle' );
+	const nav = document.getElementById( 'main-nav' );
 	if ( ! toggle || ! nav ) {
 		return;
 	}
 
-	var query = window.matchMedia( '(max-width: 48em)' );
+	const query = window.matchMedia( '(max-width: 48em)' );
 
 	function setOpen( open ) {
 		toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
@@ -33,7 +33,10 @@
 	} );
 
 	document.addEventListener( 'keydown', function ( event ) {
-		if ( event.key === 'Escape' && toggle.getAttribute( 'aria-expanded' ) === 'true' ) {
+		if (
+			event.key === 'Escape' &&
+			toggle.getAttribute( 'aria-expanded' ) === 'true'
+		) {
 			setOpen( false );
 			toggle.focus();
 		}
@@ -41,4 +44,4 @@
 
 	query.addEventListener( 'change', sync );
 	sync();
-}() );
+} )();

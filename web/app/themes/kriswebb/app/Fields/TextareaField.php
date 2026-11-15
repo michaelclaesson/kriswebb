@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Plain text over several lines. A blank line starts a new paragraph. No formatting.
  *
@@ -7,27 +8,32 @@
 
 namespace Kriswebb\Fields;
 
-defined( 'ABSPATH' ) || exit;
+defined('ABSPATH') || exit;
 
-final class TextareaField extends FieldType {
+final class TextareaField extends FieldType
+{
+    public function name(): string
+    {
+        return 'textarea';
+    }
 
-	public function name(): string {
-		return 'textarea';
-	}
+    public function attributeType(): string
+    {
+        return 'string';
+    }
 
-	public function attributeType(): string {
-		return 'string';
-	}
+    public function emptyValue(): mixed
+    {
+        return '';
+    }
 
-	public function emptyValue(): mixed {
-		return '';
-	}
+    public function sanitize(mixed $value, array $field): mixed
+    {
+        return is_scalar($value) ? trim(sanitize_textarea_field(wp_specialchars_decode((string) $value, ENT_QUOTES))) : '';
+    }
 
-	public function sanitize( mixed $value, array $field ): mixed {
-		return is_scalar( $value ) ? trim( sanitize_textarea_field( wp_specialchars_decode( (string) $value, ENT_QUOTES ) ) ) : '';
-	}
-
-	public function render( mixed $value, array $field, array $args ): string {
-		return '' === $value ? '' : trim( wpautop( esc_html( $value ) ) );
-	}
+    public function render(mixed $value, array $field, array $args): string
+    {
+        return '' === $value ? '' : trim(wpautop(esc_html($value)));
+    }
 }

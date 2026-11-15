@@ -6,13 +6,19 @@
   "type": "module",
   "scripts": {
     "dev": "vite build --watch --mode development",
-    "build": "vite build"
+    "build": "vite build",
+    "lint": "eslint src/js vite.config.js eslint.config.mjs",
+    "lint:fix": "eslint --fix src/js vite.config.js eslint.config.mjs"
   },
   "engines": {
     "node": ">=22.12"
   },
   "devDependencies": {
+    "@wordpress/eslint-plugin": "28.1.0",
+    "eslint": "10.15.0",
+    "prettier": "npm:wp-prettier@3.9.6",
     "sass": "^1.108.2",
+    "typescript": "6.0.3",
     "vite": "^8.3.8"
   }
 }

@@ -12,27 +12,27 @@
  * @var string              $width  Width of the module: normal, full or narrow.
  */
 
-defined( 'ABSPATH' ) || exit;
+defined('ABSPATH') || exit;
 
-$full  = 'full' === $width;
+$full = 'full' === $width;
 $image = $render(
-	'image',
-	array(
-		'class' => 'module-image__img',
-		'sizes' => $full ? '100vw' : '(min-width: 56em) 40rem, 100vw',
-	)
+    'image',
+    [
+        'class' => 'module-image__img',
+        'sizes' => $full ? '100vw' : '(min-width: 56em) 40rem, 100vw',
+    ],
 );
-if ( '' === $image ) {
-	return;
+if ('' === $image) {
+    return;
 }
-$caption = $render( 'caption' );
+$caption = $render('caption');
 
 // $image and $caption are escaped by the field types.
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
 ?>
 <figure class="module-image__inner">
 	<?php echo $image; ?>
-	<?php if ( '' !== $caption ) : ?>
+	<?php if ('' !== $caption) : ?>
 		<figcaption class="module-image__caption"><?php echo $caption; ?></figcaption>
 	<?php endif; ?>
 </figure>

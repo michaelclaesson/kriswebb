@@ -9,21 +9,21 @@
  * @var Kriswebb\Modules\Module $module The module.
  */
 
-defined( 'ABSPATH' ) || exit;
+defined('ABSPATH') || exit;
 
-$heading = $render( 'heading' );
-$lead    = $render( 'lead' );
-$button  = $render( 'button', array( 'class' => 'button' ) );
-$image   = $render(
-	'image',
-	array(
-		'class' => 'module-hero__image',
-		'sizes' => '(min-width: 56em) 36rem, 100vw',
-	)
+$heading = $render('heading');
+$lead = $render('lead');
+$button = $render('button', ['class' => 'button']);
+$image = $render(
+    'image',
+    [
+        'class' => 'module-hero__image',
+        'sizes' => '(min-width: 56em) 36rem, 100vw',
+    ],
 );
 
-if ( '' === $heading . $lead . $button . $image ) {
-	return;
+if ('' === $heading . $lead . $button . $image) {
+    return;
 }
 
 // $heading, $lead, $button and $image are escaped by the field types.
@@ -31,17 +31,17 @@ if ( '' === $heading . $lead . $button . $image ) {
 ?>
 <div class="module-hero__inner<?php echo $image ? ' module-hero__inner--media' : ''; ?>">
 	<div class="module-hero__text">
-		<?php if ( $heading ) : ?>
-			<?php printf( '<%1$s class="module-hero__heading">%2$s</%1$s>', Kriswebb\Modules\PageHeading::tag(), $heading ); ?>
+		<?php if ($heading) : ?>
+			<?php printf('<%1$s class="module-hero__heading">%2$s</%1$s>', Kriswebb\Modules\PageHeading::tag(), $heading); ?>
 		<?php endif; ?>
-		<?php if ( $lead ) : ?>
+		<?php if ($lead) : ?>
 			<div class="module-hero__lead"><?php echo $lead; ?></div>
 		<?php endif; ?>
-		<?php if ( $button ) : ?>
+		<?php if ($button) : ?>
 			<p class="module-hero__actions"><?php echo $button; ?></p>
 		<?php endif; ?>
 	</div>
-	<?php if ( $image ) : ?>
+	<?php if ($image) : ?>
 		<div class="module-hero__media"><?php echo $image; ?></div>
 	<?php endif; ?>
 </div>

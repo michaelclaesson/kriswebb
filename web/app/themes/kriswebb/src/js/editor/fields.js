@@ -5,7 +5,8 @@
  * so a new module needs no editor code.
  */
 const { createElement: h, useEffect, useRef } = window.wp.element;
-const { Button, SelectControl, TextControl, TextareaControl, ToggleControl } = window.wp.components;
+const { Button, SelectControl, TextControl, TextareaControl, ToggleControl } =
+	window.wp.components;
 
 const SIZE = { __next40pxDefaultSize: true, __nextHasNoMarginBottom: true };
 
@@ -20,11 +21,24 @@ function Group( { label, help, children } ) {
 }
 
 function TextField( { field, value, onChange } ) {
-	return h( TextControl, { ...SIZE, label: field.label, help: field.help || undefined, value, onChange } );
+	return h( TextControl, {
+		...SIZE,
+		label: field.label,
+		help: field.help || undefined,
+		value,
+		onChange,
+	} );
 }
 
 function TextareaField( { field, value, onChange } ) {
-	return h( TextareaControl, { __nextHasNoMarginBottom: true, label: field.label, help: field.help || undefined, value, onChange, rows: 4 } );
+	return h( TextareaControl, {
+		__nextHasNoMarginBottom: true,
+		label: field.label,
+		help: field.help || undefined,
+		value,
+		onChange,
+		rows: 4,
+	} );
 }
 
 /**
@@ -33,19 +47,42 @@ function TextareaField( { field, value, onChange } ) {
  * not shown by color alone.
  */
 function IconField( { field, value, onChange, id, strings } ) {
-	const choices = [ { value: '', label: strings.iconDefault, svg: '' }, ...( field.choices || [] ) ];
+	const choices = [
+		{ value: '', label: strings.iconDefault, svg: '' },
+		...( field.choices || [] ),
+	];
 	return h(
 		Group,
 		{ label: field.label, help: field.help },
 		h(
 			'div',
-			{ className: 'kw-icons', role: 'radiogroup', 'aria-label': field.label },
+			{
+				className: 'kw-icons',
+				role: 'radiogroup',
+				'aria-label': field.label,
+			},
 			choices.map( ( choice ) =>
 				h(
 					'label',
-					{ key: choice.value, className: `kw-icons__choice${ value === choice.value ? ' is-selected' : '' }` },
-					h( 'input', { type: 'radio', className: 'screen-reader-text', name: id, value: choice.value, checked: value === choice.value, onChange: () => onChange( choice.value ) } ),
-					choice.svg ? h( 'span', { className: 'kw-icons__drawing', 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: choice.svg } } ) : null,
+					{
+						key: choice.value,
+						className: `kw-icons__choice${ value === choice.value ? ' is-selected' : '' }`,
+					},
+					h( 'input', {
+						type: 'radio',
+						className: 'screen-reader-text',
+						name: id,
+						value: choice.value,
+						checked: value === choice.value,
+						onChange: () => onChange( choice.value ),
+					} ),
+					choice.svg
+						? h( 'span', {
+								className: 'kw-icons__drawing',
+								'aria-hidden': 'true',
+								dangerouslySetInnerHTML: { __html: choice.svg },
+							} )
+						: null,
 					h( 'span', { className: 'kw-icons__label' }, choice.label )
 				)
 			)
@@ -54,8 +91,17 @@ function IconField( { field, value, onChange, id, strings } ) {
 }
 
 function SelectField( { field, value, onChange } ) {
-	const options = Object.entries( field.options || {} ).map( ( [ optionValue, label ] ) => ( { value: optionValue, label } ) );
-	return h( SelectControl, { ...SIZE, label: field.label, help: field.help || undefined, value, options, onChange } );
+	const options = Object.entries( field.options || {} ).map(
+		( [ optionValue, label ] ) => ( { value: optionValue, label } )
+	);
+	return h( SelectControl, {
+		...SIZE,
+		label: field.label,
+		help: field.help || undefined,
+		value,
+		options,
+		onChange,
+	} );
 }
 
 /**
@@ -68,7 +114,10 @@ function RichTextField( { field, value, onChange, id, strings } ) {
 	const full = field.variant === 'full';
 	const latest = useRef( onChange );
 	latest.current = onChange;
-	const classic = window.wp.editor && window.wp.editor.initialize ? window.wp.editor : null;
+	const classic =
+		window.wp.editor && window.wp.editor.initialize
+			? window.wp.editor
+			: null;
 	// What the editor holds. A value that differs from it came from outside (a repeater row was
 	// moved or removed, so this editor now belongs to another row) and is put into the editor.
 	const held = useRef( value );
@@ -96,7 +145,9 @@ function RichTextField( { field, value, onChange, id, strings } ) {
 		classic.initialize( id, {
 			tinymce: {
 				wpautop: true,
-				toolbar1: full ? 'formatselect,bold,italic,blockquote,bullist,numlist,link,unlink' : 'bold,italic,bullist,numlist,link,unlink',
+				toolbar1: full
+					? 'formatselect,bold,italic,blockquote,bullist,numlist,link,unlink'
+					: 'bold,italic,bullist,numlist,link,unlink',
 				toolbar2: '',
 				block_formats: strings.blockFormats,
 				valid_elements: full
@@ -106,7 +157,8 @@ function RichTextField( { field, value, onChange, id, strings } ) {
 				menubar: false,
 				statusbar: false,
 				height: full ? 320 : 180,
-				content_style: 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}',
+				content_style:
+					'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}',
 				setup( editor ) {
 					editor.on( 'change keyup input ExecCommand', () => {
 						held.current = editor.getContent();
@@ -118,7 +170,9 @@ function RichTextField( { field, value, onChange, id, strings } ) {
 						if ( editor.iframeElement ) {
 							editor.iframeElement.title = field.label;
 						}
-						editor.getBody().setAttribute( 'aria-label', field.label );
+						editor
+							.getBody()
+							.setAttribute( 'aria-label', field.label );
 					} );
 				},
 			},
@@ -129,13 +183,22 @@ function RichTextField( { field, value, onChange, id, strings } ) {
 	}, [ id ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 	if ( ! classic ) {
-		return h( TextareaControl, { __nextHasNoMarginBottom: true, label: field.label, help: field.help || undefined, value, onChange, rows: 6 } );
+		return h( TextareaControl, {
+			__nextHasNoMarginBottom: true,
+			label: field.label,
+			help: field.help || undefined,
+			value,
+			onChange,
+			rows: 6,
+		} );
 	}
 	return h(
 		'div',
 		{ className: 'kw-richtext' },
 		h( 'label', { className: 'kw-label', htmlFor: id }, field.label ),
-		field.help ? h( 'p', { className: 'kw-group__help' }, field.help ) : null,
+		field.help
+			? h( 'p', { className: 'kw-group__help' }, field.help )
+			: null,
 		h( 'textarea', { id, defaultValue: value, rows: 6 } )
 	);
 }
@@ -144,18 +207,40 @@ function LinkField( { field, value, onChange, strings } ) {
 	return h(
 		Group,
 		{ label: field.label, help: field.help || strings.linkHelp },
-		h( TextControl, { ...SIZE, label: strings.linkText, value: value.label, onChange: ( label ) => onChange( { ...value, label } ) } ),
-		h( TextControl, { ...SIZE, type: 'url', label: strings.linkUrl, value: value.url, onChange: ( url ) => onChange( { ...value, url } ) } )
+		h( TextControl, {
+			...SIZE,
+			label: strings.linkText,
+			value: value.label,
+			onChange: ( label ) => onChange( { ...value, label } ),
+		} ),
+		h( TextControl, {
+			...SIZE,
+			type: 'url',
+			label: strings.linkUrl,
+			value: value.url,
+			onChange: ( url ) => onChange( { ...value, url } ),
+		} )
 	);
 }
 
 function ImageField( { field, value, onChange, strings } ) {
 	const choose = () => {
-		const frame = window.wp.media( { title: field.label, multiple: false, library: { type: 'image' } } );
+		const frame = window.wp.media( {
+			title: field.label,
+			multiple: false,
+			library: { type: 'image' },
+		} );
 		frame.on( 'select', () => {
 			const image = frame.state().get( 'selection' ).first().toJSON();
-			const preview = ( image.sizes && ( image.sizes.medium || image.sizes.full ) ) || image;
-			onChange( { ...value, id: image.id, url: preview.url, alt: value.alt || image.alt || '' } );
+			const preview =
+				( image.sizes && ( image.sizes.medium || image.sizes.full ) ) ||
+				image;
+			onChange( {
+				...value,
+				id: image.id,
+				url: preview.url,
+				alt: value.alt || image.alt || '',
+			} );
 		} );
 		frame.open();
 	};
@@ -164,14 +249,32 @@ function ImageField( { field, value, onChange, strings } ) {
 		Group,
 		{ label: field.label, help: field.help },
 		value.id && value.url
-			? h( 'img', { className: 'kw-image__preview', src: value.url, alt: '' } )
+			? h( 'img', {
+					className: 'kw-image__preview',
+					src: value.url,
+					alt: '',
+				} )
 			: h( 'p', { className: 'kw-image__empty' }, strings.noImage ),
 		h(
 			'div',
 			{ className: 'kw-row' },
-			h( Button, { ...SIZE, variant: 'secondary', onClick: choose }, value.id ? strings.replaceImage : strings.chooseImage ),
+			h(
+				Button,
+				{ ...SIZE, variant: 'secondary', onClick: choose },
+				value.id ? strings.replaceImage : strings.chooseImage
+			),
 			value.id
-				? h( Button, { ...SIZE, variant: 'tertiary', isDestructive: true, onClick: () => onChange( { ...value, id: 0, url: '' } ) }, strings.removeImage )
+				? h(
+						Button,
+						{
+							...SIZE,
+							variant: 'tertiary',
+							isDestructive: true,
+							onClick: () =>
+								onChange( { ...value, id: 0, url: '' } ),
+						},
+						strings.removeImage
+					)
 				: null
 		),
 		value.id
@@ -180,11 +283,18 @@ function ImageField( { field, value, onChange, strings } ) {
 					label: strings.decorative,
 					help: strings.decorativeHelp,
 					checked: value.decorative,
-					onChange: ( decorative ) => onChange( { ...value, decorative } ),
-			  } )
+					onChange: ( decorative ) =>
+						onChange( { ...value, decorative } ),
+				} )
 			: null,
 		value.id && ! value.decorative
-			? h( TextControl, { ...SIZE, label: strings.altText, help: strings.altHelp, value: value.alt, onChange: ( alt ) => onChange( { ...value, alt } ) } )
+			? h( TextControl, {
+					...SIZE,
+					label: strings.altText,
+					help: strings.altHelp,
+					value: value.alt,
+					onChange: ( alt ) => onChange( { ...value, alt } ),
+				} )
 			: null
 	);
 }
@@ -192,7 +302,10 @@ function ImageField( { field, value, onChange, strings } ) {
 function RepeaterField( { field, value, onChange, id, strings } ) {
 	const subFields = Object.entries( field.fields || {} );
 	const max = field.max || 50;
-	const emptyRow = () => Object.fromEntries( subFields.map( ( [ name, sub ] ) => [ name, sub.default ] ) );
+	const emptyRow = () =>
+		Object.fromEntries(
+			subFields.map( ( [ name, sub ] ) => [ name, sub.default ] )
+		);
 	const swap = ( from, to ) => {
 		const rows = value.slice();
 		rows.splice( to, 0, rows.splice( from, 1 )[ 0 ] );
@@ -203,7 +316,10 @@ function RepeaterField( { field, value, onChange, id, strings } ) {
 		Group,
 		{ label: field.label, help: field.help },
 		value.map( ( row, index ) => {
-			const name = ( field.rowLabel || strings.row ).replace( '%s', index + 1 );
+			const name = ( field.rowLabel || strings.row ).replace(
+				'%s',
+				index + 1
+			);
 			return h(
 				'fieldset',
 				{ className: 'kw-repeater__row', key: index },
@@ -215,19 +331,74 @@ function RepeaterField( { field, value, onChange, id, strings } ) {
 						value: row[ subName ],
 						id: `${ id }-${ index }-${ subName }`,
 						strings,
-						onChange: ( next ) => onChange( value.map( ( r, i ) => ( i === index ? { ...r, [ subName ]: next } : r ) ) ),
+						onChange: ( next ) =>
+							onChange(
+								value.map( ( r, i ) =>
+									i === index
+										? { ...r, [ subName ]: next }
+										: r
+								)
+							),
 					} )
 				),
 				h(
 					'div',
 					{ className: 'kw-row' },
-					h( Button, { size: 'compact', variant: 'tertiary', icon: 'arrow-up-alt2', disabled: index === 0, accessibleWhenDisabled: true, 'aria-label': `${ strings.moveUp }: ${ name }`, onClick: () => swap( index, index - 1 ) }, strings.moveUp ),
-					h( Button, { size: 'compact', variant: 'tertiary', icon: 'arrow-down-alt2', disabled: index === value.length - 1, accessibleWhenDisabled: true, 'aria-label': `${ strings.moveDown }: ${ name }`, onClick: () => swap( index, index + 1 ) }, strings.moveDown ),
-					h( Button, { size: 'compact', variant: 'tertiary', isDestructive: true, 'aria-label': `${ strings.removeRow }: ${ name }`, onClick: () => onChange( value.filter( ( r, i ) => i !== index ) ) }, strings.removeRow )
+					h(
+						Button,
+						{
+							size: 'compact',
+							variant: 'tertiary',
+							icon: 'arrow-up-alt2',
+							disabled: index === 0,
+							accessibleWhenDisabled: true,
+							'aria-label': `${ strings.moveUp }: ${ name }`,
+							onClick: () => swap( index, index - 1 ),
+						},
+						strings.moveUp
+					),
+					h(
+						Button,
+						{
+							size: 'compact',
+							variant: 'tertiary',
+							icon: 'arrow-down-alt2',
+							disabled: index === value.length - 1,
+							accessibleWhenDisabled: true,
+							'aria-label': `${ strings.moveDown }: ${ name }`,
+							onClick: () => swap( index, index + 1 ),
+						},
+						strings.moveDown
+					),
+					h(
+						Button,
+						{
+							size: 'compact',
+							variant: 'tertiary',
+							isDestructive: true,
+							'aria-label': `${ strings.removeRow }: ${ name }`,
+							onClick: () =>
+								onChange(
+									value.filter( ( r, i ) => i !== index )
+								),
+						},
+						strings.removeRow
+					)
 				)
 			);
 		} ),
-		h( Button, { ...SIZE, variant: 'secondary', icon: 'plus-alt2', disabled: value.length >= max, accessibleWhenDisabled: true, onClick: () => onChange( [ ...value, emptyRow() ] ) }, field.addLabel || strings.addRow )
+		h(
+			Button,
+			{
+				...SIZE,
+				variant: 'secondary',
+				icon: 'plus-alt2',
+				disabled: value.length >= max,
+				accessibleWhenDisabled: true,
+				onClick: () => onChange( [ ...value, emptyRow() ] ),
+			},
+			field.addLabel || strings.addRow
+		)
 	);
 }
 
@@ -244,5 +415,7 @@ const CONTROLS = {
 
 export function FieldControl( props ) {
 	const Control = CONTROLS[ props.field.type ];
-	return Control ? h( 'div', { className: 'kw-field' }, h( Control, props ) ) : null;
+	return Control
+		? h( 'div', { className: 'kw-field' }, h( Control, props ) )
+		: null;
 }

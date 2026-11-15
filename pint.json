@@ -1,9 +1,18 @@
 {
   "preset": "per",
+  "rules": {
+    "trim_array_spaces": true,
+    "no_spaces_around_offset": true,
+    "binary_operator_spaces": true
+  },
   "exclude": [
     "web/wp",
     "web/app/mu-plugins/bedrock-disallow-indexing",
     "web/app/plugins",
-    "web/app/themes/twentytwentyfive"
+    "web/app/languages",
+    "web/app/upgrade",
+    "web/app/uploads",
+    "web/app/themes/kriswebb/node_modules",
+    "web/app/themes/kriswebb/dist"
   ]
 }
