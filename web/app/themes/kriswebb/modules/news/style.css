@@ -35,3 +35,5 @@
 .module-news__title { margin: 0 0 .5rem; font-size: var(--news-title-size, 1.375rem); line-height: 1.2; }
 .module-news__summary { margin: 0; }
 .module-news__actions { margin: 1.5rem 0 0; }
+
+.module-news__empty { margin: 0; padding: var(--news-item-padding, 1.25rem) 0; border-block: 1px solid var(--news-border-color, var(--color-border)); color: var(--color-muted); max-width: var(--news-max-width, var(--measure, 44rem)); }

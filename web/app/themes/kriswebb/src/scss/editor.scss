@@ -559,3 +559,8 @@ html { scroll-padding-bottom: 6rem; }
 	.site-header,
 	.site-footer { transition: none; }
 }
+
+/* ---------- Category list ---------- */
+.kw-category { display: grid; gap: .5rem; padding-bottom: 1rem; border-bottom: 1px solid #ddd; }
+.kw-category--new { padding-top: .5rem; border-bottom: 0; }
+.kw-category__actions { display: flex; flex-wrap: wrap; gap: .5rem; }

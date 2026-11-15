@@ -21,12 +21,8 @@ $args = array(
 if ( '' !== $fields['category'] ) {
 	$args['cat'] = (int) $fields['category'];
 }
-$query = new WP_Query( $args );
-
-if ( ! $query->have_posts() ) {
-	wp_reset_postdata();
-	return;
-}
+$query     = new WP_Query( $args );
+$has_posts = $query->have_posts();
 
 $heading     = $render( 'heading' );
 $heading_tag = '' !== $heading ? Kriswebb\Modules\PageHeading::tag() : '';
@@ -47,6 +43,9 @@ $archive_url   = $posts_page ? (string) get_permalink( $posts_page ) : home_url(
 		printf( '<%1$s class="module-news__heading">%2$s</%1$s>', $heading_tag, $heading );
 	}
 	?>
+	<?php if ( ! $has_posts ) : ?>
+		<p class="module-news__empty"><?php esc_html_e( 'There is no news right now.', 'kriswebb' ); ?></p>
+	<?php else : ?>
 	<ul class="module-news__list">
 		<?php
 		while ( $query->have_posts() ) {
@@ -73,7 +72,8 @@ $archive_url   = $posts_page ? (string) get_permalink( $posts_page ) : home_url(
 		wp_reset_postdata();
 		?>
 	</ul>
-	<?php if ( '' !== $archive_label ) : ?>
+	<?php endif; ?>
+	<?php if ( $has_posts && '' !== $archive_label ) : ?>
 		<p class="module-news__actions"><a class="button" href="<?php echo esc_url( $archive_url ); ?>"><?php echo $archive_label; ?></a></p>
 	<?php endif; ?>
 </div>

@@ -21,6 +21,7 @@ final class Editor {
 		add_action( 'rest_api_init', array( RestController::class, 'register' ) );
 		add_action( 'rest_api_init', array( CreateController::class, 'register' ) );
 		add_action( 'rest_api_init', array( SettingsController::class, 'register' ) );
+		add_action( 'rest_api_init', array( CategoriesController::class, 'register' ) );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ), 30 );
 	}
 
@@ -65,6 +66,10 @@ final class Editor {
 				'blockEditorUrl' => $post ? (string) get_edit_post_link( $post->ID, 'raw' ) : '',
 				'strings'        => self::strings(),
 				'post'           => $post ? self::postData( $post ) : null,
+				'categories'     => array(
+					'path'      => '/' . RestController::ROUTE_NAMESPACE . '/categories',
+					'canManage' => current_user_can( 'manage_categories' ),
+				),
 				'create'         => array(
 					'page' => array(
 						'path'       => '/' . RestController::ROUTE_NAMESPACE . '/pages',
@@ -172,6 +177,15 @@ final class Editor {
 			'fullText'        => __( 'Full text', 'kriswebb' ),
 			'pageText'        => __( 'Text', 'kriswebb' ),
 			'categories'      => __( 'Categories', 'kriswebb' ),
+			'editCategories'  => __( 'Edit categories', 'kriswebb' ),
+			'categoryName'    => __( 'Category name', 'kriswebb' ),
+			'newCategory'     => __( 'New category', 'kriswebb' ),
+			'addCategory'     => __( 'Add category', 'kriswebb' ),
+			'defaultCategory' => __( 'Default category', 'kriswebb' ),
+			/* translators: %d: number of news items */
+			'categoryCount'   => __( '%d news', 'kriswebb' ),
+			'categoryRemoveText' => __( 'The category is removed. News in it moves to the default category.', 'kriswebb' ),
+			'noCategories'    => __( 'There are no categories yet.', 'kriswebb' ),
 			'whenSaved'       => __( 'When saved', 'kriswebb' ),
 			'publishNow'      => __( 'Publish now', 'kriswebb' ),
 			'saveDraft'       => __( 'Save as draft', 'kriswebb' ),

@@ -713,3 +713,43 @@ msgstr "Sidan kunde inte tas bort."
 
 msgid "Publish…"
 msgstr "Publicera…"
+
+msgid "Edit categories"
+msgstr "Redigera kategorier"
+
+msgid "Category name"
+msgstr "Kategorinamn"
+
+msgid "New category"
+msgstr "Ny kategori"
+
+msgid "Add category"
+msgstr "Lägg till kategori"
+
+msgid "Default category"
+msgstr "Standardkategori"
+
+#. translators: %d: number of news items
+msgid "%d news"
+msgstr "%d nyheter"
+
+msgid "The category is removed. News in it moves to the default category."
+msgstr "Kategorin tas bort. Nyheter i den flyttas till standardkategorin."
+
+msgid "There are no categories yet."
+msgstr "Det finns inga kategorier än."
+
+msgid "A name is needed."
+msgstr "Ett namn behövs."
+
+msgid "A category with that name already exists."
+msgstr "Det finns redan en kategori med det namnet."
+
+msgid "The default category cannot be removed."
+msgstr "Standardkategorin kan inte tas bort."
+
+msgid "The category could not be removed."
+msgstr "Kategorin kunde inte tas bort."
+
+msgid "There is no news right now."
+msgstr "Det finns inga nyheter just nu."
