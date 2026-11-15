@@ -31,6 +31,8 @@ as_www wp option update timezone_string Europe/Stockholm
 as_www wp rewrite structure '/nyhet/%postname%/' --category-base=nyhet/kategori
 as_www wp theme activate kriswebb
 as_www wp plugin activate nginx-helper
+# The plugin grants these only when it is first activated; make sure administrators have them.
+as_www wp cap add administrator "Nginx Helper | Config" "Nginx Helper | Purge cache"
 
 # Front page and news page (page titles are site content, override with env vars).
 # The front page starts with the hero module and its default texts.

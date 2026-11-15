@@ -11,6 +11,47 @@ defined( 'ABSPATH' ) || exit;
 
 final class Breadcrumbs {
 
+	private static bool $after_hero = false;
+
+	public static function boot(): void {
+		add_filter( 'render_block_kriswebb/hero', array( self::class, 'afterHero' ), 10, 2 );
+	}
+
+	/**
+	 * True when the page starts with a visible hero: the breadcrumbs then come below it, not above.
+	 */
+	private static function startsWithHero(): bool {
+		if ( ! is_singular() ) {
+			return false;
+		}
+		foreach ( parse_blocks( (string) get_post_field( 'post_content', get_queried_object_id() ) ) as $block ) {
+			if ( empty( $block['blockName'] ) ) {
+				continue; // Whitespace between blocks.
+			}
+			if ( 'kriswebb/hero' !== $block['blockName'] ) {
+				return false;
+			}
+			$module = \Kriswebb\Modules\Modules::forBlock( $block['blockName'] );
+			return $module && $module->isEnabled( (array) ( $block['attrs'] ?? array() ) );
+		}
+		return false;
+	}
+
+	/**
+	 * Adds the breadcrumbs after the first hero of the page being shown (not in editor previews).
+	 *
+	 * @param string $html Rendered hero.
+	 */
+	public static function afterHero( string $html ): string {
+		if ( '' === $html || ! self::$after_hero || ! did_action( 'wp_body_open' ) ) {
+			return $html;
+		}
+		self::$after_hero = false;
+		ob_start();
+		self::output();
+		return $html . ob_get_clean();
+	}
+
 	/**
 	 * The trail for the current request: label and address (empty for the current page).
 	 *
@@ -59,14 +100,26 @@ final class Breadcrumbs {
 		return $trail;
 	}
 
+	/**
+	 * Called from the header: prints the breadcrumbs unless they belong below a hero.
+	 */
 	public static function render(): void {
+		if ( self::startsWithHero() ) {
+			self::$after_hero = true;
+			return;
+		}
+		self::output();
+	}
+
+	private static function output(): void {
 		$trail = self::trail();
 		if ( count( $trail ) < 2 ) {
 			return;
 		}
 		?>
 		<nav class="breadcrumbs" aria-label="<?php esc_attr_e( 'Breadcrumb', 'kriswebb' ); ?>">
-			<ol class="breadcrumbs__list container">
+			<div class="container">
+				<ol class="breadcrumbs__list">
 				<?php foreach ( $trail as $item ) : ?>
 					<li>
 						<?php if ( $item[1] ) : ?>
@@ -77,6 +130,7 @@ final class Breadcrumbs {
 					</li>
 				<?php endforeach; ?>
 			</ol>
+			</div>
 		</nav>
 		<?php
 	}
