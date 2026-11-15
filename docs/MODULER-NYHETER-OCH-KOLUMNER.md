@@ -157,3 +157,33 @@ Att göra i fältkärnan (båda hållen):
 2. Ska kort i kolumnmodulen kunna ha bild eller ikon? Antagande: **nej**, bara titel, text och länk.
 3. Ska man kunna **redigera** en befintlig nyhet i slide-outen, eller räcker länk till blockredigeraren? Antagande: länk.
 4. Ska ingressen vara obligatorisk när man skapar en nyhet? Antagande: **ja, rekommenderas men inte krav**; tom ingress ger en nyhet utan utdrag i listan.
+
+---
+
+## Ytor med regler: kolumner med kort (byggt, ej committat)
+
+Kolumnmodulens innehåll redigeras inte längre i modulens egen ruta. Kolumnerna är ytor på sidan i redigeringsläget, där man lägger till, flyttar, döljer, duplicerar och tar bort kort direkt. Rutan för Kolumner har bara rubrik och antal kolumner.
+
+### Så är det byggt
+
+- **Moduler kan innehålla moduler.** Innehållet är ett vanligt blockträd: `kriswebb/columns` → `kriswebb/column` → `kriswebb/card`. Barnen sparas som innerblock i `post_content`.
+- **Nya nycklar i `module.json`:**
+  - `accepts`: vilka moduler som får läggas in i modulen (`column` accepterar `["card"]`). Det är ytans regler. Fler moduler senare = lägg namnet i listan.
+  - `defaults`: moduler som en ny instans börjar med (en ny kolumn får ett kort).
+  - `slots`: `{ "module": "column", "countField": "count" }`. Antalet ytor styrs av ett fält. Sänks antalet flyttas korten från borttagna kolumner till sista kolumnen som blir kvar (inget raderas). Höjs det läggs tomma kolumner till.
+  - `internal`: del av en annan modul, läggs aldrig till på egen hand och kan inte flyttas, tas bort eller ändras separat (kolumnen).
+  - `standalone`: false = får inte läggas direkt på sidan (kortet). Katalogen "Lägg till modul" visar bara fristående moduler.
+  - `element`: omslutande tagg (`li` för kort, `ul` för kolumn) så att listsemantiken blir rätt.
+- **Rendering:** mallen får `$block` (WP_Block med `inner_blocks`) och `$children()` (renderade barn). `Modules\Context` skickar ner värden till barnen (kortens rubriknivå följer modulrubriken).
+- **Sidans API:** `index` ersätts av `path`, en lista index genom trädet (`[0,1,2]` = modul 0, kolumn 1, kort 2). `add` har `parent` (sökväg till ytan, `[]` för sidan) och `position`. Servern kontrollerar `accepts`/`standalone`, så fel sorts modul avvisas även om klienten försöker.
+- **Spara:** `Modules::sanitizeBlocks` normaliserar barnen (bara tillåtna moduler, rätt antal ytor), oavsett om sparet kommer från frontend-editorn, Gutenberg, REST eller WP-CLI.
+- **Redigeringsläget:** `SlotBox` visar varje yta med samma "Lägg till … här"-kontroll som mellan moduler på sidan: alltid synlig och nåbar med tangentbord och touch, hover/fokus tänder bara platsen där modulen hamnar. Accepterar ytan bara en sorts modul läggs den till direkt ("Lägg till kort här"), annars öppnas katalogen med bara de tillåtna.
+- **Layout:** tomma kolumner behåller sin plats i rutnätet (ett dolt tomt fält), så övriga kort inte hoppar åt sidan.
+
+### Känd begränsning (viktig)
+
+**Gutenberg kan inte redigera innehåll i behållare.** Modulblocken är dynamiska utan egen `edit`, så om någon öppnar en sida med Kolumner i blockredigeraren och sparar där tappas korten (inre block överlever inte ett spar utan `InnerBlocks`). Redigera sidor med Kolumner i frontend-editorn. Åtgärd när beslutet om backend-redigering tas (`NASTA-STEG.md`, punkt 5): antingen en `edit` med `InnerBlocks` och `allowedBlocks` från `accepts`, eller att blockredigeraren stängs av för modulsidor.
+
+### Inte testat
+
+Smal skärm (redigeraren och den publika sidan), tangentbordsgenomgång av ytorna, skärmläsare, `forced-colors`, mörkt läge. Flytta kort mellan kolumner är inte byggt (bara upp/ned i samma kolumn).

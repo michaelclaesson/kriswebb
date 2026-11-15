@@ -1,0 +1,27 @@
+/* Card. A bordered box; the link sits at the bottom so links line up in a row of cards. */
+.module-card {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 1.25rem;
+	border: 2px solid var(--color-border);
+	border-radius: .5rem;
+	background: var(--color-bg);
+	color: var(--color-text);
+}
+
+.module-card__title {
+	margin: 0 0 .5rem;
+	font-size: 1.25rem;
+	line-height: 1.25;
+}
+
+.module-card__text > :first-child { margin-top: 0; }
+.module-card__text > :last-child { margin-bottom: 0; }
+
+.module-card__more { margin: auto 0 0; padding-top: 1rem; }
+.module-card__link { font-weight: 600; text-underline-offset: .2em; }
+
+@media (forced-colors: active) {
+	.module-card { border-color: CanvasText; }
+}

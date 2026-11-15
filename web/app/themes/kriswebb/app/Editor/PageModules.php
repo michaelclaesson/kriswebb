@@ -55,32 +55,7 @@ final class PageModules {
 			PageHeading::offer();
 		}
 
-		$items = array();
-		foreach ( self::blocks( $post ) as $index => $block ) {
-			$module = Modules::forBlock( $block['blockName'] );
-			$attrs  = (array) ( $block['attrs'] ?? array() );
-			if ( ! $module ) {
-				$items[] = array(
-					'index' => $index,
-					'kind'  => 'block',
-					'html'  => render_block( $block ),
-				);
-				continue;
-			}
-			$enabled = $module->isEnabled( $attrs );
-			$items[] = array(
-				'index'   => $index,
-				'kind'    => 'module',
-				'name'    => $module->name,
-				'title'   => $module->title,
-				'icon'    => $module->icon,
-				'enabled' => $enabled,
-				'locked'  => $module->locked,
-				'values'  => $module->editorValues( $attrs ),
-				// Modules that are turned off are rendered too, so the editor shows what turning them on gives.
-				'html'    => $enabled ? $module->render( $attrs ) : PageHeading::without( static fn () => $module->render( $attrs ) ),
-			);
-		}
+		$items = self::describeBlocks( self::blocks( $post ), array() );
 		PageHeading::wasTaken();
 		wp_reset_postdata();
 
@@ -92,6 +67,49 @@ final class PageModules {
 	}
 
 	/**
+	 * The items of a list of blocks, with their children, for the editor.
+	 *
+	 * @param array<int,array<string,mixed>> $blocks Blocks.
+	 * @param int[]                          $parent Path of the container ([] at the top).
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function describeBlocks( array $blocks, array $parent ): array {
+		$items = array();
+		foreach ( array_values( $blocks ) as $index => $block ) {
+			$path   = array_merge( $parent, array( $index ) );
+			$module = Modules::forBlock( $block['blockName'] );
+			$attrs  = (array) ( $block['attrs'] ?? array() );
+			if ( ! $module ) {
+				$items[] = array(
+					'index' => $index,
+					'path'  => $path,
+					'kind'  => 'block',
+					'html'  => render_block( $block ),
+				);
+				continue;
+			}
+			$enabled = $module->isEnabled( $attrs );
+			// Modules that are turned off are rendered too, so the editor shows what turning them on gives.
+			$forced = $block;
+			$forced['attrs']['enabled'] = true;
+			$items[] = array(
+				'index'    => $index,
+				'path'     => $path,
+				'kind'     => 'module',
+				'name'     => $module->name,
+				'title'    => $module->title,
+				'icon'     => $module->icon,
+				'enabled'  => $enabled,
+				'locked'   => $module->locked,
+				'values'   => $module->editorValues( $attrs ),
+				'html'     => $enabled ? render_block( $block ) : PageHeading::without( static fn () => render_block( $forced ) ),
+				'children' => self::describeBlocks( (array) ( $block['innerBlocks'] ?? array() ), $path ),
+			);
+		}
+		return $items;
+	}
+
+	/**
 	 * Applies one change to the list of blocks.
 	 *
 	 * @param array<int,array<string,mixed>> $blocks Blocks from blocks().
@@ -100,29 +118,91 @@ final class PageModules {
 	 */
 	public static function apply( array $blocks, array $op ): array|WP_Error {
 		$type = (string) ( $op['type'] ?? '' );
+		// "add" names the container it goes into ("parent", [] for the page); the others name the block ("path").
+		$path = self::path( 'add' === $type ? ( $op['parent'] ?? array() ) : ( $op['path'] ?? ( isset( $op['index'] ) ? array( $op['index'] ) : null ) ) );
+		if ( null === $path || ( 'add' !== $type && ! $path ) ) {
+			return self::invalid();
+		}
 
+		// For changes to a block, work in the list that contains it.
+		$target = null;
+		if ( 'add' !== $type ) {
+			$target = array_pop( $path );
+		}
+		return self::within(
+			$blocks,
+			$path,
+			null,
+			static fn ( array $siblings, ?Module $container ) => self::change( $siblings, $container, $type, $target, $op )
+		);
+	}
+
+	/**
+	 * Runs $change on the list of blocks inside the container at $path, and puts the result back.
+	 *
+	 * @param array<int,array<string,mixed>> $blocks    Blocks.
+	 * @param int[]                          $path      Path to the container ([] is the list itself).
+	 * @param Module|null                    $container Module of the list's parent.
+	 * @param callable                       $change    function( array $siblings, ?Module $container ): array|WP_Error.
+	 * @return array<int,array<string,mixed>>|WP_Error
+	 */
+	private static function within( array $blocks, array $path, ?Module $container, callable $change ): array|WP_Error {
+		if ( ! $path ) {
+			return $change( $blocks, $container );
+		}
+		$index = array_shift( $path );
+		if ( ! isset( $blocks[ $index ] ) ) {
+			return self::invalid();
+		}
+		$module = Modules::forBlock( $blocks[ $index ]['blockName'] );
+		if ( ! $module ) {
+			return self::invalid();
+		}
+		$inner = self::within( (array) $blocks[ $index ]['innerBlocks'], $path, $module, $change );
+		if ( $inner instanceof WP_Error ) {
+			return $inner;
+		}
+		$blocks[ $index ] = Modules::withInnerBlocks( $blocks[ $index ], $inner );
+		return $blocks;
+	}
+
+	/**
+	 * One change to a list of sibling blocks.
+	 *
+	 * @param array<int,array<string,mixed>> $blocks    Sibling blocks.
+	 * @param Module|null                    $container The module they are inside (null at the top of the page).
+	 * @param int|null                       $index     Index of the block to change (not for "add").
+	 * @param array<string,mixed>            $op        The change.
+	 * @return array<int,array<string,mixed>>|WP_Error
+	 */
+	private static function change( array $blocks, ?Module $container, string $type, ?int $index, array $op ): array|WP_Error {
 		if ( 'add' === $type ) {
 			$module   = Modules::all()[ (string) ( $op['module'] ?? '' ) ] ?? null;
 			$position = (int) ( $op['position'] ?? count( $blocks ) );
 			if ( ! $module || $position < 0 || $position > count( $blocks ) ) {
 				return self::invalid();
 			}
-			if ( ! $module->multiple && self::has( $blocks, $module ) ) {
+			// Inside a container only what it accepts; on the page only modules that stand on their own.
+			$allowed = $container ? in_array( $module->name, $container->accepts, true ) : ( $module->standalone && ! $module->internal );
+			if ( ! $allowed ) {
+				return self::invalid();
+			}
+			if ( ! $container && ! $module->multiple && self::has( $blocks, $module ) ) {
 				return new WP_Error( 'kriswebb_single', __( 'This module can only be added once.', 'kriswebb' ), array( 'status' => 400 ) );
 			}
 			// No attributes: the module starts with its default content.
-			array_splice( $blocks, $position, 0, array( self::block( $module, array() ) ) );
+			array_splice( $blocks, $position, 0, array( Modules::newBlock( $module, array() ) ) );
 			return $blocks;
 		}
 
-		$index = (int) ( $op['index'] ?? -1 );
 		if ( ! isset( $blocks[ $index ] ) ) {
 			return self::invalid();
 		}
 
 		if ( 'move' === $type ) {
 			$to = (int) ( $op['to'] ?? -1 );
-			if ( ! isset( $blocks[ $to ] ) ) {
+			$moving = Modules::forBlock( $blocks[ $index ]['blockName'] );
+			if ( ! isset( $blocks[ $to ] ) || ( $moving && $moving->internal ) ) {
 				return self::invalid();
 			}
 			$moved = array_splice( $blocks, $index, 1 );
@@ -132,7 +212,8 @@ final class PageModules {
 
 		// The remaining changes only apply to modules; other blocks are edited in the block editor.
 		$module = Modules::forBlock( $blocks[ $index ]['blockName'] );
-		if ( ! $module ) {
+		// A slot (a column) is part of its container: it cannot be changed or moved on its own.
+		if ( ! $module || $module->internal ) {
 			return self::invalid();
 		}
 		$attrs = (array) ( $blocks[ $index ]['attrs'] ?? array() );
@@ -154,10 +235,11 @@ final class PageModules {
 				return $blocks;
 
 			case 'duplicate':
-				if ( ! $module->multiple ) {
+				if ( ! $container && ! $module->multiple ) {
 					return new WP_Error( 'kriswebb_single', __( 'This module can only be added once.', 'kriswebb' ), array( 'status' => 400 ) );
 				}
-				array_splice( $blocks, $index + 1, 0, array( self::block( $module, $attrs ) ) );
+				// The copy keeps what is inside it (the cards of a columns module).
+				array_splice( $blocks, $index + 1, 0, array( $blocks[ $index ] ) );
 				return $blocks;
 
 			case 'remove':
@@ -169,6 +251,26 @@ final class PageModules {
 		}
 
 		return self::invalid();
+	}
+
+	/**
+	 * A path from a request: a list of non-negative integers.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return int[]|null
+	 */
+	private static function path( mixed $value ): ?array {
+		if ( ! is_array( $value ) || count( $value ) > 4 ) {
+			return null;
+		}
+		$path = array();
+		foreach ( $value as $step ) {
+			if ( ! is_int( $step ) && ! ( is_string( $step ) && ctype_digit( $step ) ) ) {
+				return null;
+			}
+			$path[] = (int) $step;
+		}
+		return $path;
 	}
 
 	/**
@@ -192,20 +294,6 @@ final class PageModules {
 		}
 		\Kriswebb\Theme\Cache::purge();
 		return true;
-	}
-
-	/**
-	 * @param array<string,mixed> $attrs Block attributes.
-	 * @return array<string,mixed>
-	 */
-	private static function block( Module $module, array $attrs ): array {
-		return array(
-			'blockName'    => $module->blockName(),
-			'attrs'        => $attrs,
-			'innerBlocks'  => array(),
-			'innerHTML'    => '',
-			'innerContent' => array(),
-		);
 	}
 
 	/**

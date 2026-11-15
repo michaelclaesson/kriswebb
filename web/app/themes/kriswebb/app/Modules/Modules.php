@@ -11,6 +11,8 @@
 
 namespace Kriswebb\Modules;
 
+use Kriswebb\Fields\FieldTypes;
+
 defined( 'ABSPATH' ) || exit;
 
 final class Modules {
@@ -106,7 +108,7 @@ final class Modules {
 						'reusable'        => false,
 					),
 					'style_handles'   => $style ? array( $style ) : array(),
-					'render_callback' => static fn ( $attrs ) => self::renderBlock( $module, is_array( $attrs ) ? $attrs : array() ),
+					'render_callback' => static fn ( $attrs, $content = '', $block = null ) => self::renderBlock( $module, is_array( $attrs ) ? $attrs : array(), $block instanceof \WP_Block ? $block : null ),
 				)
 			);
 		}
@@ -165,10 +167,11 @@ final class Modules {
 
 	/**
 	 * @param array<string,mixed> $attrs Block attributes.
+	 * @param \WP_Block|null      $block Block with inner blocks.
 	 */
-	private static function renderBlock( Module $module, array $attrs ): string {
+	private static function renderBlock( Module $module, array $attrs, ?\WP_Block $block = null ): string {
 		if ( $module->isEnabled( $attrs ) ) {
-			return $module->render( $attrs );
+			return $module->render( $attrs, $block );
 		}
 		if ( ! self::isEditorPreview() ) {
 			return '';
@@ -210,9 +213,109 @@ final class Modules {
 			$module = self::forBlock( $block['blockName'] ?? null );
 			if ( $module ) {
 				$blocks[ $index ]['attrs'] = $module->sanitizeAttributes( (array) ( $block['attrs'] ?? array() ) );
+				$blocks[ $index ]          = self::normalizeChildren( $module, $blocks[ $index ] );
 			}
 		}
 		return $blocks;
+	}
+
+	/**
+	 * Keeps what is inside a container valid: only modules it accepts, and, for a container with
+	 * slots (columns), exactly as many slots as its count field says. Cards of a slot that is
+	 * removed move to the last slot that stays, so lowering the count never deletes content.
+	 *
+	 * @param Module              $module Container module.
+	 * @param array<string,mixed> $block  Parsed block.
+	 * @return array<string,mixed>
+	 */
+	private static function normalizeChildren( Module $module, array $block ): array {
+		if ( ! $module->accepts && ! $module->slots ) {
+			return $block;
+		}
+		$accepted = $module->slots ? array( $module->slots['module'] ) : $module->accepts;
+		$children = array();
+		foreach ( (array) ( $block['innerBlocks'] ?? array() ) as $child ) {
+			$child_module = self::forBlock( $child['blockName'] ?? null );
+			if ( $child_module && in_array( $child_module->name, $accepted, true ) ) {
+				$children[] = $child;
+			}
+		}
+
+		if ( $module->slots ) {
+			$field = $module->fields[ $module->slots['countField'] ] ?? null;
+			$count = $field ? max( 1, (int) FieldTypes::sanitize( $field, $block['attrs'][ $module->slots['countField'] ] ?? $field['default'] ) ) : count( $children );
+			while ( count( $children ) > $count ) {
+				$extra = array_pop( $children );
+				$last  = count( $children ) - 1;
+				$children[ $last ]['innerBlocks'] = array_merge( $children[ $last ]['innerBlocks'], $extra['innerBlocks'] );
+				$children[ $last ] = self::withInnerBlocks( $children[ $last ], $children[ $last ]['innerBlocks'] );
+			}
+			$slot_module = self::all()[ $module->slots['module'] ] ?? null;
+			while ( $slot_module && count( $children ) < $count ) {
+				$children[] = self::newBlock( $slot_module, array(), false );
+			}
+		}
+		return self::withInnerBlocks( $block, $children );
+	}
+
+	/**
+	 * A new, empty-attribute block for a module. A module starts with its "defaults" inside it
+	 * (a column with one card), and a container with slots starts with all its slots.
+	 *
+	 * @param Module              $module   The module.
+	 * @param array<string,mixed> $attrs    Block attributes.
+	 * @param bool                $defaults Whether to fill in the default children.
+	 * @return array<string,mixed>
+	 */
+	public static function newBlock( Module $module, array $attrs, bool $defaults = true ): array {
+		$children = array();
+		if ( $defaults ) {
+			if ( $module->slots ) {
+				$slot  = self::all()[ $module->slots['module'] ] ?? null;
+				$field = $module->fields[ $module->slots['countField'] ] ?? null;
+				for ( $i = 0, $n = $slot && $field ? max( 1, (int) $field['default'] ) : 0; $i < $n; $i++ ) {
+					$children[] = self::newBlock( $slot, array() );
+				}
+			}
+			foreach ( $module->defaults as $name ) {
+				$child = self::all()[ $name ] ?? null;
+				if ( $child ) {
+					$children[] = self::newBlock( $child, array() );
+				}
+			}
+		}
+		return self::withInnerBlocks(
+			array(
+				'blockName'    => $module->blockName(),
+				'attrs'        => $attrs,
+				'innerBlocks'  => array(),
+				'innerHTML'    => '',
+				'innerContent' => array(),
+			),
+			$children
+		);
+	}
+
+	/**
+	 * Sets the inner blocks of a block and the markers that tell serialize_block() where they go.
+	 *
+	 * @param array<string,mixed>            $block    Parsed block.
+	 * @param array<int,array<string,mixed>> $children Inner blocks.
+	 * @return array<string,mixed>
+	 */
+	public static function withInnerBlocks( array $block, array $children ): array {
+		$children              = array_values( $children );
+		$block['innerBlocks']  = $children;
+		$block['innerHTML']    = '';
+		$block['innerContent'] = array();
+		foreach ( $children as $i => $unused ) {
+			$block['innerContent'][] = 0 === $i ? "\n" : "\n\n";
+			$block['innerContent'][] = null;
+		}
+		if ( $children ) {
+			$block['innerContent'][] = "\n";
+		}
+		return $block;
 	}
 
 	/**

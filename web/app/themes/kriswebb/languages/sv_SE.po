@@ -547,3 +547,24 @@ msgstr "Redigera i adminpanelen"
 
 msgid "The news item needs a heading."
 msgstr "Nyheten behöver en rubrik."
+
+msgid "Add %s here"
+msgstr "Lägg till %s här"
+
+msgid "Column"
+msgstr "Kolumn"
+
+msgid "One column in a columns module. Holds cards."
+msgstr "En kolumn i en kolumnmodul. Innehåller kort."
+
+msgid "Card"
+msgstr "Kort"
+
+msgid "A card with a title, a text and an optional link."
+msgstr "Ett kort med titel, text och valfri länk."
+
+msgid "Two or three columns. Cards are added to each column on the page itself."
+msgstr "Två eller tre kolumner. Korten läggs till i varje kolumn direkt på sidan."
+
+msgid "On narrow screens the columns are shown one after another. Lowering the number moves the cards to the last remaining column."
+msgstr "På smala skärmar visas kolumnerna efter varandra. Om du minskar antalet flyttas korten till den sista kolumnen som blir kvar."

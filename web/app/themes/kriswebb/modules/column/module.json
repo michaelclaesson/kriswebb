@@ -1,0 +1,12 @@
+{
+	"title": "Column",
+	"description": "One column in a columns module. Holds cards.",
+	"icon": "columns",
+	"multiple": true,
+	"internal": true,
+	"standalone": false,
+	"element": "ul",
+	"accepts": [ "card" ],
+	"defaults": [ "card" ],
+	"fields": {}
+}

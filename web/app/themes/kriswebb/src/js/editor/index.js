@@ -18,20 +18,41 @@ const speak = ( message ) => window.wp.a11y && window.wp.a11y.speak( message );
 
 const SIZE = { __next40pxDefaultSize: true };
 
+/** Items form a tree (a columns module has columns, a column has cards). A path of indexes names one. */
+const keyOf = ( path ) => path.join( '.' );
+
+function findItem( items, key ) {
+	for ( const item of items ) {
+		if ( keyOf( item.path ) === key ) {
+			return item;
+		}
+		const found = item.children ? findItem( item.children, key ) : null;
+		if ( found ) {
+			return found;
+		}
+	}
+	return null;
+}
+
 /** Server-rendered module markup. Inert while editing so links inside it cannot be followed by mistake. */
 function Preview( { html, className } ) {
 	return h( 'div', { className, inert: '', dangerouslySetInnerHTML: { __html: html } } );
 }
 
-function AddSlot( { position, strings, onAdd, disabled } ) {
+/**
+ * The "add" control between modules, on the page and inside a container. Always visible and
+ * reachable with keyboard and touch; the dashed line only emphasizes it. "parent" is the path of
+ * the container the new module goes into ([] for the page).
+ */
+function AddSlot( { parent, position, label, strings, onAdd, disabled } ) {
 	return h(
 		'div',
 		{ className: 'kw-slot' },
 		h(
 			'button',
-			{ type: 'button', className: 'kw-chip', 'aria-disabled': disabled || undefined, 'data-kw-focus': `slot:${ position }`, onClick: disabled ? undefined : () => onAdd( position ) },
+			{ type: 'button', className: 'kw-chip', 'aria-disabled': disabled || undefined, 'data-kw-focus': `slot:${ keyOf( parent ) }:${ position }`, onClick: disabled ? undefined : () => onAdd( parent, position ) },
 			h( Icon, { name: 'plus', size: 16 } ),
-			strings.addModuleHere
+			label || strings.addModuleHere
 		)
 	);
 }
@@ -56,14 +77,34 @@ function IconAction( { icon, label, title, focusKey, disabled, danger, onClick }
 	);
 }
 
-function Item( { item, count, strings, blockEditorUrl, busy, actions } ) {
+/** A surface inside a container (a column). Its modules are edited here, and only the allowed kinds can be added. */
+function SlotBox( { column, strings, catalog, busy, actions, blockEditorUrl } ) {
+	const module = catalog.find( ( entry ) => entry.name === column.name ) || { accepts: [], title: '' };
+	const accepted = module.accepts.map( ( name ) => catalog.find( ( entry ) => entry.name === name ) ).filter( Boolean );
+	const label = accepted.length === 1 ? strings.addTo.replace( '%s', accepted[ 0 ].title.toLocaleLowerCase() ) : strings.addModuleHere;
+	const name = `${ module.title } ${ column.index + 1 }`;
+	return h(
+		'div',
+		{ className: 'kw-slotbox', role: 'group', 'aria-label': name },
+		h( 'p', { className: 'kw-slotbox__title' }, name ),
+		h( AddSlot, { parent: column.path, position: 0, label, strings, onAdd: actions.addTo, disabled: busy } ),
+		column.children.flatMap( ( child ) => [
+			h( Item, { key: `item-${ keyOf( child.path ) }`, item: child, count: column.children.length, strings, blockEditorUrl, busy, actions, catalog, nested: true } ),
+			h( AddSlot, { key: `slot-${ keyOf( child.path ) }`, parent: column.path, position: child.index + 1, label, strings, onAdd: actions.addTo, disabled: busy } ),
+		] )
+	);
+}
+
+function Item( { item, count, strings, blockEditorUrl, busy, actions, catalog, nested } ) {
 	const isModule = item.kind === 'module';
 	const title = isModule ? item.title : strings.otherContent;
-	const icon = ( key, name, label, props ) => h( IconAction, { icon: name, label, title, focusKey: `${ key }:${ item.index }`, ...props, disabled: busy || props.disabled } );
+	const key = keyOf( item.path );
+	const slots = isModule ? ( catalog.find( ( entry ) => entry.name === item.name ) || {} ).slots : null;
+	const icon = ( kind, name, label, props ) => h( IconAction, { icon: name, label, title, focusKey: `${ kind }:${ key }`, ...props, disabled: busy || props.disabled } );
 
 	return h(
 		'section',
-		{ className: `kw-item${ isModule && ! item.enabled ? ' is-hidden' : '' }`, 'aria-label': title },
+		{ className: `kw-item${ isModule && ! item.enabled ? ' is-hidden' : '' }${ nested ? ' kw-item--nested' : '' }`, 'aria-label': title },
 		h(
 			'div',
 			{ className: 'kw-item__bar' },
@@ -83,7 +124,7 @@ function Item( { item, count, strings, blockEditorUrl, busy, actions } ) {
 					isModule
 						? h(
 								'button',
-								{ type: 'button', className: 'kw-chip kw-chip--primary', 'aria-label': `${ strings.edit }: ${ title }`, 'aria-disabled': busy || undefined, 'data-kw-focus': `edit:${ item.index }`, onClick: busy ? undefined : () => actions.edit( item.index ) },
+								{ type: 'button', className: 'kw-chip kw-chip--primary', 'aria-label': `${ strings.edit }: ${ title }`, 'aria-disabled': busy || undefined, 'data-kw-focus': `edit:${ key }`, onClick: busy ? undefined : () => actions.edit( key ) },
 								h( Icon, { name: 'edit', size: 16 } ),
 								strings.edit
 						  )
@@ -91,20 +132,31 @@ function Item( { item, count, strings, blockEditorUrl, busy, actions } ) {
 					isModule && item.name === 'news'
 						? h(
 								'button',
-								{ type: 'button', className: 'kw-chip', 'aria-label': `${ strings.createNews }: ${ title }`, 'aria-disabled': busy || undefined, 'data-kw-focus': `news:${ item.index }`, onClick: busy ? undefined : () => actions.createNews( item.index ) },
+								{ type: 'button', className: 'kw-chip', 'aria-label': `${ strings.createNews }: ${ title }`, 'aria-disabled': busy || undefined, 'data-kw-focus': `news:${ key }`, onClick: busy ? undefined : () => actions.createNews( key ) },
 								h( Icon, { name: 'plus', size: 16 } ),
 								strings.createNews
 						  )
 						: null,
-					icon( 'up', 'up', strings.moveUp, { disabled: item.index === 0, onClick: () => actions.move( item.index, item.index - 1, 'up' ) } ),
-					icon( 'down', 'down', strings.moveDown, { disabled: item.index === count - 1, onClick: () => actions.move( item.index, item.index + 1, 'down' ) } ),
+					icon( 'up', 'up', strings.moveUp, { disabled: item.index === 0, onClick: () => actions.move( item.path, item.index - 1, 'up' ) } ),
+					icon( 'down', 'down', strings.moveDown, { disabled: item.index === count - 1, onClick: () => actions.move( item.path, item.index + 1, 'down' ) } ),
 					isModule && ! item.locked ? icon( 'toggle', item.enabled ? 'hide' : 'show', item.enabled ? strings.hide : strings.show, { onClick: () => actions.toggle( item ) } ) : null,
-					isModule ? icon( 'duplicate', 'duplicate', strings.duplicate, { disabled: ! actions.canAdd( item.name ), onClick: () => actions.duplicate( item.index ) } ) : null,
+					isModule ? icon( 'duplicate', 'duplicate', strings.duplicate, { disabled: ! actions.canAdd( item.name, nested ), onClick: () => actions.duplicate( item.path ) } ) : null,
 					isModule && ! item.locked ? icon( 'remove', 'remove', strings.remove, { danger: true, onClick: () => actions.askRemove( item ) } ) : null
 				)
 			)
 		),
-		h( Preview, { html: item.html, className: `kw-item__body${ isModule ? '' : ' kw-item__body--text' }` } )
+		slots && slots.module
+			? h(
+					'div',
+					{ className: 'kw-item__body kw-item__body--slots' },
+					item.values.heading ? h( 'p', { className: 'kw-item__heading' }, item.values.heading ) : null,
+					h(
+						'div',
+						{ className: 'kw-slots', style: { '--kw-cols': item.values[ slots.countField ] || item.children.length } },
+						item.children.map( ( column ) => h( SlotBox, { key: keyOf( column.path ), column, strings, catalog, busy, actions, blockEditorUrl } ) )
+					)
+			  )
+			: h( Preview, { html: item.html, className: `kw-item__body${ isModule ? '' : ' kw-item__body--text' }` } )
 	);
 }
 
@@ -222,7 +274,7 @@ function ModuleEditor( { item, module, strings, busy, onSave, onClose } ) {
 						key: name,
 						field,
 						strings,
-						id: `kw-field-${ item.index }-${ name }`,
+						id: `kw-field-${ keyOf( item.path ) }-${ name }`,
 						value: values[ name ],
 						onChange: ( next ) => {
 							setValues( ( current ) => ( { ...current, [ name ]: next } ) );
@@ -252,6 +304,7 @@ function ModuleEditor( { item, module, strings, busy, onSave, onClose } ) {
 }
 
 function Catalog( { catalog, strings, canAdd, onChoose, onClose } ) {
+	// canAdd already limits the list to what may be added here.
 	return h(
 		Modal,
 		{ title: strings.addModule, className: 'kw-catalog', onRequestClose: onClose },
@@ -286,10 +339,10 @@ function App( { config, container } ) {
 	const [ data, setData ] = useState( null );
 	const [ busy, setBusy ] = useState( false );
 	const [ problem, setProblem ] = useState( null ); // { message, conflict }
-	const [ editIndex, setEditIndex ] = useState( null );
-	const [ addAt, setAddAt ] = useState( null );
+	const [ editKey, setEditKey ] = useState( null ); // Key (path) of the module open in the slide-out.
+	const [ addAt, setAddAt ] = useState( null ); // { parent, position } where a module is being added.
 	const [ removing, setRemoving ] = useState( null );
-	const [ newsFor, setNewsFor ] = useState( null ); // Index of the news module the dialog was opened from.
+	const [ newsFor, setNewsFor ] = useState( null ); // Key of the news module the dialog was opened from.
 	const [ notice, setNotice ] = useState( null ); // { message, url }
 	const [ list, setList ] = useState( null ); // Element the list is rendered into.
 	const focusNext = useRef( null );
@@ -368,32 +421,57 @@ function App( { config, container } ) {
 
 	const items = data ? data.items : [];
 	const catalog = data ? data.catalog : [];
-	const canAdd = ( name ) => {
+	// Duplicating on the page respects "multiple"; inside a container there is no such limit.
+	const canAdd = ( name, nested ) => {
 		const module = catalog.find( ( entry ) => entry.name === name );
-		return !! module && ( module.multiple || ! items.some( ( item ) => item.name === name ) );
+		return !! module && ( nested || module.multiple || ! items.some( ( item ) => item.name === name ) );
+	};
+
+	/** The modules that may be added at a place: what the container accepts, or on the page what stands on its own. */
+	const candidates = ( parent ) => {
+		if ( ! parent.length ) {
+			return catalog.filter( ( entry ) => entry.standalone && ! entry.internal );
+		}
+		const container = findItem( items, keyOf( parent ) );
+		const accepts = ( container && ( catalog.find( ( entry ) => entry.name === container.name ) || {} ).accepts ) || [];
+		return catalog.filter( ( entry ) => accepts.includes( entry.name ) );
+	};
+
+	const add = ( name ) => {
+		const { parent, position } = addAt;
+		setAddAt( null );
+		change( { type: 'add', module: name, position, parent } ).then( ( next ) => next && setEditKey( keyOf( [ ...parent, position ] ) ) );
+	};
+
+	// Inside a container with a single allowed module the choice is made for you; otherwise the catalog opens.
+	const addTo = ( parent, position ) => {
+		const options = candidates( parent );
+		if ( parent.length && options.length === 1 ) {
+			change( { type: 'add', module: options[ 0 ].name, position, parent } ).then( ( next ) => next && setEditKey( keyOf( [ ...parent, position ] ) ) );
+			return;
+		}
+		setAddAt( { parent, position } );
 	};
 
 	const actions = {
 		canAdd,
-		edit: setEditIndex,
-		move: ( from, to, key ) => change( { type: 'move', index: from, to }, [ `${ key }:${ to }`, `${ key === 'up' ? 'down' : 'up' }:${ to }` ] ),
-		toggle: ( item ) => change( { type: 'toggle', index: item.index, enabled: ! item.enabled }, `toggle:${ item.index }` ),
-		duplicate: ( index ) => change( { type: 'duplicate', index }, `edit:${ index + 1 }` ),
+		addTo,
+		edit: setEditKey,
+		move: ( from, to, direction ) => {
+			const parent = from.slice( 0, -1 );
+			return change( { type: 'move', path: from, to }, [ `${ direction }:${ keyOf( [ ...parent, to ] ) }`, `${ direction === 'up' ? 'down' : 'up' }:${ keyOf( [ ...parent, to ] ) }` ] );
+		},
+		toggle: ( item ) => change( { type: 'toggle', path: item.path, enabled: ! item.enabled }, `toggle:${ keyOf( item.path ) }` ),
+		duplicate: ( path ) => change( { type: 'duplicate', path }, `edit:${ keyOf( [ ...path.slice( 0, -1 ), path[ path.length - 1 ] + 1 ] ) }` ),
 		askRemove: setRemoving,
 		createNews: setNewsFor,
 	};
 
-	const add = ( name ) => {
-		const position = addAt;
-		setAddAt( null );
-		change( { type: 'add', module: name, position } ).then( ( next ) => next && setEditIndex( position ) );
-	};
-
 	// Closing the slide-out returns focus to the Edit button of that module.
-	const closeEditor = ( index ) => {
-		setEditIndex( null );
+	const closeEditor = ( key ) => {
+		setEditKey( null );
 		window.setTimeout( () => {
-			const button = list && list.querySelector( `[data-kw-focus="edit:${ index }"]` );
+			const button = list && list.querySelector( `[data-kw-focus="edit:${ key }"]` );
 			if ( button ) {
 				button.focus();
 			}
@@ -402,7 +480,7 @@ function App( { config, container } ) {
 
 	// A news item was created: close the dialog, reload the modules so the list shows it, and tell the editor.
 	const newsCreated = ( result ) => {
-		const index = newsFor;
+		const index = newsFor; // Key of the module.
 		setNewsFor( null );
 		const message = result.status === 'publish' ? strings.newsPublished : strings.newsDrafted;
 		setNotice( { message, url: result.editUrl } );
@@ -415,7 +493,7 @@ function App( { config, container } ) {
 		} );
 	};
 
-	const editItem = editIndex !== null ? items[ editIndex ] : null;
+	const editItem = editKey !== null ? findItem( items, editKey ) : null;
 
 	return h(
 		'div',
@@ -444,7 +522,7 @@ function App( { config, container } ) {
 					busy ? h( 'span', { key: 'busy', className: 'kw-dock__busy' }, h( Spinner, null ), h( 'span', { className: 'screen-reader-text' }, strings.saving ) ) : null,
 					h(
 						'button',
-						{ key: 'add', type: 'button', className: 'kw-chip', 'aria-disabled': busy || ! data || undefined, onClick: busy || ! data ? undefined : () => setAddAt( items.length ) },
+						{ key: 'add', type: 'button', className: 'kw-chip', 'aria-disabled': busy || ! data || undefined, onClick: busy || ! data ? undefined : () => addTo( [], items.length ) },
 						h( Icon, { name: 'plus', size: 16 } ),
 						strings.addModule
 					),
@@ -456,10 +534,10 @@ function App( { config, container } ) {
 					data
 						? [
 								h( 'p', { key: 'note', className: 'kw-note' }, items.length === 0 ? strings.empty : strings.editingNote ),
-								h( AddSlot, { key: 'slot-0', position: 0, strings, onAdd: setAddAt, disabled: busy } ),
+								h( AddSlot, { key: 'slot-0', parent: [], position: 0, strings, onAdd: addTo, disabled: busy } ),
 								...items.flatMap( ( item ) => [
-									h( Item, { key: `item-${ item.index }`, item, count: items.length, strings, blockEditorUrl, busy, actions } ),
-									h( AddSlot, { key: `slot-${ item.index + 1 }`, position: item.index + 1, strings, onAdd: setAddAt, disabled: busy } ),
+									h( Item, { key: `item-${ item.index }`, item, count: items.length, strings, blockEditorUrl, busy, actions, catalog } ),
+									h( AddSlot, { key: `slot-${ item.index + 1 }`, parent: [], position: item.index + 1, strings, onAdd: addTo, disabled: busy } ),
 								] ),
 						  ]
 						: h( 'p', { className: 'kw-note' }, problem ? '' : strings.loading ),
@@ -468,17 +546,17 @@ function App( { config, container } ) {
 			: null,
 		editItem && editItem.kind === 'module'
 			? h( ModuleEditor, {
-					key: `${ editIndex }-${ data.version }`,
+					key: `${ editKey }-${ data.version }`,
 					item: editItem,
 					module: catalog.find( ( entry ) => entry.name === editItem.name ),
 					strings,
 					busy,
-					onClose: () => closeEditor( editItem.index ),
-					onSave: ( values ) => change( { type: 'update', index: editItem.index, values } ).then( ( next ) => next && closeEditor( editItem.index ) ),
+					onClose: () => closeEditor( editKey ),
+					onSave: ( values ) => change( { type: 'update', path: editItem.path, values } ).then( ( next ) => next && closeEditor( editKey ) ),
 			  } )
 			: null,
 		newsFor !== null ? h( NewsEditor, { news, strings, onCreated: newsCreated, onClose: () => setNewsFor( null ) } ) : null,
-		addAt !== null ? h( Catalog, { catalog, strings, canAdd, onChoose: add, onClose: () => setAddAt( null ) } ) : null,
+		addAt !== null && ! busy ? h( Catalog, { catalog: candidates( addAt.parent ), strings, canAdd: ( name ) => canAdd( name, addAt.parent.length > 0 ), onChoose: add, onClose: () => setAddAt( null ) } ) : null,
 		removing
 			? h(
 					Modal,
@@ -494,9 +572,9 @@ function App( { config, container } ) {
 								variant: 'primary',
 								isDestructive: true,
 								onClick: () => {
-									const index = removing.index;
+									const removePath = removing.path;
 									setRemoving( null );
-									change( { type: 'remove', index }, `slot:${ index }` );
+									change( { type: 'remove', path: removePath }, `slot:${ keyOf( removePath.slice( 0, -1 ) ) }:${ removePath[ removePath.length - 1 ] }` );
 								},
 							},
 							strings.removeConfirm

@@ -241,6 +241,40 @@ html { scroll-padding-bottom: 6rem; }
 .kw-item__body--text > :first-child { margin-top: 0; }
 .kw-item__body--text > :last-child { margin-bottom: 0; }
 
+/*
+ * A container (columns) shows its surfaces side by side while editing. Each surface lists its
+ * modules and has the same "add" control as the page, so nothing depends on hovering.
+ */
+.kw-item__body--slots {
+	max-width: var(--frame);
+	margin: 0 auto;
+	padding: 1rem var(--space) 1.25rem;
+}
+
+.kw-item__heading { margin: 0 0 .75rem; font-size: 1.125rem; font-weight: 700; }
+
+.kw-slots { display: grid; gap: 1rem; }
+
+@media (min-width: 56em) {
+	.kw-slots { grid-template-columns: repeat(var(--kw-cols, 3), minmax(0, 1fr)); }
+}
+
+.kw-slotbox {
+	min-width: 0;
+	padding: .5rem;
+	border: 2px dashed var(--color-border);
+	border-radius: .75rem;
+}
+
+.kw-slotbox__title { margin: .25rem .5rem 0; color: var(--color-muted); font-size: .8125rem; font-weight: 700; }
+
+/* Inside a surface the add control and the module bars are narrower. */
+.kw-slotbox .kw-slot { padding: .5rem .25rem; gap: .5rem; }
+.kw-slotbox .kw-slot .kw-chip { padding-inline: .625rem; font-size: .8125rem; }
+.kw-item--nested { border: 1px solid var(--color-border); border-radius: .5rem; overflow: hidden; background: var(--color-bg); }
+.kw-item--nested .kw-item__bar-inner { padding: .375rem .5rem; }
+.kw-item--nested .kw-item__body { padding: .5rem; pointer-events: none; }
+
 /* ---------- Slide-out ---------- */
 .kw-slideout-overlay.components-modal__screen-overlay { justify-content: flex-end; align-items: stretch; }
 

@@ -91,6 +91,8 @@ final class Editor {
 			'editingNote'     => __( 'Every change is published as soon as it is saved.', 'kriswebb' ),
 			'addModule'       => __( 'Add module', 'kriswebb' ),
 			'addModuleHere'   => __( 'Add module here', 'kriswebb' ),
+			/* translators: %s: module name in lower case, for example "card" */
+			'addTo'           => __( 'Add %s here', 'kriswebb' ),
 			'alreadyAdded'    => __( 'Already on the page', 'kriswebb' ),
 			'empty'           => __( 'The page has no modules yet.', 'kriswebb' ),
 			'edit'            => __( 'Edit', 'kriswebb' ),

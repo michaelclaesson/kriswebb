@@ -2,7 +2,9 @@
 /**
  * One module, built from its folder:
  *
- *   module.json   title, description, icon, fields, locked, multiple, defaultEnabled
+ *   module.json   title, description, icon, fields, locked, multiple, defaultEnabled and, for
+ *                 modules that contain other modules: element, internal, standalone, accepts,
+ *                 defaults, slots (see docs/MODULER-NYHETER-OCH-KOLUMNER.md)
  *   render.php    markup (the same file on the public page and in the editor preview)
  *   style.css     optional, loaded only on pages where the module is shown
  *
@@ -30,6 +32,12 @@ final class Module {
 	 * @param bool                              $locked         May not be turned off or removed.
 	 * @param bool                              $defaultEnabled Shown when newly added.
 	 * @param array<string,array<string,mixed>> $fields         Normalized field declarations.
+	 * @param string                            $element        Wrapper element: div, li or ul.
+	 * @param bool                              $internal       Part of another module (a column): never added on its own.
+	 * @param bool                              $standalone     May be added directly on the page.
+	 * @param string[]                          $accepts        Modules that may be added inside this one.
+	 * @param string[]                          $defaults       Modules a new instance starts with inside it.
+	 * @param array<string,string>              $slots          Child module and the field that sets how many ("module", "countField").
 	 */
 	private function __construct(
 		public readonly string $name,
@@ -41,6 +49,12 @@ final class Module {
 		public readonly bool $locked,
 		public readonly bool $defaultEnabled,
 		public readonly array $fields,
+		public readonly string $element = 'div',
+		public readonly bool $internal = false,
+		public readonly bool $standalone = true,
+		public readonly array $accepts = array(),
+		public readonly array $defaults = array(),
+		public readonly array $slots = array(),
 	) {}
 
 	/**
@@ -72,7 +86,24 @@ final class Module {
 			locked: (bool) ( $data['locked'] ?? false ),
 			defaultEnabled: (bool) ( $data['defaultEnabled'] ?? true ),
 			fields: FieldTypes::normalize( $fields ),
+			element: in_array( $data['element'] ?? '', array( 'li', 'ul' ), true ) ? $data['element'] : 'div',
+			internal: (bool) ( $data['internal'] ?? false ),
+			standalone: (bool) ( $data['standalone'] ?? true ),
+			accepts: self::names( $data['accepts'] ?? array() ),
+			defaults: self::names( $data['defaults'] ?? array() ),
+			slots: is_array( $data['slots'] ?? null ) ? array(
+				'module'     => sanitize_key( $data['slots']['module'] ?? '' ),
+				'countField' => (string) ( $data['slots']['countField'] ?? '' ),
+			) : array(),
 		);
+	}
+
+	/**
+	 * @param mixed $names List of module folder names from module.json.
+	 * @return string[]
+	 */
+	private static function names( mixed $names ): array {
+		return array_values( array_filter( array_map( 'sanitize_key', is_array( $names ) ? $names : array() ) ) );
 	}
 
 	/**
@@ -184,10 +215,11 @@ final class Module {
 	 * Renders an instance. Values are sanitized again on the way out: stored data is never trusted.
 	 *
 	 * @param array<string,mixed> $attrs Block attributes.
+	 * @param \WP_Block|null      $block Block with its inner blocks, for modules that contain others.
 	 */
-	public function render( array $attrs ): string {
-		$html = $this->includeTemplate( FieldTypes::sanitizeValues( $this->fields, $attrs ) );
-		return '' === $html ? '' : '<div class="module module-' . esc_attr( $this->name ) . '">' . $html . '</div>';
+	public function render( array $attrs, ?\WP_Block $block = null ): string {
+		$html = $this->includeTemplate( FieldTypes::sanitizeValues( $this->fields, $attrs ), $block );
+		return '' === $html ? '' : '<' . $this->element . ' class="module module-' . esc_attr( $this->name ) . '">' . $html . '</' . $this->element . '>';
 	}
 
 	/**
@@ -205,11 +237,20 @@ final class Module {
 	 *  - $fields: sanitized values, field name to value.
 	 *  - $render: callable( string $field, array $args = array() ): string, safe HTML for a field.
 	 *  - $module: this module.
+	 *  - $block: the WP_Block (null when there is none). $block->inner_blocks are the children.
+	 *  - $children: callable(): string, the rendered children in order.
 	 *
 	 * @param array<string,mixed> $fields Sanitized field values.
 	 */
-	private function includeTemplate( array $fields ): string {
-		$module = $this;
+	private function includeTemplate( array $fields, ?\WP_Block $block ): string {
+		$module   = $this;
+		$children = static function () use ( $block ): string {
+			$html = '';
+			foreach ( $block ? $block->inner_blocks : array() as $inner ) {
+				$html .= $inner->render();
+			}
+			return $html;
+		};
 		$render = static function ( string $field, array $args = array() ) use ( $module, $fields ): string {
 			return isset( $module->fields[ $field ] ) ? FieldTypes::render( $module->fields[ $field ], $fields[ $field ], $args ) : '';
 		};
@@ -234,6 +275,10 @@ final class Module {
 			'locked'         => $this->locked,
 			'defaultEnabled' => $this->defaultEnabled,
 			'fields'         => $this->fields,
+			'internal'       => $this->internal,
+			'standalone'     => $this->standalone,
+			'accepts'        => $this->accepts,
+			'slots'          => $this->slots,
 		);
 	}
 }
