@@ -12,7 +12,7 @@
 	display: grid;
 	gap: var(--hero-gap, 2rem);
 	align-items: center;
-	max-width: var(--frame, 80rem);
+	max-width: var(--module-max, var(--frame, 80rem));
 	margin: 0 auto;
 	padding: var(--hero-padding-block, clamp(2.5rem, 7vw, 5.5rem)) var(--space);
 }

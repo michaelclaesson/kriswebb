@@ -14,7 +14,7 @@
 	display: flex;
 	gap: .75rem;
 	align-items: flex-start;
-	max-width: var(--frame, 80rem);
+	max-width: var(--module-max, var(--frame, 80rem));
 	margin: 0 auto;
 	padding: var(--banner-padding-block, .875rem) var(--space);
 	color: var(--banner-notice-color, var(--color-on-notice));

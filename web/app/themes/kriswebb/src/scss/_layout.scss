@@ -92,17 +92,18 @@
 .breadcrumbs li + li::before { content: "›"; margin-right: .5rem; color: var(--color-muted); }
 .breadcrumbs [aria-current="page"] { font-weight: 700; }
 
-/* Modules without space above or below (turned off in the editor): their own padding goes. */
-.modules > .module.module--flush-top,
-.modules > .module.module--flush-top > :first-child { padding-top: 0; }
-.modules > .module.module--flush-bottom,
-.modules > .module.module--flush-bottom > :last-child { padding-bottom: 0; }
-/* The first and last thing inside must not add space of their own (for example a heading's margin). */
-.modules > .module.module--flush-top > :first-child > :first-child { margin-top: 0; }
-.modules > .module.module--flush-bottom > :last-child > :last-child { margin-bottom: 0; }
-/* The page's own space under the last module goes too, so it can meet the footer. */
-.modules:has(> .module--flush-bottom:last-child) { padding-bottom: 0; }
+/*
+ * Space between modules. A module has space below and not above (both can be switched in the editor),
+ * so the space between two modules is never doubled. Hidden space is plain margin outside the module,
+ * which also keeps it outside a background.
+ */
+.modules > .module.module--space-top { margin-top: var(--module-space, clamp(2rem, 5vw, 3.5rem)); }
+.modules > .module.module--space-bottom { margin-bottom: var(--module-space, clamp(2rem, 5vw, 3.5rem)); }
+/* The last module's space is the space above the footer, so the page adds none of its own. */
+.modules:has(> .module--space-bottom:last-child) { padding-bottom: 0; }
 
-/* Modules with a background (the hero) get empty space outside it when the space is turned on. */
-.modules > .module.module--space-top { margin-top: var(--module-space, clamp(1.5rem, 4vw, 2.5rem)); }
-.modules > .module.module--space-bottom { margin-bottom: var(--module-space, clamp(1.5rem, 4vw, 2.5rem)); }
+/* Module width: normal is the page frame, narrow a centered column, full uses the whole screen. */
+.module--width-narrow { --module-max: var(--frame-narrow, 48rem); }
+.module--width-full { --module-max: none; }
+/* A module inside another (a card in a column) is sized by its container. */
+.module .module { --module-max: none; }

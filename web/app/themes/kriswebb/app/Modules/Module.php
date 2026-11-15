@@ -4,8 +4,8 @@
  *
  *   module.json   title, description, icon, fields, locked, multiple, defaultEnabled and, for
  *                 modules that contain other modules: element, internal, standalone, accepts,
- *                 defaults, slots (see docs/MODULER-NYHETER-OCH-KOLUMNER.md); "space" and
- *                 "spaceDefault" for the space above and below (see spaceOn())
+ *                 defaults, slots (see docs/MODULER-NYHETER-OCH-KOLUMNER.md); "widths" lists
+ *                 the widths an editor may choose from (default: all of WIDTHS)
  *   render.php    markup (the same file on the public page and in the editor preview)
  *   style.css     optional, loaded only on pages where the module is shown
  *
@@ -23,6 +23,9 @@ defined( 'ABSPATH' ) || exit;
 
 final class Module {
 
+	/** Widths a module can have on the page, in the order the editor offers them. */
+	public const WIDTHS = array( 'full', 'normal', 'narrow' );
+
 	/**
 	 * @param string                            $name           Folder name, for example "hero".
 	 * @param string                            $dir            Absolute path of the folder.
@@ -39,8 +42,7 @@ final class Module {
 	 * @param string[]                          $accepts        Modules that may be added inside this one.
 	 * @param string[]                          $defaults       Modules a new instance starts with inside it.
 	 * @param array<string,string>              $slots          Child module and the field that sets how many ("module", "countField").
-	 * @param string                            $space          What space above/below means: "padding" (the module's own padding, the default) or "margin" (empty space outside a module that has a background).
-	 * @param bool                              $spaceDefault   Whether the space is on for a new instance.
+	 * @param string[]                          $widths         Widths an editor may choose from: "full", "normal", "narrow".
 	 */
 	private function __construct(
 		public readonly string $name,
@@ -58,8 +60,7 @@ final class Module {
 		public readonly array $accepts = array(),
 		public readonly array $defaults = array(),
 		public readonly array $slots = array(),
-		public readonly string $space = 'padding',
-		public readonly bool $spaceDefault = true,
+		public readonly array $widths = self::WIDTHS,
 	) {}
 
 	/**
@@ -100,8 +101,7 @@ final class Module {
 				'module'     => sanitize_key( $data['slots']['module'] ?? '' ),
 				'countField' => (string) ( $data['slots']['countField'] ?? '' ),
 			) : array(),
-			space: 'margin' === ( $data['space'] ?? '' ) ? 'margin' : 'padding',
-			spaceDefault: (bool) ( $data['spaceDefault'] ?? true ),
+			widths: self::widthList( $data['widths'] ?? null ),
 		);
 	}
 
@@ -170,14 +170,39 @@ final class Module {
 	}
 
 	/**
+	 * Keeps the known widths, in the order they are offered. "normal" is always allowed.
+	 *
+	 * @param mixed $value "widths" from module.json.
+	 * @return string[]
+	 */
+	private static function widthList( mixed $value ): array {
+		if ( ! is_array( $value ) ) {
+			return self::WIDTHS;
+		}
+		$list = array_values( array_intersect( self::WIDTHS, $value ) );
+		return in_array( 'normal', $list, true ) ? $list : array_merge( array( 'normal' ), $list );
+	}
+
+	/**
+	 * The width of an instance: "normal" unless another allowed width is stored.
+	 *
+	 * @param array<string,mixed> $attrs Block attributes.
+	 */
+	public function widthOf( array $attrs ): string {
+		$width = $attrs['width'] ?? 'normal';
+		return is_string( $width ) && in_array( $width, $this->widths, true ) ? $width : 'normal';
+	}
+
+	/**
 	 * Whether the space above ("top") or below ("bottom") is on for an instance.
+	 * Modules have space below, not above, so two modules in a row never double it.
 	 *
 	 * @param array<string,mixed> $attrs Block attributes.
 	 * @param string              $side  "top" or "bottom".
 	 */
 	public function spaceOn( array $attrs, string $side ): bool {
 		$key = 'top' === $side ? 'spaceTop' : 'spaceBottom';
-		return isset( $attrs[ $key ] ) ? (bool) $attrs[ $key ] : $this->spaceDefault;
+		return isset( $attrs[ $key ] ) ? (bool) $attrs[ $key ] : 'bottom' === $side;
 	}
 
 	/**
@@ -197,8 +222,9 @@ final class Module {
 		// Space above and below on the page (a module in a column never has it); on unless turned off.
 		$attributes = array(
 			'enabled'     => $enabled,
-			'spaceTop'    => array( 'type' => 'boolean', 'default' => $this->spaceDefault ),
-			'spaceBottom' => array( 'type' => 'boolean', 'default' => $this->spaceDefault ),
+			'spaceTop'    => array( 'type' => 'boolean', 'default' => false ),
+			'spaceBottom' => array( 'type' => 'boolean', 'default' => true ),
+			'width'       => array( 'type' => 'string', 'default' => 'normal' ),
 		);
 		$types      = FieldTypes::all();
 		foreach ( $this->fields as $name => $field ) {
@@ -228,6 +254,11 @@ final class Module {
 				$clean[ $key ] = $this->locked || (bool) $value;
 			} elseif ( in_array( $key, array( 'spaceTop', 'spaceBottom' ), true ) ) {
 				$clean[ $key ] = (bool) $value;
+			} elseif ( 'width' === $key ) {
+				// "normal" is the default and is not stored.
+				if ( 'normal' !== $value && $this->widthOf( $attrs ) === $value ) {
+					$clean[ $key ] = $value;
+				}
 			} elseif ( in_array( $key, array( 'lock', 'metadata' ), true ) ) {
 				// Set by the block editor itself.
 				$clean[ $key ] = $value;
@@ -243,15 +274,12 @@ final class Module {
 	 * @param \WP_Block|null      $block Block with its inner blocks, for modules that contain others.
 	 */
 	public function render( array $attrs, ?\WP_Block $block = null ): string {
-		$html = $this->includeTemplate( FieldTypes::sanitizeValues( $this->fields, $attrs ), $block );
+		$width   = $this->widthOf( $attrs );
+		$html    = $this->includeTemplate( FieldTypes::sanitizeValues( $this->fields, $attrs ), $block, $width );
 		$classes = 'module module-' . $this->name;
+		$classes .= 'normal' === $width ? '' : " module--width-$width";
 		foreach ( array( 'top', 'bottom' ) as $side ) {
-			$on = $this->spaceOn( $attrs, $side );
-			if ( 'margin' === $this->space ) {
-				$classes .= $on ? " module--space-$side" : '';
-			} else {
-				$classes .= $on ? '' : " module--flush-$side";
-			}
+			$classes .= $this->spaceOn( $attrs, $side ) ? " module--space-$side" : '';
 		}
 		return '' === $html ? '' : '<' . $this->element . ' class="' . esc_attr( $classes ) . '">' . $html . '</' . $this->element . '>';
 	}
@@ -276,7 +304,7 @@ final class Module {
 	 *
 	 * @param array<string,mixed> $fields Sanitized field values.
 	 */
-	private function includeTemplate( array $fields, ?\WP_Block $block ): string {
+	private function includeTemplate( array $fields, ?\WP_Block $block, string $width = 'normal' ): string {
 		$module   = $this;
 		$children = static function () use ( $block ): string {
 			$html = '';

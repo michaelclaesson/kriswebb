@@ -14,16 +14,6 @@
 			"type": "text",
 			"label": "Caption",
 			"help": "Shown under the image. Optional."
-		},
-		"width": {
-			"type": "select",
-			"label": "Width",
-			"help": "Full width: the image spans the whole width of the screen.",
-			"default": "frame",
-			"options": {
-				"frame": "Page width",
-				"full": "Full width"
-			}
 		}
 	}
 }

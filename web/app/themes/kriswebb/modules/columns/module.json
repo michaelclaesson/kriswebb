@@ -5,6 +5,7 @@
 	"multiple": true,
 	"locked": false,
 	"defaultEnabled": true,
+	"widths": ["normal", "full"],
 	"slots": { "module": "column", "countField": "count" },
 	"fields": {
 		"heading": {

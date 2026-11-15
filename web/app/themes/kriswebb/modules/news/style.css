@@ -1,12 +1,12 @@
 /*
  * News. A list with a rule between items, like the news page.
- * Settings (on :root or .module-news): --news-padding-block, --news-max-width, --news-item-padding,
+ * Settings (on :root or .module-news): --news-max-width, --news-item-padding,
  * --news-border-color, --news-heading-size, --news-title-size.
  */
 .module-news__inner {
-	max-width: var(--frame, 80rem);
+	max-width: var(--module-max, var(--frame, 80rem));
 	margin: 0 auto;
-	padding: var(--news-padding-block, clamp(2rem, 5vw, 3.5rem)) var(--space);
+	padding: 0 var(--space);
 }
 
 .module-news__heading {

@@ -837,3 +837,12 @@ msgstr "Ny panel"
 
 msgid "Content"
 msgstr "Innehåll"
+
+msgid "Layout"
+msgstr "Layout"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Narrow"
+msgstr "Smal"

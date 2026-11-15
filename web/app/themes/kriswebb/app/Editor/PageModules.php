@@ -103,6 +103,8 @@ final class PageModules {
 				'locked'   => $module->locked,
 				'spaceTop'    => $module->spaceOn( $attrs, 'top' ),
 				'spaceBottom' => $module->spaceOn( $attrs, 'bottom' ),
+				'width'       => $module->widthOf( $attrs ),
+				'widths'      => $module->widths,
 				'values'   => $module->editorValues( $attrs ),
 				'html'     => $enabled ? render_block( $block ) : PageHeading::without( static fn () => render_block( $forced ) ),
 				'children' => self::describeBlocks( (array) ( $block['innerBlocks'] ?? array() ), $path ),
@@ -242,10 +244,24 @@ final class PageModules {
 				if ( '' === $key || $container ) {
 					return self::invalid();
 				}
-				if ( ! empty( $op['value'] ) === $module->spaceDefault ) {
+				if ( ! empty( $op['value'] ) === $module->spaceOn( array(), $op['side'] ) ) {
 					unset( $attrs[ $key ] ); // The default needs no attribute: keep the content clean.
 				} else {
 					$attrs[ $key ] = ! empty( $op['value'] );
+				}
+				$blocks[ $index ]['attrs'] = $attrs;
+				return $blocks;
+
+			case 'width':
+				// Only for modules on the page; in a column the column sets the width.
+				$width = (string) ( $op['value'] ?? '' );
+				if ( $container || ! in_array( $width, $module->widths, true ) ) {
+					return self::invalid();
+				}
+				if ( 'normal' === $width ) {
+					unset( $attrs['width'] ); // The default needs no attribute: keep the content clean.
+				} else {
+					$attrs['width'] = $width;
 				}
 				$blocks[ $index ]['attrs'] = $attrs;
 				return $blocks;

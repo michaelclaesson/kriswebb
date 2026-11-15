@@ -227,6 +227,46 @@ html { scroll-padding-bottom: 6rem; }
 .kw-item__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .125rem; }
 .kw-item__actions .kw-chip { margin-right: .375rem; }
 
+/* Layout button with its panel (space and width). The panel sits under the button, inside the bar's gap. */
+.kw-layout { position: relative; }
+.kw-icon-button.is-pressed { background: color-mix(in srgb, var(--color-text) 10%, transparent); }
+.kw-layout__panel {
+	position: absolute;
+	z-index: 30;
+	top: 100%;
+	right: 0;
+	min-width: 13rem;
+	padding: .5rem;
+	border: 2px solid var(--color-text);
+	border-radius: .5rem;
+	background: var(--color-bg);
+	color: var(--color-text);
+	box-shadow: 0 .25rem 1rem rgb(0 0 0 / .18);
+}
+.kw-layout__panel [role="group"] + [role="group"] { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--color-border); }
+.kw-layout__label { margin: 0 0 .125rem; padding: 0 .5rem; font-size: .8125rem; font-weight: 700; color: var(--color-muted); }
+.kw-layout__row { display: block; }
+.kw-layout__choice {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	width: 100%;
+	min-height: 2.5rem;
+	padding: 0 .5rem;
+	border: 0;
+	border-radius: .375rem;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-size: .9375rem;
+	text-align: left;
+	cursor: pointer;
+}
+.kw-layout__choice:hover { background: color-mix(in srgb, var(--color-text) 10%, transparent); }
+.kw-layout__choice.is-pressed { font-weight: 700; }
+.kw-layout__choice[aria-disabled="true"] { opacity: .4; cursor: default; }
+.kw-layout__mark { display: inline-flex; flex: none; width: 1rem; height: 1rem; }
+
 .kw-badge {
 	padding: .125rem .625rem;
 	border: 1px solid var(--color-text);
@@ -578,6 +618,3 @@ html { scroll-padding-bottom: 6rem; }
 .kw-catalog__search { margin-bottom: 1rem; }
 .kw-catalog__empty { margin: 0; }
 
-/* Toggle buttons (space above/below): pressed is shown with a filled background, not by color alone. */
-.kw-icon-button[aria-pressed="true"] { background: #1e1e1e; color: #fff; }
-.kw-icon-button[aria-pressed="false"] { border-style: dashed; }

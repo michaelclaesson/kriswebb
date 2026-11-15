@@ -1,11 +1,11 @@
 /*
  * Columns. Mobile first: one column, cards after each other in document order.
- * Settings (on :root or .module-columns): --columns-gap, --columns-padding-block, --columns-heading-size.
+ * Settings (on :root or .module-columns): --columns-gap, --columns-heading-size.
  */
 .module-columns__inner {
-	max-width: var(--frame, 80rem);
+	max-width: var(--module-max, var(--frame, 80rem));
 	margin: 0 auto;
-	padding: var(--columns-padding-block, clamp(2rem, 5vw, 3.5rem)) var(--space);
+	padding: 0 var(--space);
 }
 
 .module-columns__heading {

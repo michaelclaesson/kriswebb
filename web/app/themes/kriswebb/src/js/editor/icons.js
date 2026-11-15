@@ -11,6 +11,7 @@ const PATHS = {
 	remove: [ 'M3 6h18', 'M8 6V4h8v2', 'M6 6l1 14h10l1-14', 'M10 11v5', 'M14 11v5' ],
 	spaceTop: [ 'M4 4h16', 'M7 10h10v10H7z' ],
 	spaceBottom: [ 'M4 20h16', 'M7 4h10v10H7z' ],
+	layout: [ 'M4 7h9', 'M17 7h3', 'M4 17h3', 'M11 17h9', 'M15 5v4', 'M9 15v4' ],
 	plus: [ 'M12 5v14', 'M5 12h14' ],
 	check: [ 'M5 12.5l4.5 4.5L19 7.5' ],
 };

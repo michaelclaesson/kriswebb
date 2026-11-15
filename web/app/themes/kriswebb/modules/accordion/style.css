@@ -1,12 +1,12 @@
 /*
  * Accordion. Panels on the secondary surface with a plus that becomes a minus when open.
- * Settings (on :root or .module-accordion): --accordion-padding-block, --accordion-max-width,
+ * Settings (on :root or .module-accordion): --accordion-max-width,
  * --accordion-bg, --accordion-color, --accordion-gap, --accordion-heading-size, --accordion-title-size.
  */
 .module-accordion__inner {
-	max-width: var(--frame, 80rem);
+	max-width: var(--module-max, var(--frame, 80rem));
 	margin: 0 auto;
-	padding: var(--accordion-padding-block, clamp(2rem, 5vw, 3.5rem)) var(--space);
+	padding: 0 var(--space);
 }
 
 .module-accordion__heading {

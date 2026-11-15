@@ -1,11 +1,11 @@
 /*
  * Rich text. Sits on the same left edge as the other modules, with a readable line length.
- * Settings (on :root or .module-richtext): --richtext-padding-block, --richtext-measure.
+ * Settings (on :root or .module-richtext): --richtext-measure.
  */
 .module-richtext__inner {
-	max-width: var(--frame, 80rem);
+	max-width: var(--module-max, var(--frame, 80rem));
 	margin: 0 auto;
-	padding: var(--richtext-padding-block, clamp(1.5rem, 4vw, 2.5rem)) var(--space);
+	padding: 0 var(--space);
 }
 
 .module-richtext__inner > * {

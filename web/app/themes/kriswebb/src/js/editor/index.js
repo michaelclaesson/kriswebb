@@ -99,6 +99,82 @@ function SlotBox( { column, strings, catalog, busy, actions, blockEditorUrl } ) 
 	);
 }
 
+/**
+ * One button per module for its layout: space above and below, and width. The panel opens on hover
+ * and on focus or click, so it also works with a keyboard and on touch screens. Escape closes it.
+ */
+function LayoutMenu( { item, title, strings, busy, actions, focusKey } ) {
+	const [ hover, setHover ] = useState( false );
+	const [ pinned, setPinned ] = useState( false );
+	const root = useRef( null );
+	const open = hover || pinned;
+	const widthLabels = { full: strings.widthFull, normal: strings.widthNormal, narrow: strings.widthNarrow };
+	const choice = ( label, pressed, onClick, key ) =>
+		h(
+			'button',
+			{ type: 'button', className: `kw-layout__choice${ pressed ? ' is-pressed' : '' }`, 'aria-pressed': pressed, 'aria-disabled': busy || undefined, 'data-kw-focus': `${ key }:${ focusKey }`, onClick: busy ? undefined : onClick },
+			h( 'span', { className: 'kw-layout__mark', 'aria-hidden': 'true' }, pressed ? h( Icon, { name: 'check', size: 16 } ) : null ),
+			label
+		);
+
+	return h(
+		'div',
+		{
+			className: 'kw-layout',
+			ref: root,
+			onMouseEnter: () => setHover( true ),
+			onMouseLeave: () => setHover( false ),
+			onBlur: ( event ) => {
+				if ( ! root.current.contains( event.relatedTarget ) ) {
+					setPinned( false );
+					setHover( false );
+				}
+			},
+			onKeyDown: ( event ) => {
+				if ( event.key === 'Escape' && open ) {
+					event.stopPropagation();
+					setPinned( false );
+					setHover( false );
+					root.current.querySelector( '.kw-icon-button' ).focus();
+				}
+			},
+		},
+		h(
+			'button',
+			{
+				type: 'button',
+				className: `kw-icon-button${ open ? ' is-pressed' : '' }`,
+				'aria-label': `${ strings.layout }: ${ title }`,
+				'aria-expanded': open,
+				'aria-haspopup': 'true',
+				'data-kw-focus': `layout:${ focusKey }`,
+				onClick: () => setPinned( ! pinned ),
+			},
+			h( Icon, { name: 'layout' } )
+		),
+		open
+			? h(
+					'div',
+					{ className: 'kw-layout__panel' },
+					h(
+						'div',
+						{ role: 'group', 'aria-label': strings.layout },
+						choice( strings.spaceTop, item.spaceTop, () => actions.space( item, 'top' ), 'spaceTop' ),
+						choice( strings.spaceBottom, item.spaceBottom, () => actions.space( item, 'bottom' ), 'spaceBottom' )
+					),
+					item.widths.length > 1
+						? h(
+								'div',
+								{ role: 'group', 'aria-labelledby': `kw-width-${ focusKey }` },
+								h( 'p', { className: 'kw-layout__label', id: `kw-width-${ focusKey }` }, strings.width ),
+								item.widths.map( ( width ) => h( 'span', { key: width, className: 'kw-layout__row' }, choice( widthLabels[ width ], item.width === width, () => actions.width( item, width ), `width-${ width }` ) ) )
+						  )
+						: null
+			  )
+			: null
+	);
+}
+
 function Item( { item, count, strings, blockEditorUrl, busy, actions, catalog, nested } ) {
 	const isModule = item.kind === 'module';
 	const title = isModule ? item.title : strings.otherContent;
@@ -151,8 +227,7 @@ function Item( { item, count, strings, blockEditorUrl, busy, actions, catalog, n
 							: null,
 					icon( 'up', 'up', strings.moveUp, { disabled: item.index === 0, onClick: () => actions.move( item.path, item.index - 1, 'up' ) } ),
 					icon( 'down', 'down', strings.moveDown, { disabled: item.index === count - 1, onClick: () => actions.move( item.path, item.index + 1, 'down' ) } ),
-					isModule && ! nested ? icon( 'spaceTop', 'spaceTop', strings.spaceTop, { pressed: item.spaceTop, onClick: () => actions.space( item, 'top' ) } ) : null,
-					isModule && ! nested ? icon( 'spaceBottom', 'spaceBottom', strings.spaceBottom, { pressed: item.spaceBottom, onClick: () => actions.space( item, 'bottom' ) } ) : null,
+					isModule && ! nested ? h( LayoutMenu, { item, title, strings, busy, actions, focusKey: key } ) : null,
 					isModule && ! item.locked ? icon( 'toggle', item.enabled ? 'hide' : 'show', item.enabled ? strings.hide : strings.show, { onClick: () => actions.toggle( item ) } ) : null,
 					isModule ? icon( 'duplicate', 'duplicate', strings.duplicate, { disabled: ! actions.canAdd( item.name, nested ), onClick: () => actions.duplicate( item.path ) } ) : null,
 					isModule && ! item.locked ? icon( 'remove', 'remove', strings.remove, { danger: true, onClick: () => actions.askRemove( item ) } ) : null
@@ -702,6 +777,7 @@ function App( { config, container } ) {
 		},
 		toggle: ( item ) => change( { type: 'toggle', path: item.path, enabled: ! item.enabled }, `toggle:${ keyOf( item.path ) }` ),
 		space: ( item, side ) => change( { type: 'space', path: item.path, side, value: ! ( side === 'top' ? item.spaceTop : item.spaceBottom ) }, `${ side === 'top' ? 'spaceTop' : 'spaceBottom' }:${ keyOf( item.path ) }` ),
+		width: ( item, value ) => change( { type: 'width', path: item.path, value }, `width-${ value }:${ keyOf( item.path ) }` ),
 		duplicate: ( path ) => change( { type: 'duplicate', path }, `edit:${ keyOf( [ ...path.slice( 0, -1 ), path[ path.length - 1 ] + 1 ] ) }` ),
 		askRemove: setRemoving,
 		createNews: () => setDialog( 'news' ),

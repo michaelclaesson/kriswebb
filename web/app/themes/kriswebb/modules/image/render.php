@@ -9,11 +9,12 @@
  *
  * @var array<string,mixed> $fields Sanitized field values.
  * @var callable            $render Returns safe HTML for a field.
+ * @var string              $width  Width of the module: normal, full or narrow.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$full  = 'full' === $fields['width'];
+$full  = 'full' === $width;
 $image = $render(
 	'image',
 	array(
@@ -29,7 +30,7 @@ $caption = $render( 'caption' );
 // $image and $caption are escaped by the field types.
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
 ?>
-<figure class="module-image__inner<?php echo $full ? ' module-image__inner--full' : ''; ?>">
+<figure class="module-image__inner">
 	<?php echo $image; ?>
 	<?php if ( '' !== $caption ) : ?>
 		<figcaption class="module-image__caption"><?php echo $caption; ?></figcaption>
