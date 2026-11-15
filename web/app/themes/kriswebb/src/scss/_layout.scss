@@ -80,3 +80,9 @@
 .category-nav__list a { display: inline-block; padding: .375rem .875rem; border: 2px solid currentColor; border-radius: 999px; font-weight: 700; text-decoration: none; }
 .category-nav__list a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .category-nav__list a[aria-current="page"] { background: var(--color-text, currentColor); color: var(--color-bg, #fff); border-color: var(--color-text, currentColor); }
+
+/* Breadcrumbs */
+.breadcrumbs { padding-top: 1rem; font-size: .9375rem; }
+.breadcrumbs__list { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin-block: 0; padding-block: 0; list-style: none; }
+.breadcrumbs li + li::before { content: "›"; margin-right: .5rem; color: var(--color-muted); }
+.breadcrumbs [aria-current="page"] { font-weight: 700; }

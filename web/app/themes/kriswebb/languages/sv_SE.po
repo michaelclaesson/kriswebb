@@ -759,3 +759,12 @@ msgstr "Redigera nyhet"
 
 msgid "News categories"
 msgstr "Nyhetskategorier"
+
+msgid "Home"
+msgstr "Hem"
+
+msgid "Category: %s"
+msgstr "Kategori: %s"
+
+msgid "Breadcrumb"
+msgstr "Brödsmulor"
