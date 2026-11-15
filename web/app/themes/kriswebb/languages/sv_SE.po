@@ -212,6 +212,9 @@ msgstr "Klar"
 msgid "Close"
 msgstr "Stäng"
 
+msgid "Editing mode"
+msgstr "Redigeringsläge"
+
 msgid "Every change is published as soon as it is saved."
 msgstr "Varje ändring publiceras direkt när den sparas."
 
@@ -536,18 +539,6 @@ msgstr "Spara som utkast"
 msgid "Write a heading first."
 msgstr "Skriv en rubrik först."
 
-msgid "The news item was published."
-msgstr "Nyheten publicerades."
-
-msgid "The news item was saved as a draft."
-msgstr "Nyheten sparades som utkast."
-
-msgid "Edit it in the admin"
-msgstr "Redigera i adminpanelen"
-
-msgid "The news item needs a heading."
-msgstr "Nyheten behöver en rubrik."
-
 msgid "Add %s here"
 msgstr "Lägg till %s här"
 
@@ -667,3 +658,58 @@ msgstr "Knapp till alla nyheter"
 
 msgid "Leads to the news page. Leave empty for no button."
 msgstr "Leder till nyhetssidan. Lämna tomt för ingen knapp."
+
+msgid "Rich text"
+msgstr "Rik text"
+
+msgid "Formatted text with headings, lists, quotes and links. The main text of a page or news item."
+msgstr "Formaterad text med rubriker, listor, citat och länkar. Huvudtexten på en sida eller nyhet."
+
+msgid "Create page"
+msgstr "Skapa sida"
+
+msgid "Settings"
+msgstr "Inställningar"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Published"
+msgstr "Publicerad"
+
+msgid "Draft (not visible to visitors)"
+msgstr "Utkast (syns inte för besökare)"
+
+msgid "Draft: not visible to visitors"
+msgstr "Utkast: syns inte för besökare"
+
+msgid "Move to the trash?"
+msgstr "Flytta till papperskorgen?"
+
+#. translators: %s: heading of the page or news item
+msgid "\"%s\" is no longer shown on the site. It can be restored from the trash in the admin."
+msgstr "\"%s\" visas inte längre på webbplatsen. Den kan återställas från papperskorgen i adminpanelen."
+
+msgid "Move to the trash"
+msgstr "Flytta till papperskorgen"
+
+msgid "Move to the trash…"
+msgstr "Flytta till papperskorgen…"
+
+msgid "Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4"
+msgstr "Stycke=p;Rubrik 2=h2;Rubrik 3=h3;Rubrik 4=h4"
+
+msgid "A heading is needed."
+msgstr "En rubrik behövs."
+
+msgid "The status of this page cannot be changed."
+msgstr "Statusen för den här sidan kan inte ändras."
+
+msgid "This page cannot be removed."
+msgstr "Den här sidan kan inte tas bort."
+
+msgid "The page could not be removed."
+msgstr "Sidan kunde inte tas bort."
+
+msgid "Publish…"
+msgstr "Publicera…"

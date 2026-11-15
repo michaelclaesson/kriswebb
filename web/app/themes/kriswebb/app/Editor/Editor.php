@@ -19,27 +19,28 @@ final class Editor {
 	public static function boot(): void {
 		Dock::boot();
 		add_action( 'rest_api_init', array( RestController::class, 'register' ) );
-		add_action( 'rest_api_init', array( NewsController::class, 'register' ) );
+		add_action( 'rest_api_init', array( CreateController::class, 'register' ) );
+		add_action( 'rest_api_init', array( SettingsController::class, 'register' ) );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ), 30 );
 	}
 
 	/**
-	 * The page being viewed, if it is built from modules and the user may edit it.
+	 * The page or news item being viewed, if it is built from modules and the user may edit it.
 	 */
-	private static function editablePageId(): int {
-		if ( ! is_front_page() || ! is_page() ) {
-			return 0;
+	private static function editablePost(): ?\WP_Post {
+		if ( ! is_singular( array( 'page', 'post' ) ) ) {
+			return null;
 		}
-		$id = (int) get_queried_object_id();
-		return $id && current_user_can( 'edit_post', $id ) ? $id : 0;
+		$post = get_queried_object();
+		return $post instanceof \WP_Post && current_user_can( 'edit_post', $post->ID ) ? $post : null;
 	}
 
 	public static function enqueue(): void {
-		$page_id = self::editablePageId();
-		$script  = \Kriswebb\Theme\Assets::url( 'src/js/editor/index.js' );
-		if ( ! $page_id || ! $script ) {
+		$script = \Kriswebb\Theme\Assets::url( 'src/js/editor/index.js' );
+		if ( ! Dock::isVisible() || ! $script ) {
 			return;
 		}
+		$post = self::editablePost();
 
 		// Controls, media library and the small text editor that ship with WordPress.
 		wp_enqueue_media();
@@ -60,21 +61,47 @@ final class Editor {
 		add_filter(
 			'script_module_data_' . self::SCRIPT,
 			static fn () => array(
-				'path'           => '/' . RestController::ROUTE_NAMESPACE . '/pages/' . $page_id . '/modules',
-				'blockEditorUrl' => (string) get_edit_post_link( $page_id, 'raw' ),
+				'path'           => $post ? '/' . RestController::ROUTE_NAMESPACE . '/pages/' . $post->ID . '/modules' : '',
+				'blockEditorUrl' => $post ? (string) get_edit_post_link( $post->ID, 'raw' ) : '',
 				'strings'        => self::strings(),
-				'news'           => array(
-					'path'       => '/' . RestController::ROUTE_NAMESPACE . '/news',
-					'canPublish' => current_user_can( 'publish_posts' ),
-					'categories' => array_map(
-						static fn ( \WP_Term $term ) => array(
-							'id'   => $term->term_id,
-							'name' => $term->name,
+				'post'           => $post ? self::postData( $post ) : null,
+				'create'         => array(
+					'page' => array(
+						'path'       => '/' . RestController::ROUTE_NAMESPACE . '/pages',
+						'canPublish' => current_user_can( 'publish_pages' ),
+					),
+					'news' => array(
+						'path'       => '/' . RestController::ROUTE_NAMESPACE . '/news',
+						'canPublish' => current_user_can( 'publish_posts' ),
+						'categories' => array_map(
+							static fn ( \WP_Term $term ) => array(
+								'id'   => $term->term_id,
+								'name' => $term->name,
+							),
+							get_categories( array( 'hide_empty' => false ) )
 						),
-						get_categories( array( 'hide_empty' => false ) )
 					),
 				),
 			)
+		);
+	}
+
+	/**
+	 * What the settings dialog needs to know about the post being viewed.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function postData( \WP_Post $post ): array {
+		$essential = SettingsController::isEssential( $post->ID );
+		return array(
+			'path'       => '/' . RestController::ROUTE_NAMESPACE . '/posts/' . $post->ID,
+			'type'       => $post->post_type,
+			'status'     => $post->post_status,
+			'title'      => $post->post_title,
+			'excerpt'    => $post->post_excerpt,
+			'canPublish' => ! $essential && current_user_can( 'publish_post', $post->ID ),
+			'canUnpublish' => ! $essential && current_user_can( 'edit_post', $post->ID ),
+			'canDelete'  => ! $essential && current_user_can( 'delete_post', $post->ID ),
 		);
 	}
 
@@ -88,6 +115,7 @@ final class Editor {
 			'editPage'        => __( 'Edit page', 'kriswebb' ),
 			'done'            => __( 'Done', 'kriswebb' ),
 			'close'           => __( 'Close', 'kriswebb' ),
+			'editingMode'     => __( 'Editing mode', 'kriswebb' ),
 			'editingNote'     => __( 'Every change is published as soon as it is saved.', 'kriswebb' ),
 			'addModule'       => __( 'Add module', 'kriswebb' ),
 			'addModuleHere'   => __( 'Add module here', 'kriswebb' ),
@@ -137,18 +165,28 @@ final class Editor {
 			'decorative'      => __( 'The image is only decoration', 'kriswebb' ),
 			'decorativeHelp'  => __( 'Nothing is read aloud. Choose this when the image adds no information.', 'kriswebb' ),
 			'createNews'      => __( 'Create news', 'kriswebb' ),
-			'newsHeading'     => __( 'Heading', 'kriswebb' ),
-			'newsSummary'     => __( 'Summary', 'kriswebb' ),
-			'newsSummaryHelp' => __( 'Shown in the news list. Keep it to a sentence or two.', 'kriswebb' ),
-			'newsBody'        => __( 'Full text', 'kriswebb' ),
-			'newsCategories'  => __( 'Categories', 'kriswebb' ),
-			'newsStatus'      => __( 'When saved', 'kriswebb' ),
-			'newsPublish'     => __( 'Publish now', 'kriswebb' ),
-			'newsDraft'       => __( 'Save as draft', 'kriswebb' ),
-			'newsNeedsHeading' => __( 'Write a heading first.', 'kriswebb' ),
-			'newsPublished'   => __( 'The news item was published.', 'kriswebb' ),
-			'newsDrafted'     => __( 'The news item was saved as a draft.', 'kriswebb' ),
-			'newsEdit'        => __( 'Edit it in the admin', 'kriswebb' ),
+			'createPage'      => __( 'Create page', 'kriswebb' ),
+			'heading'         => __( 'Heading', 'kriswebb' ),
+			'summary'         => __( 'Summary', 'kriswebb' ),
+			'summaryHelp'     => __( 'Shown in the news list. Keep it to a sentence or two.', 'kriswebb' ),
+			'fullText'        => __( 'Full text', 'kriswebb' ),
+			'pageText'        => __( 'Text', 'kriswebb' ),
+			'categories'      => __( 'Categories', 'kriswebb' ),
+			'whenSaved'       => __( 'When saved', 'kriswebb' ),
+			'publishNow'      => __( 'Publish now', 'kriswebb' ),
+			'saveDraft'       => __( 'Save as draft', 'kriswebb' ),
+			'needsHeading'    => __( 'Write a heading first.', 'kriswebb' ),
+			'settings'        => __( 'Settings', 'kriswebb' ),
+			'settingsTitle'   => __( 'Settings', 'kriswebb' ),
+			'status'          => __( 'Status', 'kriswebb' ),
+			'statusPublished' => __( 'Published', 'kriswebb' ),
+			'statusDraft'     => __( 'Draft (not visible to visitors)', 'kriswebb' ),
+			'deleteTitle'     => __( 'Move to the trash?', 'kriswebb' ),
+			/* translators: %s: heading of the page or news item */
+			'deleteText'      => __( '"%s" is no longer shown on the site. It can be restored from the trash in the admin.', 'kriswebb' ),
+			'deleteConfirm'   => __( 'Move to the trash', 'kriswebb' ),
+			'deletePost'      => __( 'Move to the trash…', 'kriswebb' ),
+			'blockFormats'    => __( 'Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4', 'kriswebb' ),
 			'addRow'          => __( 'Add row', 'kriswebb' ),
 			'removeRow'       => __( 'Remove row', 'kriswebb' ),
 			/* translators: %s: row number */

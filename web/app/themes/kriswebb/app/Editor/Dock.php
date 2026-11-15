@@ -18,6 +18,7 @@ final class Dock {
 		add_filter( 'show_admin_bar', '__return_false' );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ), 25 );
 		add_action( 'wp_footer', array( self::class, 'render' ), 5 );
+		add_action( 'wp_body_open', array( self::class, 'renderDraftNotice' ), 20 );
 	}
 
 	/**
@@ -46,9 +47,6 @@ final class Dock {
 		if ( $post_id && current_user_can( 'edit_post', $post_id ) ) {
 			$links[] = array( __( 'Edit this page in the admin', 'kriswebb' ), (string) get_edit_post_link( $post_id, 'raw' ) );
 		}
-		if ( current_user_can( 'publish_posts' ) ) {
-			$links[] = array( __( 'Write a news post', 'kriswebb' ), admin_url( 'post-new.php' ) );
-		}
 		if ( current_user_can( 'customize' ) ) {
 			$here    = home_url( add_query_arg( array() ) );
 			$links[] = array( __( 'Customize appearance', 'kriswebb' ), add_query_arg( 'url', rawurlencode( $here ), wp_customize_url() ) );
@@ -56,6 +54,45 @@ final class Dock {
 		$links[] = array( __( 'Go to the admin', 'kriswebb' ), admin_url() );
 
 		return $links;
+	}
+
+	/**
+	 * Things the editor does on the page itself, as buttons: action name and label. The front-end
+	 * editor listens for them (data-kw-action).
+	 *
+	 * @return array<int,array{0:string,1:string}>
+	 */
+	private static function actions(): array {
+		$actions = array();
+		if ( current_user_can( 'edit_pages' ) ) {
+			$actions[] = array( 'create-page', __( 'Create page', 'kriswebb' ) );
+		}
+		if ( current_user_can( 'edit_posts' ) ) {
+			$actions[] = array( 'create-news', __( 'Write a news post', 'kriswebb' ) );
+		}
+		if ( is_singular( array( 'page', 'post' ) ) && current_user_can( 'edit_post', (int) get_queried_object_id() ) ) {
+			$actions[] = array( 'settings', __( 'Settings', 'kriswebb' ) );
+		}
+		return $actions;
+	}
+
+	/**
+	 * A strip at the top of the page for an editor viewing a page or news item that is not
+	 * published. It says so in words, and offers the settings where it can be published.
+	 */
+	public static function renderDraftNotice(): void {
+		$post = is_singular( array( 'page', 'post' ) ) ? get_queried_object() : null;
+		if ( ! $post instanceof \WP_Post || 'publish' === $post->post_status || ! current_user_can( 'edit_post', $post->ID ) ) {
+			return;
+		}
+		?>
+		<div class="kw-draftbar">
+			<p class="kw-draftbar__text"><?php esc_html_e( 'Draft: not visible to visitors', 'kriswebb' ); ?></p>
+			<?php if ( current_user_can( 'publish_post', $post->ID ) ) : ?>
+				<button type="button" class="kw-draftbar__button" data-kw-action="settings"><?php esc_html_e( 'Publish…', 'kriswebb' ); ?></button>
+			<?php endif; ?>
+		</div>
+		<?php
 	}
 
 	public static function render(): void {
@@ -73,6 +110,9 @@ final class Dock {
 					<span class="screen-reader-text"><?php esc_html_e( 'More tools', 'kriswebb' ); ?></span>
 				</summary>
 				<ul class="kw-dock__links">
+					<?php foreach ( self::actions() as $action ) : ?>
+						<li><button type="button" class="kw-dock__action" data-kw-action="<?php echo esc_attr( $action[0] ); ?>"><?php echo esc_html( $action[1] ); ?></button></li>
+					<?php endforeach; ?>
 					<?php foreach ( self::links() as $link ) : ?>
 						<li><a href="<?php echo esc_url( $link[1] ); ?>"><?php echo esc_html( $link[0] ); ?></a></li>
 					<?php endforeach; ?>

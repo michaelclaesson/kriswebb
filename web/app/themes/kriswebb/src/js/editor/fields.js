@@ -59,10 +59,13 @@ function SelectField( { field, value, onChange } ) {
 }
 
 /**
- * Rich text uses the small visual editor that ships with WordPress (bold, italic, lists, links).
- * Falls back to a plain text area if it is not available.
+ * Rich text uses the small visual editor that ships with WordPress. The basic variant has bold,
+ * italic, lists and links; "full" adds headings (levels 2 to 4) and quotes. The editor only keeps
+ * the elements the server accepts, so pasted formatting cannot get in. Falls back to a plain
+ * text area if the editor is not available.
  */
-function RichTextField( { field, value, onChange, id } ) {
+function RichTextField( { field, value, onChange, id, strings } ) {
+	const full = field.variant === 'full';
 	const latest = useRef( onChange );
 	latest.current = onChange;
 	const classic = window.wp.editor && window.wp.editor.initialize ? window.wp.editor : null;
@@ -74,11 +77,16 @@ function RichTextField( { field, value, onChange, id } ) {
 		classic.initialize( id, {
 			tinymce: {
 				wpautop: true,
-				toolbar1: 'bold,italic,bullist,numlist,link,unlink',
+				toolbar1: full ? 'formatselect,bold,italic,blockquote,bullist,numlist,link,unlink' : 'bold,italic,bullist,numlist,link,unlink',
 				toolbar2: '',
+				block_formats: strings.blockFormats,
+				valid_elements: full
+					? 'p,br,strong/b,em/i,ul,ol,li,a[href],h2,h3,h4,blockquote'
+					: 'p,br,strong/b,em/i,ul,ol,li,a[href]',
+				paste_data_images: false,
 				menubar: false,
 				statusbar: false,
-				height: 180,
+				height: full ? 320 : 180,
 				content_style: 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}',
 				setup( editor ) {
 					editor.on( 'change keyup input ExecCommand', () => latest.current( editor.getContent() ) );

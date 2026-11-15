@@ -121,7 +121,8 @@ $shadow: 0 .125rem .375rem rgb(0 0 0 / .12), 0 .5rem 1.5rem rgb(0 0 0 / .14);
 	list-style: none;
 }
 
-.kw-dock__links a {
+.kw-dock__links a,
+.kw-dock__action {
 	display: block;
 	padding: .625rem .875rem;
 	border-radius: .5rem;
@@ -131,7 +132,17 @@ $shadow: 0 .125rem .375rem rgb(0 0 0 / .12), 0 .5rem 1.5rem rgb(0 0 0 / .14);
 	text-decoration: none;
 }
 
-.kw-dock__links a:hover { background: var(--color-secondary); color: var(--color-on-secondary); }
+.kw-dock__action {
+	width: 100%;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	text-align: left;
+	font-family: inherit;
+}
+
+.kw-dock__links a:hover,
+.kw-dock__action:hover { background: var(--color-secondary); color: var(--color-on-secondary); }
 
 /* Messages (a change that was not saved) appear above the dock. */
 .kw-toast {
@@ -322,6 +333,8 @@ html { scroll-padding-bottom: 6rem; }
 	.kw-slideout.components-modal__frame { animation: none; }
 }
 
+.kw-slideout--wide.components-modal__frame { width: min(48rem, 100vw); }
+
 .kw-slideout .components-modal__content { display: flex; flex-direction: column; padding-bottom: 0; }
 .kw-slideout .components-modal__content > :last-child { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 
@@ -408,4 +421,130 @@ html { scroll-padding-bottom: 6rem; }
 @media (forced-colors: active) {
 	.kw-chip--primary { border: 2px solid ButtonText; }
 	.kw-icon-button { border: 1px solid ButtonText; }
+}
+
+/* Draft notice: a strip above the page header, in the page's own text and background colors (always enough contrast). */
+.kw-draftbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: .5rem 1rem;
+	padding: .5rem var(--space);
+	background: var(--color-text);
+	color: var(--color-bg);
+	font-size: .9375rem;
+}
+
+.kw-draftbar__text { margin: 0; font-weight: 700; }
+
+.kw-draftbar__button {
+	padding: .25rem .875rem;
+	border: 2px solid currentcolor;
+	border-radius: 999px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.kw-draftbar__button:hover { background: var(--color-bg); color: var(--color-text); }
+
+/* ---------- Editing mode strip: always at the top, so it is clear the page is being edited ---------- */
+.kw-editbar-holder { position: sticky; top: 0; z-index: 9980; }
+
+.kw-editbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: .5rem 1rem;
+	padding: .5rem var(--space);
+	border-bottom: 2px solid #1e1e1e;
+	background: #f5b800;
+	color: #1e1e1e;
+	font-size: .9375rem;
+}
+
+.kw-editbar__text { display: flex; flex-wrap: wrap; gap: 0 .75rem; margin: 0; }
+
+.kw-editbar__button {
+	padding: .25rem .875rem;
+	border: 2px solid #1e1e1e;
+	border-radius: 999px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.kw-editbar__button:hover { background: #1e1e1e; color: #f5b800; }
+.kw-editbar :focus-visible { outline-color: #1e1e1e; box-shadow: 0 0 0 5px #fff; }
+
+/*
+ * With a mouse the editing tools float over the page instead of taking room in it, so nothing
+ * moves when editing starts. The module bar sits on the module above, the "add" controls on the
+ * edges between modules. They show when pointing at a module and when focus is inside it. They
+ * are still in the tab order while hidden, and appear as soon as they get focus. Touch screens
+ * (no hover) keep the tools in the flow, always visible.
+ */
+@media (hover: hover) {
+	.kw-list { padding-block: 3.5rem 2rem; }
+
+	.kw-list > .kw-slot {
+		position: relative;
+		z-index: 30;
+		height: 0;
+		padding: 0;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity .12s;
+	}
+
+	/* Slots wait for the one or two modules they sit between. */
+	.kw-list > .kw-item:hover + .kw-slot,
+	.kw-list > .kw-slot:has(+ .kw-item:hover),
+	.kw-list > .kw-slot:hover,
+	.kw-list > .kw-slot:focus-within { opacity: 1; pointer-events: auto; }
+
+	.kw-list > .kw-slot::before,
+	.kw-list > .kw-slot::after { content: none; }
+
+	.kw-list > .kw-slot .kw-chip {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		box-shadow: $shadow;
+	}
+
+	.kw-list > .kw-slot:has(.kw-chip:hover),
+	.kw-list > .kw-slot:has(.kw-chip:focus-visible) { background: none; }
+
+	.kw-list > .kw-item { position: relative; border-block: 0; }
+	.kw-list > .kw-item:focus-within { outline: 2px solid var(--color-text); outline-offset: -2px; }
+	.kw-list > .kw-item:hover { outline: 2px dashed var(--color-text); outline-offset: -2px; }
+	.kw-list > .kw-item:focus-within { outline-style: solid; }
+
+	.kw-list > .kw-item > .kw-item__bar {
+		position: absolute;
+		inset-inline: 0;
+		bottom: calc(100% + 1.25rem);
+		z-index: 40;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity .12s;
+		box-shadow: $shadow;
+	}
+
+	.kw-list > .kw-item:hover > .kw-item__bar,
+	.kw-list > .kw-item:focus-within > .kw-item__bar { opacity: 1; pointer-events: auto; }
+	.kw-list > .kw-item > .kw-item__bar .kw-item__bar-inner { padding-block: .25rem; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+	.kw-list > .kw-slot,
+	.kw-list > .kw-item > .kw-item__bar { transition: none; }
 }

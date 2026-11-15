@@ -41,9 +41,13 @@ final class Sanitize {
 	/**
 	 * Text with the small set of HTML that rich text fields may contain.
 	 *
+	 * The basic set is for short texts (an introduction). The full set, for the body text of a
+	 * page, adds headings from level 2 (level 1 is the title of the page) and quotes.
+	 *
 	 * @param mixed $value Raw value.
+	 * @param bool  $full  Allow headings and quotes.
 	 */
-	public static function richText( mixed $value ): string {
+	public static function richText( mixed $value, bool $full = false ): string {
 		if ( ! is_string( $value ) ) {
 			return '';
 		}
@@ -57,6 +61,14 @@ final class Sanitize {
 			'li'     => array(),
 			'a'      => array( 'href' => true ),
 		);
+		if ( $full ) {
+			$allowed += array(
+				'h2'         => array(),
+				'h3'         => array(),
+				'h4'         => array(),
+				'blockquote' => array(),
+			);
+		}
 		return trim( wp_kses( $value, $allowed, self::PROTOCOLS ) );
 	}
 }

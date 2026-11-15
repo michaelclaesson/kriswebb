@@ -12,9 +12,12 @@ get_header();
 while ( have_posts() ) {
 	the_post();
 	?>
-	<article class="container">
-		<h1 class="page-title"><?php the_title(); ?></h1>
-		<div class="entry-content"><?php the_content(); ?></div>
+	<article>
+		<div class="container container--heading">
+			<h1 class="page-title"><?php the_title(); ?></h1>
+		</div>
+		<?php // The modules of the page; the front-end editor works on this element. ?>
+		<div class="modules entry-content"><?php the_content(); ?></div>
 	</article>
 	<?php
 }

@@ -10,6 +10,9 @@
 
 .page-title { margin: 0 0 1.5rem; }
 
+/* A heading with modules below it: the modules bring their own spacing. */
+.container--heading { padding-bottom: 1rem; }
+
 .entry-content > :first-child { margin-top: 0; }
 .entry-content img { max-width: 100%; height: auto; }
 

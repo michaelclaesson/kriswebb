@@ -1,0 +1,15 @@
+{
+	"title": "Rich text",
+	"description": "Formatted text with headings, lists, quotes and links. The main text of a page or news item.",
+	"icon": "editor-paragraph",
+	"multiple": true,
+	"locked": false,
+	"defaultEnabled": true,
+	"fields": {
+		"body": {
+			"type": "richtext",
+			"variant": "full",
+			"label": "Text"
+		}
+	}
+}

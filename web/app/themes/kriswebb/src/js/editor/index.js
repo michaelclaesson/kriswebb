@@ -18,6 +18,9 @@ const speak = ( message ) => window.wp.a11y && window.wp.a11y.speak( message );
 
 const SIZE = { __next40pxDefaultSize: true };
 
+/** Added to the address of a new page so that it opens in editing mode. */
+const EDIT_HASH = 'kriswebb-edit';
+
 /** Items form a tree (a columns module has columns, a column has cards). A path of indexes names one. */
 const keyOf = ( path ) => path.join( '.' );
 
@@ -160,9 +163,38 @@ function Item( { item, count, strings, blockEditorUrl, busy, actions, catalog, n
 	);
 }
 
-/** The slide-out for a new news item. It creates an ordinary post, stored like one written in the block editor. */
-function NewsEditor( { news, strings, onCreated, onClose } ) {
-	const [ values, setValues ] = useState( { title: '', excerpt: '', content: '', categories: [], status: news.canPublish ? 'publish' : 'draft' } );
+/** Footer of a slide-out with unsaved-changes confirmation: the buttons, or the question to discard. */
+function FormFooter( { strings, error, confirming, saving, saveLabel, onDiscard, onKeep, onCancel, extra } ) {
+	return h(
+		'div',
+		{ className: 'kw-form__footer' },
+		error ? h( 'p', { className: 'kw-form__error', role: 'alert' }, error ) : null,
+		confirming
+			? h(
+					'div',
+					{ className: 'kw-form__confirm', role: 'alert' },
+					h( 'p', null, strings.discardText ),
+					h( Button, { ...SIZE, variant: 'secondary', isDestructive: true, onClick: onDiscard }, strings.discard ),
+					h( Button, { ...SIZE, variant: 'tertiary', onClick: onKeep }, strings.keepEditing )
+			  )
+			: [
+					h( Button, { ...SIZE, key: 'save', variant: 'primary', type: 'submit', isBusy: saving, disabled: saving, accessibleWhenDisabled: true }, saving ? strings.saving : saveLabel ),
+					h( Button, { ...SIZE, key: 'cancel', variant: 'tertiary', onClick: onCancel }, strings.cancel ),
+					extra || null,
+			  ]
+	);
+}
+
+const statusOptions = ( strings, publishLabel, draftLabel ) => [ { value: 'publish', label: publishLabel }, { value: 'draft', label: draftLabel } ];
+
+/**
+ * The slide-out for a new page or news item. Both are ordinary posts built from our modules: the
+ * text becomes a Rich text module. A page has a heading and text; news also a summary and categories.
+ * When it is saved the browser goes to the new item, in editing mode, to add more modules.
+ */
+function CreateDialog( { kind, config, strings, onClose } ) {
+	const isNews = kind === 'news';
+	const [ values, setValues ] = useState( { title: '', excerpt: '', content: '', categories: [], status: config.canPublish ? 'publish' : 'draft' } );
 	const [ dirty, setDirty ] = useState( false );
 	const [ confirming, setConfirming ] = useState( false );
 	const [ saving, setSaving ] = useState( false );
@@ -177,13 +209,16 @@ function NewsEditor( { news, strings, onCreated, onClose } ) {
 	const submit = ( event ) => {
 		event.preventDefault();
 		if ( ! values.title.trim() ) {
-			setError( strings.newsNeedsHeading );
+			setError( strings.needsHeading );
 			return;
 		}
 		setSaving( true );
 		setError( '' );
-		apiFetch( { path: news.path, method: 'POST', data: values } )
-			.then( onCreated )
+		apiFetch( { path: config.path, method: 'POST', data: values } )
+			.then( ( result ) => {
+				setDirty( false );
+				window.location.href = `${ result.url }#${ EDIT_HASH }`;
+			} )
 			.catch( ( failure ) => {
 				setError( ( failure && failure.message ) || strings.error );
 				setSaving( false );
@@ -192,57 +227,119 @@ function NewsEditor( { news, strings, onCreated, onClose } ) {
 
 	return h(
 		Modal,
-		{ title: strings.createNews, className: 'kw-slideout', overlayClassName: 'kw-slideout-overlay', shouldCloseOnClickOutside: false, onRequestClose: requestClose },
+		{ title: isNews ? strings.createNews : strings.createPage, className: 'kw-slideout kw-slideout--wide', overlayClassName: 'kw-slideout-overlay', shouldCloseOnClickOutside: false, onRequestClose: requestClose },
 		h(
 			'form',
 			{ className: 'kw-form', onSubmit: submit },
 			h(
 				'div',
 				{ className: 'kw-form__fields' },
-				h( 'div', { className: 'kw-field' }, h( TextControl, { ...SIZE, __nextHasNoMarginBottom: true, label: strings.newsHeading, value: values.title, onChange: set( 'title' ), required: true } ) ),
-				h( 'div', { className: 'kw-field' }, h( TextareaControl, { __nextHasNoMarginBottom: true, label: strings.newsSummary, help: strings.newsSummaryHelp, rows: 3, value: values.excerpt, onChange: set( 'excerpt' ) } ) ),
-				h( FieldControl, { field: { type: 'richtext', label: strings.newsBody }, strings, id: 'kw-news-body', value: values.content, onChange: set( 'content' ) } ),
-				news.categories.length
+				h( 'div', { className: 'kw-field' }, h( TextControl, { ...SIZE, __nextHasNoMarginBottom: true, label: strings.heading, value: values.title, onChange: set( 'title' ), required: true } ) ),
+				isNews ? h( 'div', { className: 'kw-field' }, h( TextareaControl, { __nextHasNoMarginBottom: true, label: strings.summary, help: strings.summaryHelp, rows: 3, value: values.excerpt, onChange: set( 'excerpt' ) } ) ) : null,
+				h( FieldControl, { field: { type: 'richtext', variant: 'full', label: isNews ? strings.fullText : strings.pageText }, strings, id: `kw-create-${ kind }-body`, value: values.content, onChange: set( 'content' ) } ),
+				isNews && config.categories.length
 					? h(
 							'fieldset',
 							{ className: 'kw-group kw-field' },
-							h( 'legend', { className: 'kw-group__legend' }, strings.newsCategories ),
-							news.categories.map( ( category ) => h( CheckboxControl, { key: category.id, __nextHasNoMarginBottom: true, label: category.name, checked: values.categories.includes( category.id ), onChange: ( checked ) => toggleCategory( category.id, checked ) } ) )
+							h( 'legend', { className: 'kw-group__legend' }, strings.categories ),
+							config.categories.map( ( category ) => h( CheckboxControl, { key: category.id, __nextHasNoMarginBottom: true, label: category.name, checked: values.categories.includes( category.id ), onChange: ( checked ) => toggleCategory( category.id, checked ) } ) )
 					  )
 					: null,
-				news.canPublish
-					? h(
-							'div',
-							{ className: 'kw-field' },
-							h( SelectControl, {
-								...SIZE,
-								__nextHasNoMarginBottom: true,
-								label: strings.newsStatus,
-								value: values.status,
-								options: [ { value: 'publish', label: strings.newsPublish }, { value: 'draft', label: strings.newsDraft } ],
-								onChange: set( 'status' ),
-							} )
-					  )
+				config.canPublish
+					? h( 'div', { className: 'kw-field' }, h( SelectControl, { ...SIZE, __nextHasNoMarginBottom: true, label: strings.whenSaved, value: values.status, options: statusOptions( strings, strings.publishNow, strings.saveDraft ), onChange: set( 'status' ) } ) )
 					: null
 			),
+			h( FormFooter, { strings, error, confirming, saving, saveLabel: values.status === 'publish' ? strings.publishNow : strings.saveDraft, onDiscard: onClose, onKeep: () => setConfirming( false ), onCancel: requestClose } )
+		)
+	);
+}
+
+/** Title, summary (news), status and removal of the page or news item being viewed. */
+function SettingsDialog( { post, strings, onClose } ) {
+	const [ values, setValues ] = useState( { title: post.title, excerpt: post.excerpt, status: post.status === 'publish' ? 'publish' : 'draft' } );
+	const [ dirty, setDirty ] = useState( false );
+	const [ confirming, setConfirming ] = useState( false );
+	const [ deleting, setDeleting ] = useState( false );
+	const [ saving, setSaving ] = useState( false );
+	const [ error, setError ] = useState( '' );
+	const set = ( key ) => ( value ) => {
+		setValues( ( current ) => ( { ...current, [ key ]: value } ) );
+		setDirty( true );
+	};
+	const requestClose = () => ( dirty ? setConfirming( true ) : onClose() );
+	// The status can be changed when the user may publish (to publish) or edit (to unpublish).
+	const canChangeStatus = post.status === 'publish' ? post.canUnpublish : post.canPublish;
+
+	const submit = ( event ) => {
+		event.preventDefault();
+		if ( ! values.title.trim() ) {
+			setError( strings.needsHeading );
+			return;
+		}
+		setSaving( true );
+		setError( '' );
+		const data = { title: values.title, ...( post.type === 'post' ? { excerpt: values.excerpt } : {} ), ...( canChangeStatus ? { status: values.status } : {} ) };
+		apiFetch( { path: post.path, method: 'POST', data } )
+			.then( () => window.location.reload() )
+			.catch( ( failure ) => {
+				setError( ( failure && failure.message ) || strings.error );
+				setSaving( false );
+			} );
+	};
+
+	const remove = () => {
+		setSaving( true );
+		apiFetch( { path: post.path, method: 'DELETE' } )
+			.then( ( result ) => {
+				window.location.href = result.url;
+			} )
+			.catch( ( failure ) => {
+				setDeleting( false );
+				setError( ( failure && failure.message ) || strings.error );
+				setSaving( false );
+			} );
+	};
+
+	return h(
+		Modal,
+		{ title: strings.settingsTitle, className: 'kw-slideout', overlayClassName: 'kw-slideout-overlay', shouldCloseOnClickOutside: false, onRequestClose: requestClose },
+		h(
+			'form',
+			{ className: 'kw-form', onSubmit: submit },
 			h(
 				'div',
-				{ className: 'kw-form__footer' },
-				error ? h( 'p', { className: 'kw-form__error', role: 'alert' }, error ) : null,
-				confirming
-					? h(
-							'div',
-							{ className: 'kw-form__confirm', role: 'alert' },
-							h( 'p', null, strings.discardText ),
-							h( Button, { ...SIZE, variant: 'secondary', isDestructive: true, onClick: onClose }, strings.discard ),
-							h( Button, { ...SIZE, variant: 'tertiary', onClick: () => setConfirming( false ) }, strings.keepEditing )
-					  )
-					: [
-							h( Button, { ...SIZE, key: 'save', variant: 'primary', type: 'submit', isBusy: saving, disabled: saving, accessibleWhenDisabled: true }, saving ? strings.saving : values.status === 'publish' ? strings.newsPublish : strings.newsDraft ),
-							h( Button, { ...SIZE, key: 'cancel', variant: 'tertiary', onClick: requestClose }, strings.cancel ),
-					  ]
-			)
-		)
+				{ className: 'kw-form__fields' },
+				h( 'div', { className: 'kw-field' }, h( TextControl, { ...SIZE, __nextHasNoMarginBottom: true, label: strings.heading, value: values.title, onChange: set( 'title' ), required: true } ) ),
+				post.type === 'post' ? h( 'div', { className: 'kw-field' }, h( TextareaControl, { __nextHasNoMarginBottom: true, label: strings.summary, help: strings.summaryHelp, rows: 3, value: values.excerpt, onChange: set( 'excerpt' ) } ) ) : null,
+				canChangeStatus
+					? h( 'div', { className: 'kw-field' }, h( SelectControl, { ...SIZE, __nextHasNoMarginBottom: true, label: strings.status, value: values.status, options: statusOptions( strings, strings.statusPublished, strings.statusDraft ), onChange: set( 'status' ) } ) )
+					: null
+			),
+			h( FormFooter, {
+				strings,
+				error,
+				confirming,
+				saving,
+				saveLabel: strings.saveChanges,
+				onDiscard: onClose,
+				onKeep: () => setConfirming( false ),
+				onCancel: requestClose,
+				extra: post.canDelete ? h( Button, { ...SIZE, key: 'delete', variant: 'tertiary', isDestructive: true, onClick: () => setDeleting( true ) }, strings.deletePost ) : null,
+			} )
+		),
+		deleting
+			? h(
+					Modal,
+					{ title: strings.deleteTitle, size: 'small', onRequestClose: () => setDeleting( false ) },
+					h( 'p', null, strings.deleteText.replace( '%s', post.title ) ),
+					h(
+						'div',
+						{ className: 'kw-row' },
+						h( Button, { ...SIZE, variant: 'primary', isDestructive: true, isBusy: saving, onClick: remove }, strings.deleteConfirm ),
+						h( Button, { ...SIZE, variant: 'tertiary', onClick: () => setDeleting( false ) }, strings.cancel )
+					)
+			  )
+			: null
 	);
 }
 
@@ -256,7 +353,7 @@ function ModuleEditor( { item, module, strings, busy, onSave, onClose } ) {
 
 	return h(
 		Modal,
-		{ title: strings.editTitle.replace( '%s', item.title ), className: 'kw-slideout', overlayClassName: 'kw-slideout-overlay', shouldCloseOnClickOutside: false, onRequestClose: requestClose },
+		{ title: strings.editTitle.replace( '%s', item.title ), className: `kw-slideout${ Object.values( module.fields ).some( ( field ) => field.type === 'richtext' && field.variant === 'full' ) ? ' kw-slideout--wide' : '' }`, overlayClassName: 'kw-slideout-overlay', shouldCloseOnClickOutside: false, onRequestClose: requestClose },
 		h(
 			'form',
 			{
@@ -334,7 +431,9 @@ function Catalog( { catalog, strings, canAdd, onChoose, onClose } ) {
 }
 
 function App( { config, container } ) {
-	const { strings, path, blockEditorUrl, news } = config;
+	const { strings, path, blockEditorUrl, create, post } = config;
+	// Archives and the like have no modules to edit, but pages and news can still be created.
+	const editable = !! path && !! container;
 	const [ editing, setEditing ] = useState( false );
 	const [ data, setData ] = useState( null );
 	const [ busy, setBusy ] = useState( false );
@@ -342,9 +441,9 @@ function App( { config, container } ) {
 	const [ editKey, setEditKey ] = useState( null ); // Key (path) of the module open in the slide-out.
 	const [ addAt, setAddAt ] = useState( null ); // { parent, position } where a module is being added.
 	const [ removing, setRemoving ] = useState( null );
-	const [ newsFor, setNewsFor ] = useState( null ); // Key of the news module the dialog was opened from.
-	const [ notice, setNotice ] = useState( null ); // { message, url }
+	const [ dialog, setDialog ] = useState( null ); // 'page', 'news' or 'settings'.
 	const [ list, setList ] = useState( null ); // Element the list is rendered into.
+	const [ banner, setBanner ] = useState( null ); // Element for the strip at the top of the page.
 	const focusNext = useRef( null );
 
 	const load = useCallback( () => {
@@ -401,6 +500,12 @@ function App( { config, container } ) {
 		container.classList.add( 'modules--editing' );
 		container.append( holder );
 		document.documentElement.classList.add( 'kw-editing' );
+		// The strip goes right after the skip link, so it is the first thing on the page after it.
+		const strip = document.createElement( 'div' );
+		strip.className = 'kw-editbar-holder';
+		const skip = document.querySelector( '.skip-link' );
+		document.body.insertBefore( strip, skip ? skip.nextSibling : document.body.firstChild );
+		setBanner( strip );
 		setList( holder );
 		setEditing( true );
 		load();
@@ -409,6 +514,10 @@ function App( { config, container } ) {
 	const stop = () => {
 		// Back to exactly what visitors see: the modules that are turned on, without editing chrome.
 		setList( null );
+		if ( banner ) {
+			banner.remove();
+		}
+		setBanner( null );
 		setEditing( false );
 		container.classList.remove( 'modules--editing' );
 		document.documentElement.classList.remove( 'kw-editing' );
@@ -464,7 +573,7 @@ function App( { config, container } ) {
 		toggle: ( item ) => change( { type: 'toggle', path: item.path, enabled: ! item.enabled }, `toggle:${ keyOf( item.path ) }` ),
 		duplicate: ( path ) => change( { type: 'duplicate', path }, `edit:${ keyOf( [ ...path.slice( 0, -1 ), path[ path.length - 1 ] + 1 ] ) }` ),
 		askRemove: setRemoving,
-		createNews: setNewsFor,
+		createNews: () => setDialog( 'news' ),
 	};
 
 	// Closing the slide-out returns focus to the Edit button of that module.
@@ -478,20 +587,31 @@ function App( { config, container } ) {
 		}, 50 );
 	};
 
-	// A news item was created: close the dialog, reload the modules so the list shows it, and tell the editor.
-	const newsCreated = ( result ) => {
-		const index = newsFor; // Key of the module.
-		setNewsFor( null );
-		const message = result.status === 'publish' ? strings.newsPublished : strings.newsDrafted;
-		setNotice( { message, url: result.editUrl } );
-		speak( message );
-		load().then( () => {
-			const button = list && list.querySelector( `[data-kw-focus="news:${ index }"]` );
-			if ( button ) {
-				button.focus();
+	// The dock menu (outside this component) asks for the dialogs with data-kw-action buttons.
+	useEffect( () => {
+		const onClick = ( event ) => {
+			const button = event.target.closest && event.target.closest( '[data-kw-action]' );
+			const wanted = { 'create-page': 'page', 'create-news': 'news', settings: 'settings' }[ button ? button.dataset.kwAction : '' ];
+			if ( ! wanted ) {
+				return;
 			}
-		} );
-	};
+			const menu = button.closest( 'details' );
+			if ( menu ) {
+				menu.open = false;
+			}
+			setDialog( wanted );
+		};
+		document.addEventListener( 'click', onClick );
+		return () => document.removeEventListener( 'click', onClick );
+	}, [] );
+
+	// A page that was just created opens in editing mode.
+	useEffect( () => {
+		if ( editable && window.location.hash === `#${ EDIT_HASH }` ) {
+			window.history.replaceState( null, '', window.location.pathname + window.location.search );
+			start();
+		}
+	}, [] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 	const editItem = editKey !== null ? findItem( items, editKey ) : null;
 
@@ -508,15 +628,6 @@ function App( { config, container } ) {
 						: h( 'button', { type: 'button', className: 'kw-chip', onClick: () => setProblem( null ) }, strings.close )
 			  )
 			: null,
-		notice
-			? h(
-					'div',
-					{ className: 'kw-toast', role: 'status' },
-					h( 'p', null, notice.message ),
-					notice.url ? h( 'a', { className: 'kw-chip', href: notice.url }, strings.newsEdit ) : null,
-					h( 'button', { type: 'button', className: 'kw-chip', onClick: () => setNotice( null ) }, strings.close )
-			  )
-			: null,
 		editing
 			? [
 					busy ? h( 'span', { key: 'busy', className: 'kw-dock__busy' }, h( Spinner, null ), h( 'span', { className: 'screen-reader-text' }, strings.saving ) ) : null,
@@ -528,12 +639,25 @@ function App( { config, container } ) {
 					),
 					h( 'button', { key: 'done', type: 'button', className: 'kw-chip kw-chip--primary', onClick: stop }, h( Icon, { name: 'check', size: 16 } ), strings.done ),
 			  ]
-			: h( 'button', { type: 'button', className: 'kw-chip kw-chip--primary', onClick: start }, h( Icon, { name: 'edit', size: 16 } ), strings.editPage ),
+			: [
+					editable ? h( 'button', { key: 'edit', type: 'button', className: 'kw-chip kw-chip--primary', onClick: start }, h( Icon, { name: 'edit', size: 16 } ), strings.editPage ) : null,
+			  ],
+		editing && banner
+			? createPortal(
+					h(
+						'div',
+						{ className: 'kw-editbar', role: 'region', 'aria-label': strings.editingMode },
+						h( 'p', { className: 'kw-editbar__text' }, h( 'strong', null, strings.editingMode ), h( 'span', null, strings.editingNote ) ),
+						h( 'button', { type: 'button', className: 'kw-editbar__button', onClick: stop }, strings.done )
+					),
+					banner
+			  )
+			: null,
 		editing && list
 			? createPortal(
 					data
 						? [
-								h( 'p', { key: 'note', className: 'kw-note' }, items.length === 0 ? strings.empty : strings.editingNote ),
+								items.length === 0 ? h( 'p', { key: 'note', className: 'kw-note' }, strings.empty ) : null,
 								h( AddSlot, { key: 'slot-0', parent: [], position: 0, strings, onAdd: addTo, disabled: busy } ),
 								...items.flatMap( ( item ) => [
 									h( Item, { key: `item-${ item.index }`, item, count: items.length, strings, blockEditorUrl, busy, actions, catalog } ),
@@ -555,7 +679,8 @@ function App( { config, container } ) {
 					onSave: ( values ) => change( { type: 'update', path: editItem.path, values } ).then( ( next ) => next && closeEditor( editKey ) ),
 			  } )
 			: null,
-		newsFor !== null ? h( NewsEditor, { news, strings, onCreated: newsCreated, onClose: () => setNewsFor( null ) } ) : null,
+		dialog === 'page' || dialog === 'news' ? h( CreateDialog, { kind: dialog, config: create[ dialog ], strings, onClose: () => setDialog( null ) } ) : null,
+		dialog === 'settings' && post ? h( SettingsDialog, { post, strings, onClose: () => setDialog( null ) } ) : null,
 		addAt !== null && ! busy ? h( Catalog, { catalog: candidates( addAt.parent ), strings, canAdd: ( name ) => canAdd( name, addAt.parent.length > 0 ), onChoose: add, onClose: () => setAddAt( null ) } ) : null,
 		removing
 			? h(
@@ -590,6 +715,6 @@ const dataElement = document.getElementById( 'wp-script-module-data-kriswebb-edi
 const container = document.querySelector( '.modules' );
 const dock = document.getElementById( 'kriswebb-dock-editor' );
 
-if ( dataElement && container && dock && window.wp && window.wp.components ) {
+if ( dataElement && dock && window.wp && window.wp.components ) {
 	createRoot( dock ).render( h( App, { config: JSON.parse( dataElement.textContent ), container } ) );
 }
