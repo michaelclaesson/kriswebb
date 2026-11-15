@@ -95,10 +95,11 @@
 /*
  * Space between modules. A module has space below and not above (both can be switched in the editor),
  * so the space between two modules is never doubled. Hidden space is plain margin outside the module,
- * which also keeps it outside a background.
+ * which also keeps it outside a background. The selector reaches modules inside the editor's own
+ * list too, but not a module inside another module or inside a column box in the editor (a card).
  */
-.modules > .module.module--space-top { margin-top: var(--module-space, clamp(2rem, 5vw, 3.5rem)); }
-.modules > .module.module--space-bottom { margin-bottom: var(--module-space, clamp(2rem, 5vw, 3.5rem)); }
+.modules .module.module--space-top:not(.module .module, .kw-slotbox .module) { margin-top: var(--module-space, clamp(2rem, 5vw, 3.5rem)); }
+.modules .module.module--space-bottom:not(.module .module, .kw-slotbox .module) { margin-bottom: var(--module-space, clamp(2rem, 5vw, 3.5rem)); }
 /* The last module's space is the space above the footer, so the page adds none of its own. */
 .modules:has(> .module--space-bottom:last-child) { padding-bottom: 0; }
 

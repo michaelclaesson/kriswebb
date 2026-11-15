@@ -5,6 +5,7 @@
 	"multiple": true,
 	"locked": false,
 	"defaultEnabled": true,
+	"defaultWidth": "narrow",
 	"fields": {
 		"heading": {
 			"type": "text",

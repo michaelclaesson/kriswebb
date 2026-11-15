@@ -5,7 +5,8 @@
  *   module.json   title, description, icon, fields, locked, multiple, defaultEnabled and, for
  *                 modules that contain other modules: element, internal, standalone, accepts,
  *                 defaults, slots (see docs/MODULER-NYHETER-OCH-KOLUMNER.md); "widths" lists
- *                 the widths an editor may choose from (default: all of WIDTHS)
+ *                 the widths an editor may choose from (default: all of WIDTHS) and "defaultWidth"
+ *                 the width of a new instance (default: normal)
  *   render.php    markup (the same file on the public page and in the editor preview)
  *   style.css     optional, loaded only on pages where the module is shown
  *
@@ -43,6 +44,7 @@ final class Module {
 	 * @param string[]                          $defaults       Modules a new instance starts with inside it.
 	 * @param array<string,string>              $slots          Child module and the field that sets how many ("module", "countField").
 	 * @param string[]                          $widths         Widths an editor may choose from: "full", "normal", "narrow".
+	 * @param string                            $defaultWidth   Width of an instance that has none stored.
 	 */
 	private function __construct(
 		public readonly string $name,
@@ -61,6 +63,7 @@ final class Module {
 		public readonly array $defaults = array(),
 		public readonly array $slots = array(),
 		public readonly array $widths = self::WIDTHS,
+		public readonly string $defaultWidth = 'normal',
 	) {}
 
 	/**
@@ -102,6 +105,7 @@ final class Module {
 				'countField' => (string) ( $data['slots']['countField'] ?? '' ),
 			) : array(),
 			widths: self::widthList( $data['widths'] ?? null ),
+			defaultWidth: self::defaultWidthOf( $data ),
 		);
 	}
 
@@ -184,13 +188,23 @@ final class Module {
 	}
 
 	/**
-	 * The width of an instance: "normal" unless another allowed width is stored.
+	 * The default width from module.json: one of the module's widths, otherwise "normal".
+	 *
+	 * @param array<string,mixed> $data module.json.
+	 */
+	private static function defaultWidthOf( array $data ): string {
+		$width = $data['defaultWidth'] ?? 'normal';
+		return is_string( $width ) && in_array( $width, self::widthList( $data['widths'] ?? null ), true ) ? $width : 'normal';
+	}
+
+	/**
+	 * The width of an instance: the stored one if it is allowed, otherwise the default.
 	 *
 	 * @param array<string,mixed> $attrs Block attributes.
 	 */
 	public function widthOf( array $attrs ): string {
-		$width = $attrs['width'] ?? 'normal';
-		return is_string( $width ) && in_array( $width, $this->widths, true ) ? $width : 'normal';
+		$width = $attrs['width'] ?? '';
+		return is_string( $width ) && in_array( $width, $this->widths, true ) ? $width : $this->defaultWidth;
 	}
 
 	/**
@@ -224,7 +238,7 @@ final class Module {
 			'enabled'     => $enabled,
 			'spaceTop'    => array( 'type' => 'boolean', 'default' => false ),
 			'spaceBottom' => array( 'type' => 'boolean', 'default' => true ),
-			'width'       => array( 'type' => 'string', 'default' => 'normal' ),
+			'width'       => array( 'type' => 'string', 'default' => $this->defaultWidth ),
 		);
 		$types      = FieldTypes::all();
 		foreach ( $this->fields as $name => $field ) {
@@ -255,8 +269,8 @@ final class Module {
 			} elseif ( in_array( $key, array( 'spaceTop', 'spaceBottom' ), true ) ) {
 				$clean[ $key ] = (bool) $value;
 			} elseif ( 'width' === $key ) {
-				// "normal" is the default and is not stored.
-				if ( 'normal' !== $value && $this->widthOf( $attrs ) === $value ) {
+				// The default width is not stored.
+				if ( is_string( $value ) && in_array( $value, $this->widths, true ) && $value !== $this->defaultWidth ) {
 					$clean[ $key ] = $value;
 				}
 			} elseif ( in_array( $key, array( 'lock', 'metadata' ), true ) ) {

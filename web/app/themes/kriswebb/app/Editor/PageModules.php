@@ -258,7 +258,7 @@ final class PageModules {
 				if ( $container || ! in_array( $width, $module->widths, true ) ) {
 					return self::invalid();
 				}
-				if ( 'normal' === $width ) {
+				if ( $module->defaultWidth === $width ) {
 					unset( $attrs['width'] ); // The default needs no attribute: keep the content clean.
 				} else {
 					$attrs['width'] = $width;
