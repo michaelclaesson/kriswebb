@@ -795,3 +795,45 @@ msgstr "Luft ovanför"
 
 msgid "Space below"
 msgstr "Luft under"
+
+msgid "Accordion"
+msgstr "Dragspel"
+
+msgid "A list of panels that open and close. Good for questions and answers or information grouped by audience."
+msgstr "En lista med paneler som fälls ut och in. Bra för frågor och svar eller information indelad efter målgrupp."
+
+msgid "Frequently asked questions"
+msgstr "Vanliga frågor"
+
+msgid "Open panels"
+msgstr "Öppna paneler"
+
+msgid "One at a time: opening a panel closes the others."
+msgstr "En i taget: när en panel öppnas stängs de andra."
+
+msgid "Several at once"
+msgstr "Flera samtidigt"
+
+msgid "One at a time"
+msgstr "En i taget"
+
+msgid "Panels"
+msgstr "Paneler"
+
+msgid "Panel %s"
+msgstr "Panel %s"
+
+msgid "Add panel"
+msgstr "Lägg till panel"
+
+msgid "First panel"
+msgstr "Första panelen"
+
+msgid "Second panel"
+msgstr "Andra panelen"
+
+msgid "New panel"
+msgstr "Ny panel"
+
+msgid "Content"
+msgstr "Innehåll"

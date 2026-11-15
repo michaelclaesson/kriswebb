@@ -133,18 +133,23 @@
 }
 .pref-option input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--color-primary); }
 
-/* Menu toggle (narrow screens) */
+/* Menu toggle (narrow screens): a round icon button like the other header tools. */
 .nav-toggle {
-	min-height: 2.75rem;
-	padding: .625rem 1rem;
-	border: 2px solid var(--color-text);
-	border-radius: .25rem;
-	background: var(--color-bg);
-	color: var(--color-text);
-	font: inherit;
-	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border: 2px solid transparent;
+	border-radius: 50%;
+	background: var(--color-secondary);
+	color: var(--color-on-secondary);
 	cursor: pointer;
 }
+.nav-toggle:hover,
+.nav-toggle[aria-expanded="true"] { border-color: var(--color-border); }
+.nav-toggle__icon { display: block; }
 .nav-toggle[hidden] { display: none; }
 
 @media (max-width: 48em) {

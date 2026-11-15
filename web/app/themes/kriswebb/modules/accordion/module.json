@@ -1,0 +1,48 @@
+{
+	"title": "Accordion",
+	"description": "A list of panels that open and close. Good for questions and answers or information grouped by audience.",
+	"icon": "menu",
+	"multiple": true,
+	"locked": false,
+	"defaultEnabled": true,
+	"fields": {
+		"heading": {
+			"type": "text",
+			"label": "Heading",
+			"default": "Frequently asked questions"
+		},
+		"behavior": {
+			"type": "select",
+			"label": "Open panels",
+			"help": "One at a time: opening a panel closes the others.",
+			"default": "multiple",
+			"options": {
+				"multiple": "Several at once",
+				"single": "One at a time"
+			}
+		},
+		"items": {
+			"type": "repeater",
+			"label": "Panels",
+			"rowLabel": "Panel %s",
+			"addLabel": "Add panel",
+			"max": 30,
+			"default": [
+				{ "title": "First panel", "body": "<p>Information that is shown when the panel is open.</p>" },
+				{ "title": "Second panel", "body": "<p>Information that is shown when the panel is open.</p>" }
+			],
+			"fields": {
+				"title": {
+					"type": "text",
+					"label": "Title",
+					"default": "New panel"
+				},
+				"body": {
+					"type": "richtext",
+					"label": "Content",
+					"default": ""
+				}
+			}
+		}
+	}
+}

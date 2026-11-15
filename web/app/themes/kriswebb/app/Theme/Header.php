@@ -18,8 +18,8 @@ final class Header {
 		<?php self::brand(); ?>
 
 		<?php if ( has_nav_menu( 'mainmenu' ) ) : ?>
-			<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="main-nav" hidden>
-				<?php esc_html_e( 'Menu', 'kriswebb' ); ?>
+			<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="<?php esc_attr_e( 'Menu', 'kriswebb' ); ?>" hidden>
+				<svg class="nav-toggle__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
 			</button>
 			<?php self::mainMenu(); ?>
 		<?php endif; ?>
