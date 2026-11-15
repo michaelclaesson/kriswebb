@@ -2,7 +2,8 @@
 /**
  * Banner: a notice or a warning with an optional link.
  *
- * The type is never shown by color alone: an icon and a visually hidden label say it too.
+ * The type is never shown by color alone: the visually hidden label says it too, and the icon
+ * (when shown) is a second cue.
  *
  * @package Kriswebb
  *
@@ -18,23 +19,32 @@ if ( '' === $message ) {
 	return;
 }
 
-$level = 'warning' === $fields['level'] ? 'warning' : 'notice';
+$level = in_array( $fields['level'], array( 'warning', 'clear' ), true ) ? $fields['level'] : 'notice';
 $link  = $render( 'link', array( 'class' => 'module-banner__link' ) );
-$label = 'warning' === $level ? __( 'Warning', 'kriswebb' ) : __( 'Notice', 'kriswebb' );
+// The chosen icon, or the default of the type. Always decorative: the label below carries the meaning.
+$icon = 'yes' === $fields['showIcon'] ? $render( 'icon', array( 'class' => 'module-banner__icon' ) ) : '';
+if ( 'yes' === $fields['showIcon'] && '' === $icon ) {
+	$default_icons = array(
+		'notice'  => 'info',
+		'warning' => 'triangle-alert',
+		'clear'   => 'circle-check',
+	);
+	$icon          = Kriswebb\Theme\Icons::svg( $default_icons[ $level ], 'module-banner__icon' );
+}
+$labels = array(
+	'notice'  => __( 'Notice', 'kriswebb' ),
+	'warning' => __( 'Warning', 'kriswebb' ),
+	'clear'   => __( 'All clear', 'kriswebb' ),
+);
+$label  = $labels[ $level ];
 
-// $message and $link are escaped by the field types.
+// $message, $link and $icon are escaped or fixed markup by the field types.
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
 ?>
 <div class="module-banner__inner module-banner__inner--<?php echo esc_attr( $level ); ?>">
-	<svg class="module-banner__icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
-		<?php if ( 'warning' === $level ) : ?>
-			<path d="M12 3 2 21h20L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-			<path d="M12 10v5M12 18v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-		<?php else : ?>
-			<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
-			<path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-		<?php endif; ?>
-	</svg>
+	<?php if ( '' !== $icon ) : ?>
+		<?php echo $icon; ?>
+	<?php endif; ?>
 	<p class="module-banner__text">
 		<span class="screen-reader-text"><?php echo esc_html( $label ); ?>: </span>
 		<span class="module-banner__message"><?php echo $message; ?></span>

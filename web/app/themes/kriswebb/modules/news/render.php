@@ -32,13 +32,11 @@ $heading     = $render( 'heading' );
 $heading_tag = '' !== $heading ? Kriswebb\Modules\PageHeading::tag() : '';
 $item_tag    = 'h1' === $heading_tag || '' === $heading_tag ? 'h2' : 'h3';
 
-// The archive link falls back to the news page when only the link text is filled in.
-$archive = $fields['archiveLink'];
-if ( '' === $archive['url'] && '' !== $archive['label'] ) {
-	$posts_page     = (int) get_option( 'page_for_posts' );
-	$archive['url'] = $posts_page ? (string) get_permalink( $posts_page ) : '';
-}
-$archive_html = Kriswebb\Fields\FieldTypes::render( $module->fields['archiveLink'], $archive, array( 'class' => 'button' ) );
+// The button always leads to the news page (the page set as "Posts page"), or to the front page
+// when posts are shown there. Only its text is chosen.
+$archive_label = $render( 'archiveLabel' );
+$posts_page    = (int) get_option( 'page_for_posts' );
+$archive_url   = $posts_page ? (string) get_permalink( $posts_page ) : home_url( '/' );
 
 // Values are escaped by the field types and by the escaping functions below.
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -75,7 +73,7 @@ $archive_html = Kriswebb\Fields\FieldTypes::render( $module->fields['archiveLink
 		wp_reset_postdata();
 		?>
 	</ul>
-	<?php if ( $archive_html ) : ?>
-		<p class="module-news__actions"><?php echo $archive_html; ?></p>
+	<?php if ( '' !== $archive_label ) : ?>
+		<p class="module-news__actions"><a class="button" href="<?php echo esc_url( $archive_url ); ?>"><?php echo $archive_label; ?></a></p>
 	<?php endif; ?>
 </div>

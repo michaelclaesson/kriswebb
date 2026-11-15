@@ -27,6 +27,32 @@ function TextareaField( { field, value, onChange } ) {
 	return h( TextareaControl, { __nextHasNoMarginBottom: true, label: field.label, help: field.help || undefined, value, onChange, rows: 4 } );
 }
 
+/**
+ * Icon picker: the icons themselves as radio buttons, each with its name. The first choice is
+ * "Default" (the module picks). The selected one has a thick border and a check mark, so it is
+ * not shown by color alone.
+ */
+function IconField( { field, value, onChange, id, strings } ) {
+	const choices = [ { value: '', label: strings.iconDefault, svg: '' }, ...( field.choices || [] ) ];
+	return h(
+		Group,
+		{ label: field.label, help: field.help },
+		h(
+			'div',
+			{ className: 'kw-icons', role: 'radiogroup', 'aria-label': field.label },
+			choices.map( ( choice ) =>
+				h(
+					'label',
+					{ key: choice.value, className: `kw-icons__choice${ value === choice.value ? ' is-selected' : '' }` },
+					h( 'input', { type: 'radio', className: 'screen-reader-text', name: id, value: choice.value, checked: value === choice.value, onChange: () => onChange( choice.value ) } ),
+					choice.svg ? h( 'span', { className: 'kw-icons__drawing', 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: choice.svg } } ) : null,
+					h( 'span', { className: 'kw-icons__label' }, choice.label )
+				)
+			)
+		)
+	);
+}
+
 function SelectField( { field, value, onChange } ) {
 	const options = Object.entries( field.options || {} ).map( ( [ optionValue, label ] ) => ( { value: optionValue, label } ) );
 	return h( SelectControl, { ...SIZE, label: field.label, help: field.help || undefined, value, options, onChange } );
@@ -171,6 +197,7 @@ const CONTROLS = {
 	text: TextField,
 	select: SelectField,
 	textarea: TextareaField,
+	icon: IconField,
 	richtext: RichTextField,
 	link: LinkField,
 	image: ImageField,

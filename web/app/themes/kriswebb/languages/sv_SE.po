@@ -380,8 +380,8 @@ msgstr "Redigera sidhuvud"
 msgid "Banner"
 msgstr "Banner"
 
-msgid "A short message across the page: a notice (yellow) or a warning (red), with an optional link."
-msgstr "Ett kort meddelande tvärs över sidan: en notis (gul) eller en varning (röd), med valfri länk."
+msgid "A short message across the page: a notice (yellow), a warning (red) or an all clear (green), with an optional link."
+msgstr "Ett kort meddelande tvärs över sidan: en notis (gul), en varning (röd) eller faran över (grön), med valfri länk."
 
 msgid "Type"
 msgstr "Typ"
@@ -589,3 +589,81 @@ msgstr "Linjerade rader"
 
 msgid "Free height"
 msgstr "Fri höjd"
+
+msgid "Show icon"
+msgstr "Visa ikon"
+
+msgid "Icon"
+msgstr "Ikon"
+
+msgid "Default is an information icon for a notice and a warning triangle for a warning."
+msgstr "Standard är en informationsikon för en notis och en varningstriangel för en varning."
+
+msgid "Information"
+msgstr "Information"
+
+msgid "Stop"
+msgstr "Stopp"
+
+msgid "Alert"
+msgstr "Larm"
+
+msgid "Announcement"
+msgstr "Meddelande"
+
+msgid "Bell"
+msgstr "Klocka"
+
+msgid "Siren"
+msgstr "Siren"
+
+msgid "Water"
+msgstr "Vatten"
+
+msgid "Fire"
+msgstr "Brand"
+
+msgid "Power"
+msgstr "El"
+
+msgid "Wind"
+msgstr "Vind"
+
+msgid "Storm"
+msgstr "Oväder"
+
+msgid "Temperature"
+msgstr "Temperatur"
+
+msgid "Traffic"
+msgstr "Trafik"
+
+msgid "Roadwork"
+msgstr "Vägarbete"
+
+msgid "Phone"
+msgstr "Telefon"
+
+msgid "Safety"
+msgstr "Säkerhet"
+
+msgid "All clear"
+msgstr "Faran över"
+
+msgid "Default"
+msgstr "Standard"
+
+msgid "All clear (green)"
+msgstr "Faran över (grön)"
+
+msgid "All clear color"
+msgstr "Faran över-färg"
+
+msgid "Background of an all clear message in the banner module. Its text color is chosen automatically."
+msgstr "Bakgrund för ett faran över-meddelande i bannermodulen. Textfärgen väljs automatiskt."
+
+msgid "Button to all news"
+msgstr "Knapp till alla nyheter"
+
+msgid "Leads to the news page. Leave empty for no button."
+msgstr "Leder till nyhetssidan. Lämna tomt för ingen knapp."

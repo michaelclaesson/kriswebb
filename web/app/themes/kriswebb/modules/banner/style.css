@@ -2,9 +2,13 @@
  * Banner. Colors come from the notice and warning colors in the Customizer (--color-notice,
  * --color-warning). Text colors are derived with the palette so every color mode reaches its
  * minimum contrast, whatever colors are chosen.
+ * Settings (on :root or .module-banner): --banner-notice-bg, --banner-notice-color,
+ * --banner-warning-bg, --banner-warning-color, --banner-clear-bg, --banner-clear-color, --banner-padding-block, --banner-icon-size,
+ * --banner-font-weight.
  */
-.module-banner { background: var(--color-notice); }
-.module-banner:has(.module-banner__inner--warning) { background: var(--color-warning); }
+.module-banner { background: var(--banner-notice-bg, var(--color-notice)); }
+.module-banner:has(.module-banner__inner--warning) { background: var(--banner-warning-bg, var(--color-warning)); }
+.module-banner:has(.module-banner__inner--clear) { background: var(--banner-clear-bg, var(--color-clear)); }
 
 .module-banner__inner {
 	display: flex;
@@ -12,17 +16,23 @@
 	align-items: flex-start;
 	max-width: var(--frame, 80rem);
 	margin: 0 auto;
-	padding: .875rem var(--space);
-	color: var(--color-on-notice);
+	padding: var(--banner-padding-block, .875rem) var(--space);
+	color: var(--banner-notice-color, var(--color-on-notice));
 }
 
-.module-banner__inner--warning { color: var(--color-on-warning); }
+.module-banner__inner--warning { color: var(--banner-warning-color, var(--color-on-warning)); }
+.module-banner__inner--clear { color: var(--banner-clear-color, var(--color-on-clear)); }
 
-.module-banner__icon { flex: none; margin-top: .1rem; }
+.module-banner__icon {
+	flex: none;
+	width: var(--banner-icon-size, 1.5rem);
+	height: var(--banner-icon-size, 1.5rem);
+	margin-top: .05rem;
+}
 
 .module-banner__text {
 	margin: 0;
-	font-weight: 600;
+	font-weight: var(--banner-font-weight, 600);
 	line-height: 1.45;
 }
 

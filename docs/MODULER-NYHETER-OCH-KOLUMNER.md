@@ -194,3 +194,14 @@ Smal skärm (redigeraren och den publika sidan), tangentbordsgenomgång av ytorn
 - **Kolumnlistan:** varje modul i en kolumn lindas nu in i ett listobjekt (`li.module-column__item`) av kolumnen, så korten behöver inte vara `li` själva (`element` på kortet är borttaget). Det gör att kort och bilder kan blandas i samma lista med korrekt semantik.
 - **Radhöjd** (fältet `layout` på Kolumner): *Linjerade rader* (standard, subgrid, kort på samma rad lika höga) eller *Fri höjd* (varje kort behåller sin egen höjd, kolumnerna delar inga rader). Det är inte "äkta" masonry där moduler flödar till kortaste kolumnen; kolumnerna är fortfarande redaktörens val.
 - Bild utan vald bild visar ingenting. En bild utan alt-text och utan "bara dekoration" blir i praktiken dekorativ; fältets hjälptext säger det men det finns ingen tvingande kontroll än.
+
+### Ikoner i banner och CSS-variabler (byggt, ej committat)
+
+- **Ikoner:** Lucide (ISC-licens, licensfilen ligger i `assets/icons/lucide/`) valdes eftersom bilderna är rena SVG utan beroende, ritade för läsbarhet och har ett stort, konsekvent utbud. 18 ikoner är kopierade in (information, varning, stopp, larm, meddelande, klocka, siren, vatten, brand, el, vind, oväder, temperatur, trafik, vägarbete, telefon, säkerhet, faran över). Fler läggs till genom att kopiera SVG-filen och lista den i modulens `module.json`. Ikonerna infogas inline och är alltid dekorativa (`aria-hidden`): betydelsen står i texten (bannern har en dold etikett "Varning:" eller "Notis:").
+- **Fältet `icon`** (`app/Fields/IconField.php`, `Theme\Icons`): värdet är ikonens namn, tomt = modulens standard. Redigeraren visar ikonerna som radioknappar med namn och en bock på den valda (inte bara färg). Banner har även `showIcon` (ja/nej).
+- **CSS-variabler:** se `docs/CSS-VARIABLER.md`. Heros nederkant är borttagen.
+
+### Ändrat senare (ej committat)
+
+- **Nyhetsknapp:** fältet `archiveLink` är ersatt av `archiveLabel` (bara knapptexten). Knappen leder alltid till inläggssidan (sidan som är inställd som "Inläggssida", annars startsidan). Tom text = ingen knapp.
+- **Banner:** tredje typen *Faran över* (grön) med egen färg i Anpassaren (`kriswebb_color_clear`). Färgerna i Anpassaren ligger i ordningen grön, gul, röd.

@@ -55,7 +55,7 @@ final class Palette {
 	 * @param array<string,mixed> $mode One entry from modes().
 	 * @return array<string,string> Token name (without --) to value.
 	 */
-	public static function forMode( string $brand, string $secondary, array $mode, string $notice = Colors::DEFAULT_NOTICE, string $warning = Colors::DEFAULT_WARNING ): array {
+	public static function forMode( string $brand, string $secondary, array $mode, string $notice = Colors::DEFAULT_NOTICE, string $warning = Colors::DEFAULT_WARNING, string $clear = Colors::DEFAULT_CLEAR ): array {
 		$bg   = $mode['bg'];
 		$min  = $mode['min'];
 		$dark = Colors::luminance( $bg ) < 0.5;
@@ -103,6 +103,8 @@ final class Palette {
 		$notice       = Colors::ensureContrast( $notice, $notice_text, $min );
 		$warning_text = Colors::readableOn( $warning );
 		$warning      = Colors::ensureContrast( $warning, $warning_text, $min );
+		$clear_text   = Colors::readableOn( $clear );
+		$clear        = Colors::ensureContrast( $clear, $clear_text, $min );
 
 		return array(
 			'color-bg'                          => $bg,
@@ -124,6 +126,8 @@ final class Palette {
 			'color-on-notice'                   => $notice_text,
 			'color-warning'                     => $warning,
 			'color-on-warning'                  => $warning_text,
+			'color-clear'                       => $clear,
+			'color-on-clear'                    => $clear_text,
 			// Which logo variant is visible (only matters when a dark-mode logo is set).
 			'logo-light-display'                => $dark ? 'none' : 'block',
 			'logo-dark-display'                 => $dark ? 'block' : 'none',
@@ -141,8 +145,9 @@ final class Palette {
 		$secondary = sanitize_hex_color( get_theme_mod( 'kriswebb_color_secondary', Colors::DEFAULT_SECONDARY ) ) ?: Colors::DEFAULT_SECONDARY;
 		$notice    = sanitize_hex_color( get_theme_mod( 'kriswebb_color_notice', Colors::DEFAULT_NOTICE ) ) ?: Colors::DEFAULT_NOTICE;
 		$warning   = sanitize_hex_color( get_theme_mod( 'kriswebb_color_warning', Colors::DEFAULT_WARNING ) ) ?: Colors::DEFAULT_WARNING;
+		$clear     = sanitize_hex_color( get_theme_mod( 'kriswebb_color_clear', Colors::DEFAULT_CLEAR ) ) ?: Colors::DEFAULT_CLEAR;
 		$modes     = self::modes();
-		return self::forMode( $brand, $secondary, $modes[ $mode ], $notice, $warning );
+		return self::forMode( $brand, $secondary, $modes[ $mode ], $notice, $warning, $clear );
 	}
 
 	/**

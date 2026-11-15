@@ -117,7 +117,7 @@ final class Module {
 			if ( ! is_array( $field ) ) {
 				continue;
 			}
-			foreach ( array( 'label', 'help', 'default', 'options', 'rowLabel', 'addLabel' ) as $translatable ) {
+			foreach ( array( 'label', 'help', 'default', 'options', 'icons', 'rowLabel', 'addLabel' ) as $translatable ) {
 				if ( isset( $field[ $translatable ] ) ) {
 					$fields[ $key ][ $translatable ] = self::translate( $field[ $translatable ] );
 				}
@@ -274,7 +274,7 @@ final class Module {
 			'multiple'       => $this->multiple,
 			'locked'         => $this->locked,
 			'defaultEnabled' => $this->defaultEnabled,
-			'fields'         => $this->fields,
+			'fields'         => FieldTypes::editorDeclarations( $this->fields ),
 			'internal'       => $this->internal,
 			'standalone'     => $this->standalone,
 			'accepts'        => $this->accepts,

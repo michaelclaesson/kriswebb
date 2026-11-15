@@ -276,6 +276,30 @@ html { scroll-padding-bottom: 6rem; }
 .kw-item--nested .module-image__inner { max-width: none; margin: 0; padding: 0; }
 .kw-item--nested .kw-item__body { padding: .5rem; pointer-events: none; }
 
+/* Icon picker */
+.kw-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: .5rem; }
+
+.kw-icons__choice {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: .25rem;
+	padding: .5rem .25rem;
+	border: 2px solid #949494;
+	border-radius: .5rem;
+	background: #fff;
+	color: #1e1e1e;
+	font-size: .75rem;
+	text-align: center;
+	cursor: pointer;
+}
+
+.kw-icons__choice:hover { border-color: #1e1e1e; }
+.kw-icons__choice:has(input:focus-visible) { outline: 3px solid #3858e9; outline-offset: 2px; }
+.kw-icons__choice.is-selected { border-color: #1e1e1e; background: #f0f0f0; box-shadow: inset 0 0 0 2px #1e1e1e; font-weight: 700; }
+.kw-icons__choice.is-selected .kw-icons__label::before { content: "\2713\00a0"; }
+.kw-icons__drawing .kw-icon { display: block; width: 1.5rem; height: 1.5rem; }
+
 /* ---------- Slide-out ---------- */
 .kw-slideout-overlay.components-modal__screen-overlay { justify-content: flex-end; align-items: stretch; }
 

@@ -50,6 +50,17 @@ abstract class FieldType {
 	abstract public function render( mixed $value, array $field, array $args ): string;
 
 	/**
+	 * The field declaration as the front-end editor needs it. Types may add display data (for
+	 * example the drawings of icons).
+	 *
+	 * @param array<string,mixed> $field Field declaration.
+	 * @return array<string,mixed>
+	 */
+	public function editorDeclaration( array $field ): array {
+		return $field;
+	}
+
+	/**
 	 * The value as the front-end editor needs it. Types may add display data (for example an
 	 * image address); anything extra is dropped again by sanitize() when the value is saved.
 	 *

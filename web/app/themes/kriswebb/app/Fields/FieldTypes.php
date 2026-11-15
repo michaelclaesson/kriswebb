@@ -30,7 +30,7 @@ final class FieldTypes {
 			 */
 			$types = apply_filters(
 				'kriswebb_field_types',
-				array( new TextField(), new SelectField(), new TextareaField(), new RichTextField(), new LinkField(), new ImageField(), new RepeaterField() )
+				array( new TextField(), new SelectField(), new TextareaField(), new IconField(), new RichTextField(), new LinkField(), new ImageField(), new RepeaterField() )
 			);
 
 			self::$types = array();
@@ -134,6 +134,23 @@ final class FieldTypes {
 	 */
 	public static function render( array $field, mixed $value, array $args = array() ): string {
 		return self::all()[ $field['type'] ]->render( $value, $field, $args );
+	}
+
+	/**
+	 * Field declarations prepared for the front-end editor.
+	 *
+	 * @param array<string,array<string,mixed>> $fields Normalized field declarations.
+	 * @return array<string,array<string,mixed>>
+	 */
+	public static function editorDeclarations( array $fields ): array {
+		$types = self::all();
+		foreach ( $fields as $name => $field ) {
+			$fields[ $name ] = $types[ $field['type'] ]->editorDeclaration( $field );
+			if ( isset( $field['fields'] ) ) {
+				$fields[ $name ]['fields'] = self::editorDeclarations( $field['fields'] );
+			}
+		}
+		return $fields;
 	}
 
 	/**

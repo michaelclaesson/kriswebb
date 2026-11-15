@@ -16,8 +16,15 @@
 			"label": "Number of news items",
 			"default": "3",
 			"options": {
-				"1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6",
-				"8": "8", "10": "10", "12": "12"
+				"1": "1",
+				"2": "2",
+				"3": "3",
+				"4": "4",
+				"5": "5",
+				"6": "6",
+				"8": "8",
+				"10": "10",
+				"12": "12"
 			}
 		},
 		"category": {
@@ -36,11 +43,11 @@
 				"no": "No"
 			}
 		},
-		"archiveLink": {
-			"type": "link",
-			"label": "Link to all news",
-			"help": "Leave the address empty to link to the news page.",
-			"default": { "url": "", "label": "All news" }
+		"archiveLabel": {
+			"type": "text",
+			"label": "Button to all news",
+			"help": "Leads to the news page. Leave empty for no button.",
+			"default": "All news"
 		}
 	}
 }

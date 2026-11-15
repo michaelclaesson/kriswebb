@@ -93,6 +93,7 @@ final class Editor {
 			'addModuleHere'   => __( 'Add module here', 'kriswebb' ),
 			/* translators: %s: module name in lower case, for example "card" */
 			'addTo'           => __( 'Add %s here', 'kriswebb' ),
+			'iconDefault'     => __( 'Default', 'kriswebb' ),
 			'alreadyAdded'    => __( 'Already on the page', 'kriswebb' ),
 			'empty'           => __( 'The page has no modules yet.', 'kriswebb' ),
 			'edit'            => __( 'Edit', 'kriswebb' ),

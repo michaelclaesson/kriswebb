@@ -1,6 +1,6 @@
 {
 	"title": "Banner",
-	"description": "A short message across the page: a notice (yellow) or a warning (red), with an optional link.",
+	"description": "A short message across the page: a notice (yellow), a warning (red) or an all clear (green), with an optional link.",
 	"icon": "megaphone",
 	"multiple": false,
 	"locked": false,
@@ -12,7 +12,8 @@
 			"default": "notice",
 			"options": {
 				"notice": "Notice (yellow)",
-				"warning": "Warning (red)"
+				"warning": "Warning (red)",
+				"clear": "All clear (green)"
 			}
 		},
 		"message": {
@@ -23,6 +24,40 @@
 		"link": {
 			"type": "link",
 			"label": "Link"
+		},
+		"showIcon": {
+			"type": "select",
+			"label": "Show icon",
+			"default": "yes",
+			"options": {
+				"yes": "Yes",
+				"no": "No"
+			}
+		},
+		"icon": {
+			"type": "icon",
+			"label": "Icon",
+			"help": "Default is an information icon for a notice and a warning triangle for a warning.",
+			"icons": {
+				"info": "Information",
+				"triangle-alert": "Warning",
+				"octagon-alert": "Stop",
+				"circle-alert": "Alert",
+				"megaphone": "Announcement",
+				"bell": "Bell",
+				"siren": "Siren",
+				"droplets": "Water",
+				"flame": "Fire",
+				"zap": "Power",
+				"wind": "Wind",
+				"cloud-lightning": "Storm",
+				"thermometer": "Temperature",
+				"car": "Traffic",
+				"construction": "Roadwork",
+				"phone": "Phone",
+				"shield-alert": "Safety",
+				"circle-check": "All clear"
+			}
 		}
 	}
 }

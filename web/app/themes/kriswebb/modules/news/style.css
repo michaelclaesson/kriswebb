@@ -1,20 +1,24 @@
-/* News. A list with a rule between items, like the news page. */
+/*
+ * News. A list with a rule between items, like the news page.
+ * Settings (on :root or .module-news): --news-padding-block, --news-max-width, --news-item-padding,
+ * --news-border-color, --news-heading-size, --news-title-size.
+ */
 .module-news__inner {
 	max-width: var(--frame, 80rem);
 	margin: 0 auto;
-	padding: clamp(2rem, 5vw, 3.5rem) var(--space);
+	padding: var(--news-padding-block, clamp(2rem, 5vw, 3.5rem)) var(--space);
 }
 
 .module-news__heading {
 	margin: 0 0 1.5rem;
-	font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+	font-size: var(--news-heading-size, clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem));
 	line-height: 1.15;
 }
 
-.module-news__list { margin: 0; padding: 0; list-style: none; max-width: var(--measure, 44rem); }
+.module-news__list { margin: 0; padding: 0; list-style: none; max-width: var(--news-max-width, var(--measure, 44rem)); }
 
-.module-news__item { padding: 1.25rem 0; border-top: 1px solid var(--color-border); }
-.module-news__item:last-child { border-bottom: 1px solid var(--color-border); }
+.module-news__item { padding: var(--news-item-padding, 1.25rem) 0; border-top: 1px solid var(--news-border-color, var(--color-border)); }
+.module-news__item:last-child { border-bottom: 1px solid var(--news-border-color, var(--color-border)); }
 
 .module-news__meta {
 	display: flex;
@@ -28,6 +32,6 @@
 /* Not told apart by color alone: category is text, set in bold. */
 .module-news__categories { font-weight: 700; }
 
-.module-news__title { margin: 0 0 .5rem; font-size: 1.375rem; line-height: 1.2; }
+.module-news__title { margin: 0 0 .5rem; font-size: var(--news-title-size, 1.375rem); line-height: 1.2; }
 .module-news__summary { margin: 0; }
 .module-news__actions { margin: 1.5rem 0 0; }
