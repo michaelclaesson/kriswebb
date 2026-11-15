@@ -13,7 +13,7 @@ while ( have_posts() ) {
 	the_post();
 	// A hero heading becomes the h1 of the page and replaces the page title; without one the
 	// page title is shown. The content is rendered first to know which.
-	Kriswebb\Modules\PageHeading::offer();
+	Kriswebb\Modules\PageHeading::offerFor( get_post() );
 	$content = apply_filters( 'the_content', get_the_content() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter.
 	?>
 	<article>

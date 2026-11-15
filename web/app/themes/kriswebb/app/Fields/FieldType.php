@@ -6,7 +6,7 @@
  * stored (block attribute type), sanitized on the server and rendered as HTML. Modules only
  * declare fields as data in module.json; they never write their own sanitizing.
  *
- * The editor control of the front-end editor will be added to the same classes.
+ * The control of each type in the front-end editor is in src/js/editor/fields.js.
  *
  * @package Kriswebb
  */

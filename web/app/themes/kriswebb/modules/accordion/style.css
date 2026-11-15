@@ -45,7 +45,12 @@
 }
 
 .module-accordion__summary::-webkit-details-marker { display: none; }
-.module-accordion__summary:focus-visible { outline-offset: -3px; }
+/* Inside the title bar (the panel clips what is outside it), in the text color of the bar so it shows whatever the secondary color is. */
+.module-accordion__summary:focus-visible {
+	outline-color: var(--accordion-color, var(--color-on-secondary));
+	outline-offset: -5px;
+	box-shadow: none;
+}
 
 /* A plus that becomes a minus when open, so panels do not look like links. Drawn with two bars, so it follows the text color in every color mode. */
 .module-accordion__icon {

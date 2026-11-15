@@ -15,6 +15,12 @@ defined( 'ABSPATH' ) || exit;
 
 final class Palette {
 
+	/**
+	 * The inline script in <head>. Security::policy() allows exactly this text by its hash, so
+	 * the Content-Security-Policy follows any change made here.
+	 */
+	public const EARLY_SCRIPT = 'try{var d=document.documentElement,t=localStorage.getItem("kriswebb-theme"),c=localStorage.getItem("kriswebb-contrast");if(t==="light"||t==="dark"){d.dataset.theme=t}if(c==="more"||c==="standard"){d.dataset.contrast=c}}catch(e){}';
+
 	public static function boot(): void {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueueCss' ), 20 );
 		add_action( 'wp_head', array( self::class, 'printEarlyPreferences' ), 1 );
@@ -30,7 +36,7 @@ final class Palette {
 	 */
 	public static function printEarlyPreferences(): void {
 		echo '<meta name="color-scheme" content="light dark">' . "\n";
-		echo '<script>try{var d=document.documentElement,t=localStorage.getItem("kriswebb-theme"),c=localStorage.getItem("kriswebb-contrast");if(t==="light"||t==="dark"){d.dataset.theme=t}if(c==="more"||c==="standard"){d.dataset.contrast=c}}catch(e){}</script>' . "\n";
+		echo '<script>' . self::EARLY_SCRIPT . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed script.
 	}
 
 	/**

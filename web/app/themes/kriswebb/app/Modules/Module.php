@@ -330,9 +330,16 @@ final class Module {
 		$render = static function ( string $field, array $args = array() ) use ( $module, $fields ): string {
 			return isset( $module->fields[ $field ] ) ? FieldTypes::render( $module->fields[ $field ], $fields[ $field ], $args ) : '';
 		};
-		ob_start();
-		include $this->dir . '/render.php';
-		return trim( (string) ob_get_clean() );
+		$file = $this->dir . '/render.php';
+		// PageHeading needs to know which module asks for a heading element.
+		return PageHeading::during(
+			$this->name,
+			static function () use ( $file, $fields, $render, $module, $block, $children, $width ): string {
+				ob_start();
+				include $file;
+				return trim( (string) ob_get_clean() );
+			}
+		);
 	}
 
 	/**

@@ -467,7 +467,10 @@ function SettingsDialog( { post, strings, onClose } ) {
 		}
 		setSaving( true );
 		setError( '' );
-		const data = { title: values.title, ...( post.type === 'post' ? { excerpt: values.excerpt } : {} ), ...( canChangeStatus ? { status: values.status } : {} ) };
+		// The status is sent only when it was changed here: a private or scheduled page is shown as
+		// a draft in the list, and saving its heading must not turn it into one.
+		const statusChanged = canChangeStatus && values.status !== ( post.status === 'publish' ? 'publish' : 'draft' );
+		const data = { title: values.title, ...( post.type === 'post' ? { excerpt: values.excerpt } : {} ), ...( statusChanged ? { status: values.status } : {} ) };
 		apiFetch( { path: post.path, method: 'POST', data } )
 			.then( () => window.location.reload() )
 			.catch( ( failure ) => {
@@ -625,7 +628,7 @@ function Catalog( { catalog, strings, canAdd, onChoose, onClose } ) {
 					{ key: module.name },
 					h(
 						'button',
-						{ type: 'button', className: 'kw-catalog__item', disabled: ! available, onClick: () => onChoose( module.name ) },
+						{ type: 'button', className: 'kw-catalog__item', 'aria-disabled': ! available || undefined, onClick: available ? () => onChoose( module.name ) : undefined },
 						h( 'span', { className: `dashicons dashicons-${ module.icon }`, 'aria-hidden': 'true' } ),
 						h(
 							'span',
@@ -722,20 +725,9 @@ function App( { config, container } ) {
 	};
 
 	const stop = () => {
-		// Back to exactly what visitors see: the modules that are turned on, without editing chrome.
-		setList( null );
-		if ( banner ) {
-			banner.remove();
-		}
-		setBanner( null );
-		setEditing( false );
-		container.classList.remove( 'modules--editing' );
-		document.documentElement.classList.remove( 'kw-editing' );
-		if ( data ) {
-			container.innerHTML = data.items.filter( ( item ) => item.kind !== 'module' || item.enabled ).map( ( item ) => item.html ).join( '\n' );
-		} else {
-			window.location.reload();
-		}
+		// Back to exactly what visitors see. The server renders it: only the page template knows
+		// which heading is the h1 and where the breadcrumbs go, so the page is loaded again.
+		window.location.reload();
 	};
 
 	const items = data ? data.items : [];

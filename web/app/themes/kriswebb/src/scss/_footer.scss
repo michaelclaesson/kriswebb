@@ -6,6 +6,8 @@
 }
 .site-footer a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 .site-footer a:hover { color: inherit; text-decoration-thickness: 3px; }
+/* The focus outline follows the text color of the surface, so it shows on a dark footer too. */
+.site-footer :focus-visible { outline-color: var(--color-on-secondary); }
 
 .site-footer__inner {
 	display: flex;

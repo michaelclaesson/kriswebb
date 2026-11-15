@@ -69,6 +69,25 @@ function RichTextField( { field, value, onChange, id, strings } ) {
 	const latest = useRef( onChange );
 	latest.current = onChange;
 	const classic = window.wp.editor && window.wp.editor.initialize ? window.wp.editor : null;
+	// What the editor holds. A value that differs from it came from outside (a repeater row was
+	// moved or removed, so this editor now belongs to another row) and is put into the editor.
+	const held = useRef( value );
+
+	useEffect( () => {
+		if ( ! classic || value === held.current ) {
+			return;
+		}
+		held.current = value;
+		const editor = window.tinymce && window.tinymce.get( id );
+		if ( editor && editor.initialized ) {
+			editor.setContent( value );
+		} else {
+			const textarea = document.getElementById( id );
+			if ( textarea ) {
+				textarea.value = value;
+			}
+		}
+	}, [ value ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 	useEffect( () => {
 		if ( ! classic ) {
@@ -89,7 +108,18 @@ function RichTextField( { field, value, onChange, id, strings } ) {
 				height: full ? 320 : 180,
 				content_style: 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}',
 				setup( editor ) {
-					editor.on( 'change keyup input ExecCommand', () => latest.current( editor.getContent() ) );
+					editor.on( 'change keyup input ExecCommand', () => {
+						held.current = editor.getContent();
+						latest.current( held.current );
+					} );
+					// The editing surface is an iframe: give it the name of the field, which the
+					// label of the hidden text area cannot do.
+					editor.on( 'init', () => {
+						if ( editor.iframeElement ) {
+							editor.iframeElement.title = field.label;
+						}
+						editor.getBody().setAttribute( 'aria-label', field.label );
+					} );
 				},
 			},
 			quicktags: false,

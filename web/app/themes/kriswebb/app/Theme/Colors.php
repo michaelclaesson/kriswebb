@@ -91,7 +91,8 @@ final class Colors {
 	 * Moves $color away from $other until the pair reaches the minimum contrast.
 	 */
 	public static function ensureContrast( string $color, string $other, float $min = self::MIN_CONTRAST ): string {
-		$target = self::luminance( $other ) > 0.5 ? '#000000' : '#ffffff';
+		// Towards black or white, whichever can reach the higher contrast against $other.
+		$target = self::contrast( '#000000', $other ) >= self::contrast( '#ffffff', $other ) ? '#000000' : '#ffffff';
 		for ( $i = 0; $i < 60 && self::contrast( $color, $other ) < $min; $i++ ) {
 			$color = self::mix( $color, $target, 0.04 );
 		}

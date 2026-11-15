@@ -4,6 +4,8 @@ server {
 	root /var/www/html/web;
 	index index.php;
 
+	include /etc/nginx/snippets/security-headers.conf;
+
 	# Never serve dotfiles (except .well-known), PHP in uploads, or xmlrpc.
 	location ~ /\.(?!well-known) { deny all; }
 	location ~* ^/app/uploads/.*\.php$ { deny all; }
@@ -49,5 +51,6 @@ server {
 		fastcgi_cache_use_stale error timeout invalid_header updating http_500 http_503;
 		fastcgi_cache_background_update on;
 		add_header X-Cache $upstream_cache_status always;
+		include /etc/nginx/snippets/security-headers.conf;
 	}
 }

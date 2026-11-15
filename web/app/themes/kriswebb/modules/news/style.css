@@ -74,7 +74,8 @@
 .module-news__list--cards .module-news__title a:focus-visible { outline: none; box-shadow: none; }
 .module-news__list--cards .module-news__item:has(.module-news__title a:hover) { border-color: var(--color-text); }
 .module-news__list--cards .module-news__item:has(.module-news__title a:hover) .module-news__title a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
-.module-news__list--cards .module-news__item:has(.module-news__title a:focus-visible) {
+/* The title link is the only focusable element in a card, so :focus-within is enough (and needs no :has()). */
+.module-news__list--cards .module-news__item:focus-within {
 	outline: 3px solid var(--color-text);
 	outline-offset: 2px;
 	box-shadow: 0 0 0 5px var(--color-focus);
@@ -82,5 +83,5 @@
 
 @media (forced-colors: active) {
 	.module-news__list--cards .module-news__item { border-color: CanvasText; }
-	.module-news__list--cards .module-news__item:has(.module-news__title a:focus-visible) { outline-color: Highlight; box-shadow: none; }
+	.module-news__list--cards .module-news__item:focus-within { outline-color: Highlight; box-shadow: none; }
 }

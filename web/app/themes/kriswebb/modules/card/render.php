@@ -1,6 +1,6 @@
 <?php
 /**
- * Card: title, text and an optional link. Sits in a list item (see "element" in module.json).
+ * Card: title, text and an optional link. Sits in a list item that the column around it prints.
  *
  * @package Kriswebb
  *

@@ -59,6 +59,7 @@ RUN (getent group www-data || addgroup -g 82 -S www-data) >/dev/null \
  && rm -f /etc/nginx/conf.d/default.conf
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY docker/nginx/site.conf.template /etc/nginx/templates/site.conf.template
+COPY docker/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 ENV NGINX_ENVSUBST_FILTER=^APP_
 
 FROM nginx AS nginx-prod

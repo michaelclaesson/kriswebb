@@ -26,7 +26,8 @@ final class RestController {
 	public const ROUTE_NAMESPACE = 'kriswebb/v1';
 
 	public static function register(): void {
-		$permission = static fn ( WP_REST_Request $request ) => current_user_can( 'edit_post', (int) $request['id'] );
+		// Pages and news items only, like the settings routes.
+		$permission = static fn ( WP_REST_Request $request ) => SettingsController::editable( (int) $request['id'] ) && current_user_can( 'edit_post', (int) $request['id'] );
 
 		register_rest_route(
 			self::ROUTE_NAMESPACE,

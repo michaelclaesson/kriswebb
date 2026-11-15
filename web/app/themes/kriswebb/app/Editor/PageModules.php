@@ -51,8 +51,9 @@ final class PageModules {
 		$GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 		setup_postdata( $post );
 
-		if ( (int) get_option( 'page_on_front' ) === $post->ID ) {
-			PageHeading::offer();
+		// The same rule as front-page.php and page.php, so the heading levels match the public page.
+		if ( 'page' === $post->post_type ) {
+			PageHeading::offerFor( $post );
 		}
 
 		$items = self::describeBlocks( self::blocks( $post ), array() );
