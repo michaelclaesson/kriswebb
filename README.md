@@ -83,6 +83,4 @@ Everything is locked. Change a version deliberately (`composer require vendor/pk
 | [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | How the solution is built and how to extend it: repository layout, modules, fields, the editor, caching, security, code style. Start here. |
 | [`docs/ARKITEKTUR.md`](docs/ARKITEKTUR.md) | The principles and decisions behind the design (Swedish). |
 | [`docs/CSS-VARIABLER.md`](docs/CSS-VARIABLER.md) | CSS variables each module exposes for adjusting its look (Swedish). |
-| [`docs/GRANSKNING.md`](docs/GRANSKNING.md) | Code review of 2026-11-15: findings, how each was fixed, what is still open (Swedish). |
-| [`docs/NASTA-STEG.md`](docs/NASTA-STEG.md) | Status and planned next steps (Swedish). |
-| [`docs/MODULER-NYHETER-OCH-KOLUMNER.md`](docs/MODULER-NYHETER-OCH-KOLUMNER.md) | Planning notes for the news and columns modules (Swedish). |
+| [`docs/NASTA-STEG.md`](docs/NASTA-STEG.md) | Known shortcomings, what has not been tested, and planned next steps (Swedish). |

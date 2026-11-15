@@ -1,0 +1,202 @@
+/**
+ * Slide-out: settings of the page or news post being viewed.
+ */
+import {
+	apiFetch,
+	Button,
+	h,
+	Modal,
+	SelectControl,
+	TextareaControl,
+	TextControl,
+	useState,
+} from '../wp.js';
+import { FormFooter, statusOptions } from '../form.js';
+import { SIZE } from '../shared.js';
+
+/** Title, summary (news), status and removal of the page or news item being viewed. */
+export function SettingsDialog( { post, strings, onClose } ) {
+	const [ values, setValues ] = useState( {
+		title: post.title,
+		excerpt: post.excerpt,
+		status: post.status === 'publish' ? 'publish' : 'draft',
+	} );
+	const [ dirty, setDirty ] = useState( false );
+	const [ confirming, setConfirming ] = useState( false );
+	const [ deleting, setDeleting ] = useState( false );
+	const [ saving, setSaving ] = useState( false );
+	const [ error, setError ] = useState( '' );
+	const set = ( key ) => ( value ) => {
+		setValues( ( current ) => ( { ...current, [ key ]: value } ) );
+		setDirty( true );
+	};
+	const requestClose = () => ( dirty ? setConfirming( true ) : onClose() );
+	// The status can be changed when the user may publish (to publish) or edit (to unpublish).
+	const canChangeStatus =
+		post.status === 'publish' ? post.canUnpublish : post.canPublish;
+
+	const submit = ( event ) => {
+		event.preventDefault();
+		if ( ! values.title.trim() ) {
+			setError( strings.needsHeading );
+			return;
+		}
+		setSaving( true );
+		setError( '' );
+		// The status is sent only when it was changed here: a private or scheduled page is shown as
+		// a draft in the list, and saving its heading must not turn it into one.
+		const statusChanged =
+			canChangeStatus &&
+			values.status !==
+				( post.status === 'publish' ? 'publish' : 'draft' );
+		const data = {
+			title: values.title,
+			...( post.type === 'post' ? { excerpt: values.excerpt } : {} ),
+			...( statusChanged ? { status: values.status } : {} ),
+		};
+		apiFetch( { path: post.path, method: 'POST', data } )
+			.then( () => window.location.reload() )
+			.catch( ( failure ) => {
+				setError( ( failure && failure.message ) || strings.error );
+				setSaving( false );
+			} );
+	};
+
+	const remove = () => {
+		setSaving( true );
+		apiFetch( { path: post.path, method: 'DELETE' } )
+			.then( ( result ) => {
+				window.location.href = result.url;
+			} )
+			.catch( ( failure ) => {
+				setDeleting( false );
+				setError( ( failure && failure.message ) || strings.error );
+				setSaving( false );
+			} );
+	};
+
+	return h(
+		Modal,
+		{
+			title: strings.settingsTitle,
+			className: 'kw-slideout',
+			overlayClassName: 'kw-slideout-overlay',
+			shouldCloseOnClickOutside: false,
+			onRequestClose: requestClose,
+		},
+		h(
+			'form',
+			{ className: 'kw-form', onSubmit: submit },
+			h(
+				'div',
+				{ className: 'kw-form__fields' },
+				h(
+					'div',
+					{ className: 'kw-field' },
+					h( TextControl, {
+						...SIZE,
+						__nextHasNoMarginBottom: true,
+						label: strings.heading,
+						value: values.title,
+						onChange: set( 'title' ),
+						required: true,
+					} )
+				),
+				post.type === 'post'
+					? h(
+							'div',
+							{ className: 'kw-field' },
+							h( TextareaControl, {
+								__nextHasNoMarginBottom: true,
+								label: strings.summary,
+								help: strings.summaryHelp,
+								rows: 3,
+								value: values.excerpt,
+								onChange: set( 'excerpt' ),
+							} )
+						)
+					: null,
+				canChangeStatus
+					? h(
+							'div',
+							{ className: 'kw-field' },
+							h( SelectControl, {
+								...SIZE,
+								__nextHasNoMarginBottom: true,
+								label: strings.status,
+								value: values.status,
+								options: statusOptions(
+									strings,
+									strings.statusPublished,
+									strings.statusDraft
+								),
+								onChange: set( 'status' ),
+							} )
+						)
+					: null
+			),
+			h( FormFooter, {
+				strings,
+				error,
+				confirming,
+				saving,
+				saveLabel: strings.saveChanges,
+				onDiscard: onClose,
+				onKeep: () => setConfirming( false ),
+				onCancel: requestClose,
+				extra: post.canDelete
+					? h(
+							Button,
+							{
+								...SIZE,
+								key: 'delete',
+								variant: 'tertiary',
+								isDestructive: true,
+								onClick: () => setDeleting( true ),
+							},
+							strings.deletePost
+						)
+					: null,
+			} )
+		),
+		deleting
+			? h(
+					Modal,
+					{
+						title: strings.deleteTitle,
+						size: 'small',
+						onRequestClose: () => setDeleting( false ),
+					},
+					h(
+						'p',
+						null,
+						strings.deleteText.replace( '%s', post.title )
+					),
+					h(
+						'div',
+						{ className: 'kw-row' },
+						h(
+							Button,
+							{
+								...SIZE,
+								variant: 'primary',
+								isDestructive: true,
+								isBusy: saving,
+								onClick: remove,
+							},
+							strings.deleteConfirm
+						),
+						h(
+							Button,
+							{
+								...SIZE,
+								variant: 'tertiary',
+								onClick: () => setDeleting( false ),
+							},
+							strings.cancel
+						)
+					)
+				)
+			: null
+	);
+}

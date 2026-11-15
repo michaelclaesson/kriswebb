@@ -4,11 +4,20 @@
  * A control gets { field, value, onChange, id, strings } and never knows which module it is in,
  * so a new module needs no editor code.
  */
-const { createElement: h, useEffect, useRef } = window.wp.element;
-const { Button, SelectControl, TextControl, TextareaControl, ToggleControl } =
-	window.wp.components;
+import {
+	Button,
+	h,
+	SelectControl,
+	TextareaControl,
+	TextControl,
+	ToggleControl,
+	useEffect,
+	useRef,
+} from './wp.js';
 
+/** Size of the WordPress controls. A button has no bottom margin to remove. */
 const SIZE = { __next40pxDefaultSize: true, __nextHasNoMarginBottom: true };
+const BUTTON = { __next40pxDefaultSize: true };
 
 function Group( { label, help, children } ) {
 	return h(
@@ -260,14 +269,14 @@ function ImageField( { field, value, onChange, strings } ) {
 			{ className: 'kw-row' },
 			h(
 				Button,
-				{ ...SIZE, variant: 'secondary', onClick: choose },
+				{ ...BUTTON, variant: 'secondary', onClick: choose },
 				value.id ? strings.replaceImage : strings.chooseImage
 			),
 			value.id
 				? h(
 						Button,
 						{
-							...SIZE,
+							...BUTTON,
 							variant: 'tertiary',
 							isDestructive: true,
 							onClick: () =>
@@ -390,7 +399,7 @@ function RepeaterField( { field, value, onChange, id, strings } ) {
 		h(
 			Button,
 			{
-				...SIZE,
+				...BUTTON,
 				variant: 'secondary',
 				icon: 'plus-alt2',
 				disabled: value.length >= max,

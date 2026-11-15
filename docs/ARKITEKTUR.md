@@ -83,7 +83,7 @@ modules/<modulnamn>/
 - Behörighetskontroll per åtgärd (capabilities), nonce på alla skrivande anrop.
 - Tillåtlista och sanering styrs av schemat, inte av spridda listor i koden.
 - Externa länkar får `rel="noopener"`/motsvarande automatiskt.
-- Ingen filredigering i admin, 2FA för redaktörer, brandvägg och backup (se `docs/PRODUCTION.md`).
+- Ingen filredigering i admin, 2FA för redaktörer, brandvägg och backup.
 
 ## 9. Docker och driftsättning
 
@@ -102,7 +102,7 @@ modules/<modulnamn>/
 ## 11. Öppna frågor
 
 - ~~Var lagras modullistan?~~ Avgjort: dynamiska block i `post_content` (se avsnitt 5).
-- ~~Hur låser vi blocken i Gutenberg, och hur beter sig block utan egen `edit`?~~ Avgjort: `autoRegister` ger en förhandsvisning som inte går att redigera; de automatiska sidopanelskontrollerna stängs av för allt utom av/på. Se `docs/NASTA-STEG.md`.
+- ~~Hur låser vi blocken i Gutenberg, och hur beter sig block utan egen `edit`?~~ Avgjort: `autoRegister` ger en förhandsvisning som inte går att redigera; de automatiska sidopanelskontrollerna stängs av för allt utom av/på. Se `docs/DEVELOPMENT.md`.
 - ~~Fungerar `@wordpress/components` och mediaväljaren på framsidan?~~ Ja, verifierat. Editorn byggs med dem.
 - ~~Överlever blockens JSON-attribut `wp_kses`?~~ Ja, men `&` blir `&amp;`; fältsaneringen avkodar först.
 - ~~Vilken ram för frontend-editorn?~~ Avgjort: React och komponenterna som följer med WordPress (`wp.element`, `wp.components`), laddas bara för inloggade redaktörer.

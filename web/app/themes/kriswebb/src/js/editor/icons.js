@@ -1,5 +1,5 @@
 /** Line icons for the editing chrome (24px grid, 2px stroke, drawn with currentColor). */
-const { createElement: h } = window.wp.element;
+import { h } from './wp.js';
 
 const PATHS = {
 	edit: [ 'M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z' ],

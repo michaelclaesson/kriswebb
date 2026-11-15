@@ -100,7 +100,7 @@ A field declaration has `type`, `label`, and optionally `help`, `default` and `s
 | `textarea` | string | | paragraphs of escaped text |
 | `richtext` | string (HTML) | `variant: "full"` adds h2–h4 and blockquote | sanitized HTML (p, br, strong, em, ul, ol, li, a) |
 | `select` | string | `options`: value to label, or a source name (`"categories"`) | the label of the chosen option |
-| `icon` | string | `icons`: icon name to label; the icon must exist in `assets/icons/lucide/` | inline SVG, always `aria-hidden` |
+| `icon` | string | `icons`: icon name to label; the icon must exist in `assets/icons/lucide/` (copy the SVG there to add one) | inline SVG, always `aria-hidden` |
 | `link` | `{ url, label }` | | `<a>`, only when both are filled in; http, https, mailto and tel only |
 | `image` | `{ id, alt, decorative }` | | `<img>` with `srcset`; empty `alt` when decorative |
 | `repeater` | array of rows | `fields` (sub-fields), `max`, `rowLabel`, `addLabel` | nothing: the template loops over the rows |
@@ -204,10 +204,25 @@ A change (`op`) has a `type` and names a module by its `path`, a list of indexes
 
 ### Client
 
-`src/js/editor/index.js` is one React application using the React and components that ship with WordPress (`window.wp.element`, `window.wp.components`), written with `createElement` calls rather than JSX. It mounts in the dock and renders the module list into the page's `.modules` element through a portal.
+The editor is one React application in `src/js/editor/`, using the React and components that ship with WordPress (`window.wp.element`, `window.wp.components`). It is written with `createElement` calls (`h`) rather than JSX. It mounts in the dock and renders the module list into the page's `.modules` element through a portal.
 
-- `App` holds the state and the `change()` function; `Item`, `SlotBox`, `AddSlot` and `LayoutMenu` are the editing chrome; `ModuleEditor`, `CreateDialog`, `SettingsDialog`, `CategoriesDialog` and `Catalog` are the dialogs.
-- `fields.js` has one control per field type, `icons.js` the line icons.
+```
+index.js              entry: reads the configuration and mounts the application
+app.js                App: state, the change() request, focus handling, which dialog is open
+items.js              the list in editing mode: Item, AddSlot, IconAction, LayoutMenu, SlotBox (a column)
+dialogs/module.js     the fields of one module
+dialogs/catalog.js    "Add module"
+dialogs/create.js     new page or news post
+dialogs/settings.js   title, summary, status, trash
+dialogs/categories.js news categories
+form.js               the footer shared by the forms (save, cancel, discard confirmation)
+fields.js             one control per field type
+icons.js              line icons
+shared.js             path helpers and constants
+wp.js                 the WordPress handles (h, hooks, components, apiFetch, speak)
+```
+
+- Import React and components from `wp.js`, never from npm packages: nothing is bundled.
 - Leaving editing mode reloads the page, so the server decides the `h1` and the breadcrumbs.
 - Interface texts come from PHP (`Editor::strings()`), so they are translated in the `.po` file like everything else. Add new texts there, not in JavaScript.
 - Focus is moved to a sensible control after each change (`data-kw-focus` keys), and results are announced with `wp.a11y.speak()`.
@@ -305,4 +320,4 @@ Strings in `module.json` and the texts in `Editor::strings()` are added to the `
 
 ## Known gaps
 
-See [`GRANSKNING.md`](GRANSKNING.md) for open review points and [`NASTA-STEG.md`](NASTA-STEG.md) for what is planned. The main ones: no automated tests, no CI, the editor script is one large file, and footer texts are still edited in the Customizer rather than on the page.
+See [`NASTA-STEG.md`](NASTA-STEG.md) for known shortcomings, what has not been tested and what is planned. The main ones: no automated tests, no CI, and a page with a container module (columns) must not be saved in the block editor, because the modules inside it are lost there.

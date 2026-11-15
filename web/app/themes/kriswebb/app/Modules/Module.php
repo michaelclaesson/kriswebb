@@ -5,7 +5,7 @@
  *
  *   module.json   title, description, icon, fields, locked, multiple, defaultEnabled and, for
  *                 modules that contain other modules: element, internal, standalone, accepts,
- *                 defaults, slots (see docs/MODULER-NYHETER-OCH-KOLUMNER.md); "widths" lists
+ *                 defaults, slots (see docs/DEVELOPMENT.md); "widths" lists
  *                 the widths an editor may choose from (default: all of WIDTHS) and "defaultWidth"
  *                 the width of a new instance (default: normal)
  *   render.php    markup (the same file on the public page and in the editor preview)
