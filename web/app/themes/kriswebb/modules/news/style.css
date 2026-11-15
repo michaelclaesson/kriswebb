@@ -1,7 +1,7 @@
 /*
- * News. A list with a rule between items, like the news page.
- * Settings (on :root or .module-news): --news-max-width, --news-item-padding,
- * --news-border-color, --news-heading-size, --news-title-size; for cards --news-card-min, --news-card-gap,
+ * News. A list with a rule between items, like the news page. It fills the module's width (set in the Layout menu; narrow by default).
+ * Settings (on :root or .module-news): --news-item-padding,
+ * --news-border-color, --news-heading-size, --news-title-size; for cards --news-card-gap,
  * --news-card-padding, --news-card-radius, --news-card-border-color.
  */
 .module-news__inner {
@@ -16,7 +16,7 @@
 	line-height: 1.15;
 }
 
-.module-news__list { margin: 0; padding: 0; list-style: none; max-width: var(--news-max-width, var(--measure, 44rem)); }
+.module-news__list { margin: 0; padding: 0; list-style: none; }
 
 .module-news__item { padding: var(--news-item-padding, 1.25rem) 0; border-top: 1px solid var(--news-border-color, var(--color-border)); }
 .module-news__item:last-child { border-bottom: 1px solid var(--news-border-color, var(--color-border)); }
@@ -37,7 +37,7 @@
 .module-news__summary { margin: 0; }
 .module-news__actions { margin: 1.5rem 0 0; }
 
-.module-news__empty { margin: 0; padding: var(--news-item-padding, 1.25rem) 0; border-block: 1px solid var(--news-border-color, var(--color-border)); color: var(--color-muted); max-width: var(--news-max-width, var(--measure, 44rem)); }
+.module-news__empty { margin: 0; padding: var(--news-item-padding, 1.25rem) 0; border-block: 1px solid var(--news-border-color, var(--color-border)); color: var(--color-muted); }
 
 /*
  * Cards. One link per card (the title); its ::after covers the whole card, so the whole card is
@@ -45,9 +45,18 @@
  */
 .module-news__list--cards {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--news-card-min, 18rem)), 1fr));
+	grid-template-columns: 1fr;
 	gap: var(--news-card-gap, 1.25rem);
-	max-width: none;
+}
+
+/* The chosen number of columns on wide screens, two on medium screens, one on narrow screens. */
+@media (min-width: 40em) {
+	.module-news__list--cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 64em) {
+	.module-news__list--columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.module-news__list--columns-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .module-news__list--cards .module-news__item,

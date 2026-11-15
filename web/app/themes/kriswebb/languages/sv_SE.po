@@ -855,3 +855,9 @@ msgstr "En lista med linje mellan nyheterna, eller kort bredvid varandra."
 
 msgid "List"
 msgstr "Lista"
+
+msgid "On narrower screens the cards use fewer columns."
+msgstr "På smalare skärmar används färre kolumner."
+
+msgid "Four columns"
+msgstr "Fyra kolumner"

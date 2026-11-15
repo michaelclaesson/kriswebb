@@ -201,6 +201,8 @@ html { scroll-padding-bottom: 6rem; }
 .kw-slot:has(.kw-chip:focus-visible)::after { border-top: 2px solid var(--color-text); }
 
 .kw-item { border-block: 1px solid var(--color-border); }
+/* The module's space above and below (its margins) stays inside the box, so the outline, the bar and the "add" buttons all follow the same edges. */
+.kw-list > .kw-item { display: flow-root; }
 .kw-item:focus-within { border-color: var(--color-text); }
 .kw-item__bar { background: var(--kw-tint); }
 
@@ -566,7 +568,8 @@ html { scroll-padding-bottom: 6rem; }
 
 	.kw-list > .kw-item { position: relative; border-block: 0; }
 	.kw-list > .kw-item:focus-within { outline: 2px solid var(--color-text); outline-offset: -2px; }
-	.kw-list > .kw-item:hover { outline: 2px dashed var(--color-text); outline-offset: -2px; }
+	/* An "active" module: pointed at, focused, or next to an "add" button that is pointed at. */
+	.kw-list > .kw-item:is(:hover, :has(+ .kw-slot:hover), .kw-slot:hover + .kw-item) { outline: 2px dashed var(--color-text); outline-offset: -2px; }
 	.kw-list > .kw-item:focus-within { outline-style: solid; }
 
 	.kw-list > .kw-item > .kw-item__bar {
@@ -580,17 +583,17 @@ html { scroll-padding-bottom: 6rem; }
 		box-shadow: $shadow;
 	}
 
-	.kw-list > .kw-item:hover > .kw-item__bar,
-	.kw-list > .kw-item:focus-within > .kw-item__bar { opacity: 1; pointer-events: auto; }
-	.kw-list > .kw-item > .kw-item__bar .kw-item__bar-inner { padding-block: .25rem; }
+	.kw-list > .kw-item:is(:hover, :focus-within, :has(+ .kw-slot:hover), .kw-slot:hover + .kw-item) > .kw-item__bar { opacity: 1; pointer-events: auto; }
+	/* Extra room at the bottom: the "add" button sits on the edge below the bar and its upper half reaches into the bar. */
+	.kw-list > .kw-item > .kw-item__bar .kw-item__bar-inner { padding-block: .5rem 1.5rem; }
 
 	/* Pointing at a module tones down the rest of the page, so the one you are on stands out. */
 	.kw-list > .kw-item,
 	.site-header,
 	.site-footer { transition: opacity .15s; }
 
-	.kw-list:has(> .kw-item:hover) > .kw-item:not(:hover),
-	.kw-editing:has(.kw-list > .kw-item:hover) :is(.site-header, .site-footer) { opacity: .4; }
+	.kw-list:has(> .kw-item:hover, > .kw-slot:hover) > .kw-item:not(:hover, :has(+ .kw-slot:hover), .kw-slot:hover + .kw-item),
+	.kw-editing:has(.kw-list > :is(.kw-item, .kw-slot):hover) :is(.site-header, .site-footer) { opacity: .4; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: reduce) {

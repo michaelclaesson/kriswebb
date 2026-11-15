@@ -5,6 +5,7 @@
 	"multiple": true,
 	"locked": false,
 	"defaultEnabled": true,
+	"defaultWidth": "narrow",
 	"fields": {
 		"heading": {
 			"type": "text",
@@ -19,6 +20,18 @@
 			"options": {
 				"list": "List",
 				"cards": "Cards"
+			}
+		},
+		"columns": {
+			"type": "select",
+			"label": "Columns",
+			"help": "On narrower screens the cards use fewer columns.",
+			"showIf": { "display": "cards" },
+			"default": "3",
+			"options": {
+				"2": "Two columns",
+				"3": "Three columns",
+				"4": "Four columns"
 			}
 		},
 		"count": {

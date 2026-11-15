@@ -532,6 +532,11 @@ function SettingsDialog( { post, strings, onClose } ) {
 	);
 }
 
+/** Whether a field is shown: its "showIf" conditions (field name to a value or a list of values) all hold. */
+function isVisible( field, values ) {
+	return Object.entries( field.showIf || {} ).every( ( [ name, expected ] ) => [].concat( expected ).includes( String( values[ name ] ) ) );
+}
+
 /** The slide-out with the fields of one module. */
 function ModuleEditor( { item, module, strings, busy, onSave, onClose } ) {
 	const [ values, setValues ] = useState( item.values );
@@ -555,7 +560,7 @@ function ModuleEditor( { item, module, strings, busy, onSave, onClose } ) {
 			h(
 				'div',
 				{ className: 'kw-form__fields' },
-				Object.entries( module.fields ).map( ( [ name, field ] ) =>
+				Object.entries( module.fields ).filter( ( [ , field ] ) => isVisible( field, values ) ).map( ( [ name, field ] ) =>
 					h( FieldControl, {
 						key: name,
 						field,

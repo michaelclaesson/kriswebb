@@ -46,7 +46,7 @@ $archive_url   = $posts_page ? (string) get_permalink( $posts_page ) : home_url(
 	<?php if ( ! $has_posts ) : ?>
 		<p class="module-news__empty"><?php esc_html_e( 'There is no news right now.', 'kriswebb' ); ?></p>
 	<?php else : ?>
-	<ul class="module-news__list<?php echo 'cards' === $fields['display'] ? ' module-news__list--cards' : ''; ?>">
+	<ul class="module-news__list<?php echo 'cards' === $fields['display'] ? ' module-news__list--cards module-news__list--columns-' . (int) $fields['columns'] : ''; ?>">
 		<?php
 		while ( $query->have_posts() ) {
 			$query->the_post();

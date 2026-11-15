@@ -60,6 +60,12 @@ final class FieldTypes {
 			}
 			$field['label']   = isset( $field['label'] ) ? (string) $field['label'] : $name;
 			$field['help']    = isset( $field['help'] ) ? (string) $field['help'] : '';
+			// "showIf": the editor shows the field only when other fields have these values, for example {"display": "cards"}.
+			$conditions = self::conditions( $field['showIf'] ?? null );
+			unset( $field['showIf'] );
+			if ( $conditions ) {
+				$field['showIf'] = $conditions;
+			}
 			// Sub-fields (repeater rows) follow the same rules.
 			if ( isset( $field['fields'] ) ) {
 				$field['fields'] = self::normalize( $field['fields'] );
@@ -70,6 +76,26 @@ final class FieldTypes {
 			}
 			$field['default'] = $type->sanitize( $field['default'] ?? $type->emptyValue(), $field );
 			$result[ $name ]  = $field;
+		}
+		return $result;
+	}
+
+	/**
+	 * Keeps the usable part of a "showIf" declaration: field name to a value or a list of values.
+	 *
+	 * @param mixed $value Raw declaration.
+	 * @return array<string,string|string[]>
+	 */
+	private static function conditions( mixed $value ): array {
+		$result = array();
+		foreach ( is_array( $value ) ? $value : array() as $name => $expected ) {
+			if ( ! is_string( $name ) || ! preg_match( '/^[a-z][a-zA-Z0-9]*$/', $name ) ) {
+				continue;
+			}
+			$list = array_values( array_filter( array_map( 'strval', array_filter( (array) $expected, 'is_scalar' ) ), static fn ( $v ) => '' !== $v ) );
+			if ( $list ) {
+				$result[ $name ] = 1 === count( $list ) ? $list[0] : $list;
+			}
 		}
 		return $result;
 	}
