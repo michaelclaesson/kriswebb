@@ -80,7 +80,7 @@ Everything is locked. Change a version deliberately (`composer require vendor/pk
 
 | Document | Contents |
 |----------|----------|
-| [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | How the solution is built and how to extend it: repository layout, modules, fields, the editor, caching, security, code style. Start here. |
-| [`docs/ARKITEKTUR.md`](docs/ARKITEKTUR.md) | The principles and decisions behind the design (Swedish). |
-| [`docs/CSS-VARIABLER.md`](docs/CSS-VARIABLER.md) | CSS variables each module exposes for adjusting its look (Swedish). |
-| [`docs/NASTA-STEG.md`](docs/NASTA-STEG.md) | Known shortcomings, what has not been tested, and planned next steps (Swedish). |
+| [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | How the solution is built, why, and how to extend it: repository layout, modules, fields, the editor, caching, security, code style. Start here. |
+| [`docs/CSS-VARIABLES.md`](docs/CSS-VARIABLES.md) | CSS variables each module exposes for adjusting its look. |
+| [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) | What is missing, wrong or not yet tested. |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Planned work and decisions to make. |

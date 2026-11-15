@@ -1,6 +1,6 @@
 # How Kriswebb is built
 
-For anyone who is going to change or extend the solution. It describes the code as it is; the reasons behind the design are in [`ARKITEKTUR.md`](ARKITEKTUR.md).
+For anyone who is going to change or extend the solution. It describes the code as it is and, at the end, why it is built this way.
 
 ## The idea in one paragraph
 
@@ -125,7 +125,7 @@ Rules for templates:
 - Print nothing when there is nothing to show (`return;`). `Module` then prints no wrapper either.
 - Use `$render()` for field output. Anything else must be escaped in the template.
 - A module heading asks `Kriswebb\Modules\PageHeading::tag()` for its element, and only when the heading is actually printed.
-- Sizes and colors are written as `var(--module-property, default)` so they can be adjusted with CSS, and listed in [`CSS-VARIABLER.md`](CSS-VARIABLER.md).
+- Sizes and colors are written as `var(--module-property, default)` so they can be adjusted with CSS, and listed in [`CSS-VARIABLES.md`](CSS-VARIABLES.md).
 
 ### Heading levels
 
@@ -318,6 +318,30 @@ Strings in `module.json` and the texts in `Editor::strings()` are added to the `
 | `kriswebb_select_sources` (filter) | Options for a `select` field with a named source. |
 | `kriswebb_content_security_policy` (filter) | Change the Content-Security-Policy. |
 
-## Known gaps
+## Design decisions
 
-See [`NASTA-STEG.md`](NASTA-STEG.md) for known shortcomings, what has not been tested and what is planned. The main ones: no automated tests, no CI, and a page with a container module (columns) must not be saved in the block editor, because the modules inside it are lost there.
+The reasons behind the main choices, so they are not undone by accident.
+
+- **A fixed shell with modules between.** The header and footer cannot be turned off or reordered; everything between them can. Editors work under pressure and should not be able to break the frame of the site.
+- **Fields are declared once, as data.** A field type defines storage, sanitizing, rendering and its editor control in one place, and every module gets it. Modules never write their own editing or sanitizing code, so a new module cannot introduce a new hole.
+- **Dynamic blocks in `post_content`, attributes only.** On/off is an attribute and the order is the order of the blocks. Revisions and history come from WordPress, which is how a change is rolled back during a crisis. Because no markup is stored, changing a `render.php` later never causes "unexpected content" errors.
+- **The same `render.php` everywhere.** The public page, the editor and the block editor preview cannot differ, because they are the same file.
+- **Editing happens on the page.** The site is edited rarely and by people who are not WordPress users, so the simplest place is the page itself. The block editor previews and reorders but does not edit fields.
+- **The server sanitizes against the declaration on every save**, whichever way the save arrives. The type check WordPress does on block attributes is not enough.
+- **One change per request, with a version.** A save is refused if someone else saved in between, rather than overwriting their work.
+- **Visitors never reach PHP.** Full-page cache, emptied on save, and no user-specific output in public HTML. This is what keeps the site up under load, and it is why the editing layer is only printed for logged-in users.
+- **A light page with no external dependencies:** system fonts, module CSS only where the module is shown, no CDNs. It has to work when other things are down.
+- **No licensed field plugin** (such as ACF). The field system is the theme's own, so there is no license cost and no dependency to keep in step.
+- **Everything pinned and built into the image.** Production never downloads or updates anything at runtime.
+
+## Pitfalls
+
+- `supports.autoRegister`, which gives the server-rendered preview in the block editor without JavaScript of our own, is an unstable API in WordPress 7.x. Nothing else is built on it.
+- The WordPress components CSS sets `position: relative` on every element with `role="region"`. The dock is therefore an `<aside>`.
+- The production image bakes in the Swedish core translation for the locked WordPress version. If none exists for a new version the build fails on purpose.
+- Moving a TinyMCE iframe in the DOM reloads it and loses its content. Repeater rows therefore keep their index as React key, and the rich text control puts the right content back when a row moves.
+- A new inline script for visitors is blocked by the Content-Security-Policy unless its hash is added in `Theme\Security`.
+
+## Known issues and plans
+
+What is missing, wrong or unverified today is in [`KNOWN-ISSUES.md`](KNOWN-ISSUES.md); planned work is in [`ROADMAP.md`](ROADMAP.md). The main issues: no automated tests, no CI, and a page with a container module (columns) must not be saved in the block editor, because the modules inside it are lost there.
