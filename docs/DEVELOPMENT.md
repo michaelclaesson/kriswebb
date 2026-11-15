@@ -1,0 +1,308 @@
+# How Kriswebb is built
+
+For anyone who is going to change or extend the solution. It describes the code as it is; the reasons behind the design are in [`ARKITEKTUR.md`](ARKITEKTUR.md).
+
+## The idea in one paragraph
+
+A page is a fixed shell (header, footer) with **modules** between them. A module is a folder with a JSON declaration of its fields and a PHP template. Modules are stored as WordPress dynamic blocks: only their field values are saved in `post_content`, never markup. Editors change them on the public page through a small React application that talks to the theme's own REST routes. The server sanitizes every value against the module's declaration, on save and again on output. Anonymous visitors get plain cached HTML with none of the editing layer.
+
+## Repository layout
+
+```
+config/                     Bedrock configuration (application.php, environments/)
+docker/nginx/               nginx.conf, site template, security headers
+docker/php/                 PHP ini files and setup.sh (idempotent install/configure step)
+Dockerfile                  images: dev, prod, nginx, nginx-prod, and the theme build
+compose.yaml                development stack
+compose.prod.yaml           production stack
+docs/                       documentation
+tests/                      Pest tests (placeholder only)
+web/                        document root
+  wp/                       WordPress core (Composer, not in git)
+  app/plugins/              plugins (Composer, not in git)
+  app/themes/kriswebb/      the theme: everything specific to this site
+pint.json, phpcs.xml.dist   PHP formatting and checks
+```
+
+The theme:
+
+```
+functions.php               autoloader, boots the classes below, theme supports and menus
+header.php, footer.php      skip link, header, breadcrumbs, <main>, footer
+front-page.php, page.php    pages built from modules
+single.php                  a news post (title, date, categories, summary, then modules)
+home.php, index.php         news page and archives; template-parts/loop.php is the list
+404.php
+
+app/                        PHP classes, PSR-4, namespace Kriswebb\ (app/Theme/Assets.php = Kriswebb\Theme\Assets)
+  Fields/                   the field system: one class per field type
+  Modules/                  module core: discovery, block registration, sanitizing, heading levels
+  Editor/                   front-end editor: dock, REST routes, creating and changing content
+  Theme/                    shell: header, footer, Customizer, colors, assets, cache, breadcrumbs, security
+
+modules/<name>/             one folder per module: module.json, render.php, optional style.css
+src/scss/                   shell styles (main.scss) and editor styles (editor.scss)
+src/js/                     shell scripts (main.js) and the editor (editor/)
+assets/icons/lucide/        the icons that may be used (inlined as SVG)
+languages/                  sv_SE.po and the compiled sv_SE.mo
+dist/                       built CSS/JS (Vite, not in git)
+```
+
+There is no Composer autoloading or other dependency inside the theme: `functions.php` registers a small PSR-4 autoloader.
+
+## Modules
+
+### What a module is
+
+```
+modules/hero/
+  module.json   title, description, icon, fields, behavior
+  render.php    markup; the same file on the public page, in the editor and in the block editor preview
+  style.css     optional; loaded only on pages where the module is shown
+```
+
+`Kriswebb\Modules\Modules` finds every folder in `modules/` and registers it as the dynamic block `kriswebb/<folder>`. A module has no PHP class of its own and may not depend on another module. What every module needs (on/off, width, spacing, sanitizing, the wrapping element, CSS loading, the catalog entry) is in `Kriswebb\Modules\Module`.
+
+Stored content looks like this. Values equal to the default are not stored, so a module without attributes shows its (translated) default texts:
+
+```html
+<!-- wp:kriswebb/hero {"heading":"Strömavbrott i centrum","spaceTop":true} /-->
+```
+
+### module.json
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `title`, `description` | folder name, empty | Shown to editors. Translated through the `.po` file. |
+| `icon` | `block-default` | Dashicon name, for the catalog and the block editor. |
+| `fields` | none | Field name to declaration, see below. Names are camelCase letters and digits. `enabled` is reserved. |
+| `multiple` | `true` | May be added more than once on a page. |
+| `locked` | `false` | Cannot be hidden or removed. |
+| `defaultEnabled` | `true` | Shown when newly added. |
+| `widths` | `full`, `normal`, `narrow` | Widths an editor may choose. `normal` is always allowed. |
+| `defaultWidth` | `normal` | Width of an instance that has none stored. |
+| `element` | `div` | Wrapping element: `div`, `li` or `ul`. |
+| `standalone` | `true` | May be added directly on a page. |
+| `internal` | `false` | Part of another module (a column): never added, moved or changed on its own. |
+| `accepts` | none | Modules that may be added inside this one. |
+| `defaults` | none | Modules a new instance starts with inside it. |
+| `slots` | none | `{ "module": "column", "countField": "count" }`: the module always contains exactly as many of that child as the field says. |
+
+Every instance also has the attributes `enabled`, `width`, `spaceTop` (default off) and `spaceBottom` (default on). The wrapper gets the classes `module module-<name>`, `module--width-<width>` and `module--space-top|bottom`.
+
+### Fields
+
+A field declaration has `type`, `label`, and optionally `help`, `default` and `showIf` (show the control only when other fields have given values, for example `{ "display": "cards" }`).
+
+| Type | Stored as | Extra keys | Renders |
+|------|-----------|------------|---------|
+| `text` | string | | escaped text |
+| `textarea` | string | | paragraphs of escaped text |
+| `richtext` | string (HTML) | `variant: "full"` adds h2–h4 and blockquote | sanitized HTML (p, br, strong, em, ul, ol, li, a) |
+| `select` | string | `options`: value to label, or a source name (`"categories"`) | the label of the chosen option |
+| `icon` | string | `icons`: icon name to label; the icon must exist in `assets/icons/lucide/` | inline SVG, always `aria-hidden` |
+| `link` | `{ url, label }` | | `<a>`, only when both are filled in; http, https, mailto and tel only |
+| `image` | `{ id, alt, decorative }` | | `<img>` with `srcset`; empty `alt` when decorative |
+| `repeater` | array of rows | `fields` (sub-fields), `max`, `rowLabel`, `addLabel` | nothing: the template loops over the rows |
+
+A field type is one class in `app/Fields/` extending `FieldType`: its name, the block attribute type, the empty value, `sanitize()` and `render()`, and optionally `editorDeclaration()`/`editorValue()` to hand the editor extra display data (icon drawings, an image preview address). Its control in the editor is a function in `src/js/editor/fields.js`.
+
+### render.php
+
+The template is included inside `Module::includeTemplate()` and has these variables:
+
+| Variable | Contents |
+|----------|----------|
+| `$fields` | Sanitized values, field name to value. |
+| `$render( 'field', $args )` | Safe HTML for a field, produced by its field type. `$args` are options such as `class`, and for images `size`, `sizes`, `loading`. |
+| `$module` | The `Module`. |
+| `$block` | The `WP_Block` (or null); `$block->inner_blocks` are the modules inside. |
+| `$children()` | The rendered modules inside, in order. |
+| `$width` | `normal`, `full` or `narrow`. |
+
+Rules for templates:
+
+- Print nothing when there is nothing to show (`return;`). `Module` then prints no wrapper either.
+- Use `$render()` for field output. Anything else must be escaped in the template.
+- A module heading asks `Kriswebb\Modules\PageHeading::tag()` for its element, and only when the heading is actually printed.
+- Sizes and colors are written as `var(--module-property, default)` so they can be adjusted with CSS, and listed in [`CSS-VARIABLER.md`](CSS-VARIABLER.md).
+
+### Heading levels
+
+There is always exactly one `h1`. `PageHeading` decides which:
+
+- A template without an `h1` of its own (`front-page.php`, `page.php`) calls `PageHeading::offerFor( $post )`, renders the content, and prints the page title as `h1` only if `PageHeading::wasTaken()` is false.
+- On the front page the first module heading takes the `h1`. On other pages only the modules in `PageHeading::TITLE_MODULES` (the hero) may; other module headings are `h2` and the page title stays the `h1`.
+- A container passes the level for its children through `Kriswebb\Modules\Context` (cards sit one level below the columns heading).
+- News posts (`single.php`) always use the post title.
+
+### Adding a module
+
+1. Create `modules/<name>/` with `module.json` and `render.php` (copy `modules/image/` for a simple one, `modules/accordion/` for a repeater, `modules/columns/` and `modules/column/` for a container).
+2. Add `style.css` if it needs styles. Use the color tokens (`--color-text`, `--color-secondary`, `--color-on-secondary` and so on), never fixed colors, so all four display modes work.
+3. Add every string in `module.json` (title, description, labels, help, defaults, option labels) to `languages/sv_SE.po` by hand and compile it. These strings are translated at runtime and no tool extracts them.
+4. No registration and no JavaScript are needed. The module appears in "Add module".
+
+A module that needs data (the news module runs a `WP_Query`) does so in `render.php`.
+
+### Adding a field type
+
+1. A class in `app/Fields/` extending `FieldType`, added to the list in `FieldTypes::all()` (or through the `kriswebb_field_types` filter).
+2. A control in `src/js/editor/fields.js`, added to `CONTROLS`. It receives `{ field, value, onChange, id, strings }`.
+
+## Saving and sanitizing
+
+Every save of a post goes through `Modules::sanitizeOnSave()` (the `wp_insert_post_data` filter), whether it comes from the front-end editor, the block editor, the REST API or WP-CLI:
+
+1. The blocks are parsed, and for every module block the attributes are sanitized by `Module::sanitizeAttributes()`: known fields through their field type, unknown attributes dropped.
+2. Containers are normalized: only accepted children, and exactly the declared number of slots (cards of a removed column move to the last remaining one).
+3. The blocks are serialized back.
+
+On output `Module::render()` sanitizes the values again; stored data is never trusted. Modules that are turned off are skipped in `pre_render_block`, so they print nothing and load no CSS.
+
+For users without `unfiltered_html`, WordPress runs `wp_kses` over block attributes before saving, which turns `&` into `&amp;`. `Sanitize::text()` and `Sanitize::url()` decode first so the stored value is the same whoever saves.
+
+## The front-end editor
+
+Loaded only for logged-in users who may edit posts (`Editor::enqueue()`); the dock is printed by `Dock`. It replaces the WordPress toolbar on the public site.
+
+### Server
+
+| Class | Role |
+|-------|------|
+| `Editor\Editor` | Loads the script and styles, passes configuration and all interface texts (`strings()`) to the script. |
+| `Editor\Dock` | The floating control, its shortcuts, and the "Draft" strip. |
+| `Editor\PageModules` | Reads the blocks of a post, applies one change, saves, and describes the result (rendered HTML and values per module, plus the catalog). |
+| `Editor\RestController` | Routes for the modules of a post. |
+| `Editor\CreateController`, `NewContent` | Creating a page or a news post. |
+| `Editor\SettingsController` | Title, summary, status and trashing of a post. |
+| `Editor\CategoriesController` | News categories. |
+
+Routes, all under `/wp-json/kriswebb/v1` and all requiring the REST nonce:
+
+| Route | Capability | Does |
+|-------|------------|------|
+| `GET /pages/<id>/modules` | `edit_post` | Items in order with rendered markup and values, the catalog, and a `version`. |
+| `POST /pages/<id>/modules` | `edit_post` | One change: `{ version, op }`. Answers like the GET. |
+| `POST /pages`, `POST /news` | `edit_pages` / `edit_posts` | Creates a page or news post. Without publish rights it becomes a draft. |
+| `POST /posts/<id>`, `DELETE /posts/<id>` | `edit_post` / `delete_post` | Settings; move to the trash. The front page and news page cannot be unpublished or removed. |
+| `GET/POST /categories`, `POST/DELETE /categories/<id>` | `manage_categories` | List, add, rename, remove. |
+
+A change (`op`) has a `type` and names a module by its `path`, a list of indexes from the top of the page (`[4, 1, 0]` is the first card in the second column of the fifth module):
+
+| `type` | Arguments |
+|--------|-----------|
+| `add` | `module`, `parent` (path of the container, `[]` for the page), `position` |
+| `update` | `path`, `values` |
+| `move` | `path`, `to` (index among its siblings) |
+| `toggle` | `path`, `enabled` |
+| `space` | `path`, `side` (`top`/`bottom`), `value` |
+| `width` | `path`, `value` |
+| `duplicate`, `remove` | `path` |
+
+`version` is a hash of the stored content. If it does not match, someone else saved in between and the server answers 409 without saving. Every successful change saves the post (a WordPress revision), empties the page cache and answers with the modules rendered again through the same `render.php`, so what the editor shows is what visitors get.
+
+### Client
+
+`src/js/editor/index.js` is one React application using the React and components that ship with WordPress (`window.wp.element`, `window.wp.components`), written with `createElement` calls rather than JSX. It mounts in the dock and renders the module list into the page's `.modules` element through a portal.
+
+- `App` holds the state and the `change()` function; `Item`, `SlotBox`, `AddSlot` and `LayoutMenu` are the editing chrome; `ModuleEditor`, `CreateDialog`, `SettingsDialog`, `CategoriesDialog` and `Catalog` are the dialogs.
+- `fields.js` has one control per field type, `icons.js` the line icons.
+- Leaving editing mode reloads the page, so the server decides the `h1` and the breadcrumbs.
+- Interface texts come from PHP (`Editor::strings()`), so they are translated in the `.po` file like everything else. Add new texts there, not in JavaScript.
+- Focus is moved to a sensible control after each change (`data-kw-focus` keys), and results are announced with `wp.a11y.speak()`.
+
+The block editor shows a server-rendered preview of each module and can reorder them, but fields are edited on the page.
+
+## The shell
+
+| Class | Role |
+|-------|------|
+| `Theme\Header` | Logo or site name, main menu, display settings, account menu. |
+| `Theme\Footer` | Two text columns, link menu, copyright line. Clearing a field in the Customizer hides that part. |
+| `Theme\Customizer` | Dark-mode logo, brand colors, footer texts, live preview partials. |
+| `Theme\Colors`, `Theme\Palette` | Color math and the generated palette. |
+| `Theme\Breadcrumbs` | The trail, printed above the content or directly below a hero that starts the page. |
+| `Theme\Posts` | Category navigation and category links for news. |
+| `Theme\Assets` | Reads the Vite manifest and enqueues the hashed files. |
+| `Theme\Cache` | Empties the page cache when content that shows on several pages changes. |
+| `Theme\Security` | The Content-Security-Policy. |
+| `Theme\Icons`, `Theme\EditLink` | Inline SVG icons; pencil links to the Customizer for editors. |
+
+### Colors and display modes
+
+The editor chooses a primary and a secondary color (and the three banner colors) in the Customizer. `Palette::forMode()` derives every other color for each of four modes: light, dark, light high contrast and dark high contrast. Text reaches 4.5:1 in the normal modes and 7:1 in high contrast; a color that falls short is moved until it does (`Colors::ensureContrast()`).
+
+The result is printed as CSS custom properties (`--color-*`). Which mode applies is decided in CSS from `prefers-color-scheme` and `prefers-contrast`, overridden by `data-theme` and `data-contrast` on `<html>` when the visitor has chosen in the display settings. The choice is stored in `localStorage` and applied by a small inline script before first paint (`Palette::EARLY_SCRIPT`), so the HTML is the same for everyone and can be cached.
+
+When adding styles: use the tokens, pair each surface with its text token (`--color-secondary` with `--color-on-secondary`, `--color-primary` with `--color-on-primary`), and give focus outlines the text color of the surface they are on.
+
+### Assets
+
+Vite builds `src/scss/main.scss`, `src/js/main.js`, `src/scss/editor.scss` and `src/js/editor/index.js` into `dist/` with content hashes and a manifest. `Assets` reads the manifest; scripts are loaded as script modules. Module `style.css` files are not built: they are registered as they are and WordPress inlines them on pages where the module is shown. In development the `node` container runs `vite build --watch`.
+
+## Accessibility rules
+
+These are requirements for every change:
+
+- Nothing may work only with hover. Menus and popovers are native `<details>`; anything shown on hover is also shown on focus and reachable on touch screens.
+- Everything works with a keyboard, and focus is visible on every surface.
+- Meaning is never carried by color alone (the banner says its type in text, selected options have a mark).
+- Contrast holds in all four display modes. Use the tokens.
+- Without JavaScript the site still works: the menu is visible, panels open, system color preferences apply.
+- Respect `prefers-reduced-motion` and `forced-colors`.
+- Images have an alt text or are marked as decorative; the editor asks.
+
+## Caching
+
+nginx caches full pages (`docker/nginx/site.conf.template`): anonymous GET requests without a query string, for one hour, and it keeps serving the last good copy if PHP or the database fails. Requests with a login cookie, the admin, the login page, cron and the REST API always bypass the cache. In development the cache is off (`APP_SKIP_CACHE`).
+
+The cache is emptied by the nginx-helper plugin, which deletes the cache files on a volume shared by nginx and PHP. `Theme\Cache::purge()` empties all of it; it is called after every change in the front-end editor and when the Customizer, a menu, a published news post or a category changes.
+
+Consequences for code: **never print anything user-specific for anonymous visitors** (no nonces, no login state, no "now"). The editing layer is only printed for logged-in users, who bypass the cache.
+
+## Security
+
+- **Capabilities and nonces:** every REST route has a `permission_callback` and uses WordPress cookie authentication with the REST nonce.
+- **Sanitizing:** by the field declaration, on save and on output (see above).
+- **Headers:** nginx adds `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and, over HTTPS, `Strict-Transport-Security` to every response (`docker/nginx/security-headers.conf`). The snippet is included in the server block and again in the PHP location, because nginx does not inherit `add_header` into a location that has its own.
+- **Content-Security-Policy:** sent by `Theme\Security` for front-end pages. Visitors may only run scripts from the site itself, the theme's one inline script (allowed by its hash, computed from `Palette::EARLY_SCRIPT`) and the speculation rules WordPress prints. Logged-in users get a looser script policy because the WordPress editing tools need it. To allow another source, for example a video service in `frame-src`, use the `kriswebb_content_security_policy` filter. Do not add inline scripts for visitors: they will be blocked.
+- **Configuration:** secrets come from the environment (`.env`, never committed). File editing and plugin/theme installation from the admin are disabled.
+
+## Docker
+
+- `Dockerfile` builds the theme assets, a PHP base image, a `dev` image (code bind-mounted) and a `prod` image with dependencies and built assets baked in, plus nginx images.
+- `docker/php/setup.sh` runs on every `up` and is safe to repeat: installs WordPress the first time, sets language, time zone and permalinks, activates the theme and the cache plugin, and creates the front page, the news page and the footer menu once.
+- The Swedish core translation is baked into the production image for the locked WordPress version.
+
+## Code style and checks
+
+- **PHP:** PER (PSR-style), formatted by Pint (`pint.json`). One class per file, PSR-4, classes `final` unless they are meant to be extended (`FieldType`). The HTML part of templates is indented with tabs.
+- **PHP checks:** phpcs runs only the WordPress sniffs that find real defects: output escaping, nonces and input, translation calls, prepared SQL, overwritten globals and enqueue parameters (`phpcs.xml.dist`). An output that is already safe is marked with a `phpcs:ignore` comment that says why.
+- **JavaScript:** eslint with the WordPress plugin (`eslint.config.mjs` in the theme), which also formats with Prettier in WordPress style.
+- **Language:** code, comments and translatable strings in English. Swedish only in `languages/sv_SE.po`.
+- **Versions:** exact, never ranges, for anything new.
+
+Run `composer lint` and `npm run lint` (in the theme, or `docker compose exec node npm run lint`) before committing.
+
+## Translations
+
+All strings use the text domain `kriswebb`. Swedish is in `languages/sv_SE.po`; compile after every change:
+
+```bash
+msgfmt -o web/app/themes/kriswebb/languages/sv_SE.mo web/app/themes/kriswebb/languages/sv_SE.po
+```
+
+Strings in `module.json` and the texts in `Editor::strings()` are added to the `.po` file by hand. Default texts must be neutral: nothing about a particular organisation.
+
+## Extension points
+
+| Hook | Use |
+|------|-----|
+| `kriswebb_field_types` (filter) | Add or replace field types. |
+| `kriswebb_select_sources` (filter) | Options for a `select` field with a named source. |
+| `kriswebb_content_security_policy` (filter) | Change the Content-Security-Policy. |
+
+## Known gaps
+
+See [`GRANSKNING.md`](GRANSKNING.md) for open review points and [`NASTA-STEG.md`](NASTA-STEG.md) for what is planned. The main ones: no automated tests, no CI, the editor script is one large file, and footer texts are still edited in the Customizer rather than on the page.
