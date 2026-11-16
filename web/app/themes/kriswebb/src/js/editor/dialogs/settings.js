@@ -11,14 +11,15 @@ import {
 	TextControl,
 	useState,
 } from '../wp.js';
-import { FormFooter, statusOptions } from '../form.js';
+import { CategoryChoices, FormFooter, statusOptions } from '../form.js';
 import { SIZE } from '../shared.js';
 
-/** Title, summary (news), status and removal of the page or news item being viewed. */
-export function SettingsDialog( { post, strings, onClose } ) {
+/** Title, summary and categories (news), status and removal of the page or news item being viewed. */
+export function SettingsDialog( { post, categories, strings, onClose } ) {
 	const [ values, setValues ] = useState( {
 		title: post.title,
 		excerpt: post.excerpt,
+		categories: post.categories,
 		status: post.status === 'publish' ? 'publish' : 'draft',
 	} );
 	const [ dirty, setDirty ] = useState( false );
@@ -51,7 +52,9 @@ export function SettingsDialog( { post, strings, onClose } ) {
 				( post.status === 'publish' ? 'publish' : 'draft' );
 		const data = {
 			title: values.title,
-			...( post.type === 'post' ? { excerpt: values.excerpt } : {} ),
+			...( post.type === 'post'
+				? { excerpt: values.excerpt, categories: values.categories }
+				: {} ),
 			...( statusChanged ? { status: values.status } : {} ),
 		};
 		apiFetch( { path: post.path, method: 'POST', data } )
@@ -115,6 +118,14 @@ export function SettingsDialog( { post, strings, onClose } ) {
 								onChange: set( 'excerpt' ),
 							} )
 						)
+					: null,
+				post.type === 'post' && categories.length
+					? h( CategoryChoices, {
+							categories,
+							selected: values.categories,
+							strings,
+							onChange: set( 'categories' ),
+						} )
 					: null,
 				canChangeStatus
 					? h(

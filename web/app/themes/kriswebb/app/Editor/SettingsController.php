@@ -3,7 +3,7 @@
 /**
  * REST routes for the settings of one page or news item in the front-end editor.
  *
- *   POST   /kriswebb/v1/posts/<id>   { title, excerpt, status }   status: publish or draft
+ *   POST   /kriswebb/v1/posts/<id>   { title, excerpt, categories, status }   status: publish or draft
  *   DELETE /kriswebb/v1/posts/<id>                                 moves it to the trash
  *
  * @package Kriswebb
@@ -72,6 +72,10 @@ final class SettingsController
         }
         if (isset($request['excerpt']) && 'post' === $post->post_type) {
             $data['post_excerpt'] = NewContent::excerpt($request['excerpt']);
+        }
+        if (isset($request['categories']) && 'post' === $post->post_type) {
+            // An empty list leaves WordPress to use the default category.
+            $data['post_category'] = NewContent::categories($request['categories']);
         }
         if (isset($request['status']) && in_array($request['status'], ['publish', 'draft'], true) && $request['status'] !== $post->post_status) {
             if (self::isEssential($post->ID) || ('publish' === $request['status'] && ! current_user_can('publish_post', $post->ID))) {

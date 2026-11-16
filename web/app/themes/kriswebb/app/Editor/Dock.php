@@ -47,10 +47,6 @@ final class Dock
     {
         $links = [];
 
-        $post_id = is_singular() ? (int) get_queried_object_id() : 0;
-        if ($post_id && current_user_can('edit_post', $post_id)) {
-            $links[] = [__('Edit this page in the admin', 'kriswebb'), (string) get_edit_post_link($post_id, 'raw')];
-        }
         if (current_user_can('customize')) {
             $here = home_url(add_query_arg([]));
             $links[] = [__('Customize appearance', 'kriswebb'), add_query_arg('url', rawurlencode($here), wp_customize_url())];

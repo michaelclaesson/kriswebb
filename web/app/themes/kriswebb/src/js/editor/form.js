@@ -1,7 +1,7 @@
 /**
  * Parts shared by the slide-out forms.
  */
-import { Button, h } from './wp.js';
+import { Button, CheckboxControl, h } from './wp.js';
 import { SIZE } from './shared.js';
 
 /** Footer of a slide-out with unsaved-changes confirmation: the buttons, or the question to discard. */
@@ -69,6 +69,29 @@ export function FormFooter( {
 					),
 					extra || null,
 				]
+	);
+}
+
+/** The news categories as checkboxes. `selected` is a list of ids; `onChange` gets the new list. */
+export function CategoryChoices( { categories, selected, strings, onChange } ) {
+	return h(
+		'fieldset',
+		{ className: 'kw-group kw-field' },
+		h( 'legend', { className: 'kw-group__legend' }, strings.categories ),
+		categories.map( ( category ) =>
+			h( CheckboxControl, {
+				key: category.id,
+				__nextHasNoMarginBottom: true,
+				label: category.name,
+				checked: selected.includes( category.id ),
+				onChange: ( checked ) =>
+					onChange(
+						checked
+							? [ ...selected, category.id ]
+							: selected.filter( ( id ) => id !== category.id )
+					),
+			} )
+		)
 	);
 }
 

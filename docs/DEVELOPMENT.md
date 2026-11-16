@@ -57,7 +57,7 @@ There is no Composer autoloading or other dependency inside the theme: `function
 ```
 modules/hero/
   module.json   title, description, icon, fields, behavior
-  render.php    markup; the same file on the public page, in the editor and in the block editor preview
+  render.php    markup; the same file on the public page and in the front-end editor
   style.css     optional; loaded only on pages where the module is shown
 ```
 
@@ -74,7 +74,7 @@ Stored content looks like this. Values equal to the default are not stored, so a
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `title`, `description` | folder name, empty | Shown to editors. Translated through the `.po` file. |
-| `icon` | `block-default` | Dashicon name, for the catalog and the block editor. |
+| `icon` | `block-default` | Dashicon name, for the catalog. |
 | `fields` | none | Field name to declaration, see below. Names are camelCase letters and digits. `enabled` is reserved. |
 | `multiple` | `true` | May be added more than once on a page. |
 | `locked` | `false` | Cannot be hidden or removed. |
@@ -152,7 +152,7 @@ A module that needs data (the news module runs a `WP_Query`) does so in `render.
 
 ## Saving and sanitizing
 
-Every save of a post goes through `Modules::sanitizeOnSave()` (the `wp_insert_post_data` filter), whether it comes from the front-end editor, the block editor, the REST API or WP-CLI:
+Every save of a post goes through `Modules::sanitizeOnSave()` (the `wp_insert_post_data` filter), whether it comes from the front-end editor, the REST API or WP-CLI:
 
 1. The blocks are parsed, and for every module block the attributes are sanitized by `Module::sanitizeAttributes()`: known fields through their field type, unknown attributes dropped.
 2. Containers are normalized: only accepted children, and exactly the declared number of slots (cards of a removed column move to the last remaining one).
@@ -175,7 +175,7 @@ Loaded only for logged-in users who may edit posts (`Editor::enqueue()`); the do
 | `Editor\PageModules` | Reads the blocks of a post, applies one change, saves, and describes the result (rendered HTML and values per module, plus the catalog). |
 | `Editor\RestController` | Routes for the modules of a post. |
 | `Editor\CreateController`, `NewContent` | Creating a page or a news post. |
-| `Editor\SettingsController` | Title, summary, status and trashing of a post. |
+| `Editor\SettingsController` | Title, summary, categories (news), status and trashing of a post. |
 | `Editor\CategoriesController` | News categories. |
 
 Routes, all under `/wp-json/kriswebb/v1` and all requiring the REST nonce:
@@ -213,7 +213,7 @@ items.js              the list in editing mode: Item, AddSlot, IconAction, Layou
 dialogs/module.js     the fields of one module
 dialogs/catalog.js    "Add module"
 dialogs/create.js     new page or news post
-dialogs/settings.js   title, summary, status, trash
+dialogs/settings.js   title, summary, categories, status, trash
 dialogs/categories.js news categories
 form.js               the footer shared by the forms (save, cancel, discard confirmation)
 fields.js             one control per field type
@@ -227,7 +227,7 @@ wp.js                 the WordPress handles (h, hooks, components, apiFetch, spe
 - Interface texts come from PHP (`Editor::strings()`), so they are translated in the `.po` file like everything else. Add new texts there, not in JavaScript.
 - Focus is moved to a sensible control after each change (`data-kw-focus` keys), and results are announced with `wp.a11y.speak()`.
 
-The block editor shows a server-rendered preview of each module and can reorder them, but fields are edited on the page.
+The block editor is turned off for pages and news items (`Editor::removeContentEditor()` removes their `editor` support). It could not edit fields and would lose the modules inside a container, and the classic editor that would take its place would show the raw block markup. The admin screen of a page keeps its title, settings and revisions, and saving it leaves the content as it is, so revisions are still the way to roll a page back.
 
 ## The shell
 
@@ -340,8 +340,8 @@ The reasons behind the main choices, so they are not undone by accident.
 - **A fixed shell with modules between.** The header and footer cannot be turned off or reordered; everything between them can. Editors work under pressure and should not be able to break the frame of the site.
 - **Fields are declared once, as data.** A field type defines storage, sanitizing, rendering and its editor control in one place, and every module gets it. Modules never write their own editing or sanitizing code, so a new module cannot introduce a new hole.
 - **Dynamic blocks in `post_content`, attributes only.** On/off is an attribute and the order is the order of the blocks. Revisions and history come from WordPress, which is how a change is rolled back during a crisis. Because no markup is stored, changing a `render.php` later never causes "unexpected content" errors.
-- **The same `render.php` everywhere.** The public page, the editor and the block editor preview cannot differ, because they are the same file.
-- **Editing happens on the page.** The site is edited rarely and by people who are not WordPress users, so the simplest place is the page itself. The block editor previews and reorders but does not edit fields.
+- **The same `render.php` everywhere.** The public page and the front-end editor cannot differ, because they are the same file.
+- **Editing happens on the page.** The site is edited rarely and by people who are not WordPress users, so the simplest place is the page itself. The block editor is turned off, so there is one way to edit and nothing that can silently drop a module.
 - **The server sanitizes against the declaration on every save**, whichever way the save arrives. The type check WordPress does on block attributes is not enough.
 - **One change per request, with a version.** A save is refused if someone else saved in between, rather than overwriting their work.
 - **Visitors never reach PHP.** Full-page cache, emptied on save, and no user-specific output in public HTML. This is what keeps the site up under load, and it is why the editing layer is only printed for logged-in users.
@@ -351,7 +351,6 @@ The reasons behind the main choices, so they are not undone by accident.
 
 ## Pitfalls
 
-- `supports.autoRegister`, which gives the server-rendered preview in the block editor without JavaScript of our own, is an unstable API in WordPress 7.x. Nothing else is built on it.
 - The WordPress components CSS sets `position: relative` on every element with `role="region"`. The dock is therefore an `<aside>`.
 - The production image bakes in the Swedish core translation for the locked WordPress version. If none exists for a new version the build fails on purpose.
 - Moving a TinyMCE iframe in the DOM reloads it and loses its content. Repeater rows therefore keep their index as React key, and the rich text control puts the right content back when a row moves.
@@ -359,4 +358,4 @@ The reasons behind the main choices, so they are not undone by accident.
 
 ## Known issues and plans
 
-What is missing, wrong or unverified today is in [`KNOWN-ISSUES.md`](KNOWN-ISSUES.md); planned work is in [`ROADMAP.md`](ROADMAP.md). The main issues: no automated tests, no CI, and a page with a container module (columns) must not be saved in the block editor, because the modules inside it are lost there.
+What is missing, wrong or unverified today is in [`KNOWN-ISSUES.md`](KNOWN-ISSUES.md); planned work is in [`ROADMAP.md`](ROADMAP.md). The main issues: no automated tests, no CI.

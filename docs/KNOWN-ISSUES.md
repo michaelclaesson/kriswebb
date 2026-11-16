@@ -8,8 +8,6 @@ Last updated 2026-11-16.
 
 - **No automated tests.** `tests/` only has a placeholder. The best places to start: `Fields\Sanitize`, `Theme\Colors`/`Palette`, `Editor\PageModules::apply()`, `Modules\Modules::sanitizeBlocks()` and `Theme\Security::policy()`.
 - **No CI.** Lint is run by hand.
-- **The block editor can destroy container modules.** Module blocks have no `edit` of their own, so if a page with a columns module is opened and saved in the block editor, the cards are lost. Edit such pages on the page itself.
-- **`locked` does not protect against removal in the block editor**, only in the front-end editor.
 - **The accordion prints the panel body past `$render`.** The repeater has no rendering of sub-fields, so `accordion/render.php` uses `wp_kses_post()` itself. The value is already sanitized; this is a structural gap, not a security hole.
 - **The settings dialog shows "Draft"** for a private or scheduled page. The status is no longer changed by mistake, but the list only has two choices.
 - **Heading order:** if a hero comes after another module with a heading on a subpage, an `h2` precedes the page's `h1`.

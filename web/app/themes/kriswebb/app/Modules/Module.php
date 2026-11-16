@@ -243,9 +243,6 @@ final class Module
             'default' => $this->defaultEnabled,
         ];
 
-        // Label of the on/off control in the block editor (see Modules::limitEditorControls()).
-        $enabled['label'] = __('Show on the page', 'kriswebb');
-
         // Space above and below on the page (a module in a column never has it); on unless turned off.
         $attributes = [
             'enabled' => $enabled,

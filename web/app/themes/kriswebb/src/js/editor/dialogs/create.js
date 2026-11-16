@@ -3,7 +3,6 @@
  */
 import {
 	apiFetch,
-	CheckboxControl,
 	h,
 	Modal,
 	SelectControl,
@@ -12,7 +11,7 @@ import {
 	useState,
 } from '../wp.js';
 import { FieldControl } from '../fields.js';
-import { FormFooter, statusOptions } from '../form.js';
+import { CategoryChoices, FormFooter, statusOptions } from '../form.js';
 import { EDIT_HASH, SIZE } from '../shared.js';
 
 /**
@@ -38,13 +37,6 @@ export function CreateDialog( { kind, config, strings, onClose } ) {
 		setDirty( true );
 	};
 	const requestClose = () => ( dirty ? setConfirming( true ) : onClose() );
-	const toggleCategory = ( id, checked ) =>
-		set( 'categories' )(
-			checked
-				? [ ...values.categories, id ]
-				: values.categories.filter( ( value ) => value !== id )
-		);
-
 	const submit = ( event ) => {
 		event.preventDefault();
 		if ( ! values.title.trim() ) {
@@ -117,27 +109,12 @@ export function CreateDialog( { kind, config, strings, onClose } ) {
 					onChange: set( 'content' ),
 				} ),
 				isNews && config.categories.length
-					? h(
-							'fieldset',
-							{ className: 'kw-group kw-field' },
-							h(
-								'legend',
-								{ className: 'kw-group__legend' },
-								strings.categories
-							),
-							config.categories.map( ( category ) =>
-								h( CheckboxControl, {
-									key: category.id,
-									__nextHasNoMarginBottom: true,
-									label: category.name,
-									checked: values.categories.includes(
-										category.id
-									),
-									onChange: ( checked ) =>
-										toggleCategory( category.id, checked ),
-								} )
-							)
-						)
+					? h( CategoryChoices, {
+							categories: config.categories,
+							selected: values.categories,
+							strings,
+							onChange: set( 'categories' ),
+						} )
 					: null,
 				config.canPublish
 					? h(

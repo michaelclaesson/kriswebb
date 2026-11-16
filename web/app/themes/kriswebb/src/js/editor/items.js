@@ -83,7 +83,6 @@ export function SlotBox( {
 	catalog,
 	busy,
 	actions,
-	blockEditorUrl,
 } ) {
 	const module = catalog.find( ( entry ) => entry.name === column.name ) || {
 		accepts: [],
@@ -118,7 +117,6 @@ export function SlotBox( {
 				item: child,
 				count: column.children.length,
 				strings,
-				blockEditorUrl,
 				busy,
 				actions,
 				catalog,
@@ -273,7 +271,6 @@ export function Item( {
 	item,
 	count,
 	strings,
-	blockEditorUrl,
 	busy,
 	actions,
 	catalog,
@@ -341,11 +338,7 @@ export function Item( {
 								h( Icon, { name: 'edit', size: 16 } ),
 								strings.edit
 							)
-						: h(
-								'a',
-								{ className: 'kw-chip', href: blockEditorUrl },
-								strings.openBlockEditor
-							),
+						: null,
 					isModule && item.name === 'news'
 						? h(
 								'button',
@@ -454,7 +447,6 @@ export function Item( {
 								catalog,
 								busy,
 								actions,
-								blockEditorUrl,
 							} )
 						)
 					)

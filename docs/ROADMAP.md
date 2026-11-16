@@ -15,7 +15,6 @@ Last updated 2026-11-16.
 
 ## Decisions to make
 
-- **The block editor:** should fields be editable there too (a button on the block that opens the same form), or should the block editor be turned off for pages built from modules? Today it shows a preview and can reorder, and saving a page with a container module there loses its content.
 - **Static snapshot:** export the HTML on every save to separate hosting, so the site stays up even if WordPress and the database are down. The largest gain in robustness for a crisis site, but a project of its own.
 
 ## Ideas

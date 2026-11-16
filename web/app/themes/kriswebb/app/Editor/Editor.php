@@ -25,6 +25,19 @@ final class Editor
         add_action('rest_api_init', [SettingsController::class, 'register']);
         add_action('rest_api_init', [CategoriesController::class, 'register']);
         add_action('wp_enqueue_scripts', [self::class, 'enqueue'], 30);
+        // Pages and news items are edited on the page itself. The block editor, and the classic
+        // editor that would replace it, would show or lose the module blocks, so neither is offered.
+        add_action('init', [self::class, 'removeContentEditor']);
+    }
+
+    /**
+     * Takes the content editor away from pages and posts. Without it the admin screen of a page
+     * keeps its title, settings and revisions, and saving it leaves the content as it is.
+     */
+    public static function removeContentEditor(): void
+    {
+        remove_post_type_support('page', 'editor');
+        remove_post_type_support('post', 'editor');
     }
 
     /**
@@ -37,6 +50,25 @@ final class Editor
         }
         $post = get_queried_object();
         return $post instanceof \WP_Post && current_user_can('edit_post', $post->ID) ? $post : null;
+    }
+
+    /**
+     * Puts a pencil after a part of the page that is not a module (the heading, the summary of a
+     * news item). While editing, the pencil opens the settings of the page or news item. For
+     * everyone who cannot edit the page the HTML comes back unchanged, so the public page is the same.
+     *
+     * @param string $html  The part, as HTML that is already escaped. Empty to print only the pencil.
+     * @param string $label Accessible name of the pencil, for example "Edit heading".
+     */
+    public static function withPencil(string $html, string $label): string
+    {
+        if (! Dock::isVisible() || null === self::editablePost()) {
+            return $html;
+        }
+        return '<div class="kw-pencil-row">' . $html
+            . '<button type="button" class="kw-pencil" data-kw-action="settings" aria-label="' . esc_attr($label) . '" title="' . esc_attr($label) . '">'
+            . '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
+            . '</button></div>';
     }
 
     public static function enqueue(): void
@@ -67,7 +99,6 @@ final class Editor
             'script_module_data_' . self::SCRIPT,
             static fn() => [
                 'path' => $post ? '/' . RestController::ROUTE_NAMESPACE . '/pages/' . $post->ID . '/modules' : '',
-                'blockEditorUrl' => $post ? (string) get_edit_post_link($post->ID, 'raw') : '',
                 'strings' => self::strings(),
                 'post' => $post ? self::postData($post) : null,
                 'categories' => [
@@ -109,6 +140,7 @@ final class Editor
             'status' => $post->post_status,
             'title' => $post->post_title,
             'excerpt' => $post->post_excerpt,
+            'categories' => 'post' === $post->post_type ? array_map('intval', wp_get_post_categories($post->ID)) : [],
             'canPublish' => ! $essential && current_user_can('publish_post', $post->ID),
             'canUnpublish' => ! $essential && current_user_can('edit_post', $post->ID),
             'canDelete' => ! $essential && current_user_can('delete_post', $post->ID),
@@ -156,7 +188,6 @@ final class Editor
             'hidden' => __('Hidden on the page', 'kriswebb'),
             'alwaysShown' => __('Always shown', 'kriswebb'),
             'otherContent' => __('Text and other content', 'kriswebb'),
-            'openBlockEditor' => __('Edit in the block editor', 'kriswebb'),
             'saveChanges' => __('Save changes', 'kriswebb'),
             'cancel' => __('Cancel', 'kriswebb'),
             'saving' => __('Saving…', 'kriswebb'),

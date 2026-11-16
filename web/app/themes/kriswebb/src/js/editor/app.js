@@ -34,7 +34,7 @@ import {
 } from './shared.js';
 
 export function App( { config, container } ) {
-	const { strings, path, blockEditorUrl, create, post, categories } = config;
+	const { strings, path, create, post, categories } = config;
 	// Archives and the like have no modules to edit, but pages and news can still be created.
 	const editable = !! path && !! container;
 	const [ editing, setEditing ] = useState( false );
@@ -478,7 +478,6 @@ export function App( { config, container } ) {
 										item,
 										count: items.length,
 										strings,
-										blockEditorUrl,
 										busy,
 										actions,
 										catalog,
@@ -537,6 +536,7 @@ export function App( { config, container } ) {
 		dialog === 'settings' && post
 			? h( SettingsDialog, {
 					post,
+					categories: create.news.categories,
 					strings,
 					onClose: () => setDialog( null ),
 				} )

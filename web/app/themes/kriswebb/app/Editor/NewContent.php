@@ -91,7 +91,7 @@ final class NewContent
      * @param mixed $ids Raw category ids.
      * @return int[]
      */
-    private static function categories(mixed $ids): array
+    public static function categories(mixed $ids): array
     {
         $categories = [];
         foreach ((array) $ids as $id) {

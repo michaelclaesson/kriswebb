@@ -28,12 +28,8 @@ final class Modules
     public static function boot(): void
     {
         add_action('init', [self::class, 'registerBlocks']);
-        add_filter('register_block_type_args', [self::class, 'limitEditorControls'], 6, 2);
-        add_filter('block_categories_all', [self::class, 'addBlockCategory']);
         add_filter('pre_render_block', [self::class, 'skipDisabled'], 10, 2);
         add_filter('wp_insert_post_data', [self::class, 'sanitizeOnSave']);
-        add_action('after_setup_theme', [self::class, 'addEditorStyles']);
-        add_filter('block_editor_settings_all', [self::class, 'addEditorPalette']);
     }
 
     /**
@@ -77,14 +73,6 @@ final class Modules
         return array_values(array_map(static fn(Module $module) => $module->catalogEntry(), self::all()));
     }
 
-    /**
-     * True while the block editor asks for a preview of a block.
-     */
-    public static function isEditorPreview(): bool
-    {
-        return wp_is_serving_rest_request() && str_contains((string) ($_SERVER['REQUEST_URI'] ?? ''), '/block-renderer/'); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Only compared.
-    }
-
     public static function registerBlocks(): void
     {
         foreach (self::all() as $module) {
@@ -103,12 +91,8 @@ final class Modules
                     'title' => $module->title,
                     'description' => $module->description,
                     'icon' => $module->icon,
-                    'category' => 'kriswebb',
                     'attributes' => $module->blockAttributes(),
                     'supports' => [
-                        // Server-rendered preview in the block editor without any JavaScript of our own.
-                        // Unstable API in WordPress 7.x: everything else here works without it.
-                        'autoRegister' => true,
                         'multiple' => $module->multiple,
                         'html' => false,
                         'customClassName' => false,
@@ -122,44 +106,6 @@ final class Modules
     }
 
     /**
-     * WordPress gives auto-registered blocks a sidebar control for every text, number and
-     * boolean attribute (at priority 5). Fields are edited on the page itself, so only the
-     * on/off control is kept, and not even that for locked modules.
-     *
-     * @param array<string,mixed> $args       Block type arguments.
-     * @param string              $block_name Block name.
-     * @return array<string,mixed>
-     */
-    public static function limitEditorControls(array $args, string $block_name): array
-    {
-        $module = self::forBlock($block_name);
-        if ($module) {
-            foreach (array_keys((array) ($args['attributes'] ?? [])) as $name) {
-                if ('enabled' !== $name || $module->locked) {
-                    unset($args['attributes'][$name]['autoGenerateControl']);
-                }
-            }
-        }
-        return $args;
-    }
-
-    /**
-     * @param array<int,array<string,mixed>> $categories Block categories.
-     * @return array<int,array<string,mixed>>
-     */
-    public static function addBlockCategory(array $categories): array
-    {
-        array_unshift(
-            $categories,
-            [
-                'slug' => 'kriswebb',
-                'title' => __('Modules', 'kriswebb'),
-            ],
-        );
-        return $categories;
-    }
-
-    /**
      * Modules that are turned off are skipped before WordPress builds the block, so they render
      * nothing and load no CSS.
      *
@@ -169,7 +115,7 @@ final class Modules
     public static function skipDisabled(mixed $pre_render, array $parsed_block): mixed
     {
         $module = self::forBlock($parsed_block['blockName'] ?? null);
-        if ($module && ! self::isEditorPreview() && ! $module->isEnabled((array) ($parsed_block['attrs'] ?? []))) {
+        if ($module && ! $module->isEnabled((array) ($parsed_block['attrs'] ?? []))) {
             return '';
         }
         return $pre_render;
@@ -184,19 +130,12 @@ final class Modules
         if ($module->isEnabled($attrs)) {
             return $module->render($attrs, $block);
         }
-        if (! self::isEditorPreview()) {
-            return '';
-        }
-        // The block editor needs something to select so the module can be turned on again.
-        return '<p style="margin:0;padding:1rem;border:2px dashed currentcolor">' . esc_html(
-            /* translators: %s: module name */
-            sprintf(__('%s: hidden on the page', 'kriswebb'), $module->title),
-        ) . '</p>';
+        return '';
     }
 
     /**
-     * Every save goes through here, whether it comes from the block editor, the front-end
-     * editor, REST or WP-CLI. The type check WordPress does on block attributes is not enough.
+     * Every save goes through here, whether it comes from the front-end editor,
+     * REST or WP-CLI. The type check WordPress does on block attributes is not enough.
      *
      * @param array<string,mixed> $data Slashed post data.
      * @return array<string,mixed>
@@ -332,32 +271,5 @@ final class Modules
             $block['innerContent'][] = "\n";
         }
         return $block;
-    }
-
-    /**
-     * Gives the block editor the theme CSS, so the server-rendered preview of a module looks
-     * like the public page.
-     */
-    public static function addEditorStyles(): void
-    {
-        $css = \Kriswebb\Theme\Assets::entry('src/scss/main.scss');
-        if ($css) {
-            add_theme_support('editor-styles');
-            add_editor_style('dist/' . $css['file']);
-        }
-    }
-
-    /**
-     * The block editor preview uses the light palette and shows modules at full width.
-     *
-     * @param array<string,mixed> $settings Editor settings.
-     * @return array<string,mixed>
-     */
-    public static function addEditorPalette(array $settings): array
-    {
-        $settings['styles'][] = ['css' => ':root{' . \Kriswebb\Theme\Palette::declarations('light') . '}'];
-        // Modules span the full width in the editor too, as on the public page.
-        $settings['styles'][] = ['css' => '.wp-block[data-type^="' . self::BLOCK_NAMESPACE . '"]{max-width:none;margin-left:0;margin-right:0}'];
-        return $settings;
     }
 }
