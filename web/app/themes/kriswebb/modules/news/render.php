@@ -46,32 +46,20 @@ $archive_url = $posts_page ? (string) get_permalink($posts_page) : home_url('/')
 	<?php if (! $has_posts) : ?>
 		<p class="module-news__empty"><?php esc_html_e('There is no news right now.', 'kriswebb'); ?></p>
 	<?php else : ?>
-	<ul class="module-news__list<?php echo 'cards' === $fields['display'] ? ' module-news__list--cards module-news__list--columns-' . (int) $fields['columns'] : ''; ?>">
+	<ul role="list" class="module-news__list<?php echo 'cards' === $fields['display'] ? ' module-news__list--cards module-news__list--columns-' . (int) $fields['columns'] : ''; ?>">
 		<?php
     while ($query->have_posts()) {
         $query->the_post();
-        $categories = 'yes' === $fields['showCategories'] ? get_the_category() : [];
         ?>
-			<li class="module-news__item">
-				<p class="module-news__meta">
-					<time datetime="<?php echo esc_attr(get_the_date('c')); ?>"><?php echo esc_html(get_the_date()); ?></time>
-					<?php if ($categories) : ?>
-						<span class="module-news__categories">
-							<span class="screen-reader-text"><?php esc_html_e('Category:', 'kriswebb'); ?></span>
-							<?php
-                            $links = [];
-        foreach ($categories as $category) {
-            $links[] = '<a href="' . esc_url(get_category_link($category)) . '">' . esc_html($category->name) . '</a>';
-        }
-        echo implode(', ', $links);
-        ?>
-						</span>
-					<?php endif; ?>
-				</p>
-				<?php printf('<%1$s class="module-news__title"><a href="%2$s">%3$s</a></%1$s>', $item_tag, esc_url(get_permalink()), esc_html(get_the_title())); ?>
-				<?php if (has_excerpt()) : ?>
-					<p class="module-news__summary"><?php echo esc_html(get_the_excerpt()); ?></p>
+			<li class="module-news__item post-card">
+				<?php if ('yes' === $fields['showCategories']) : ?>
+					<?php Kriswebb\Theme\Posts::categories(); ?>
 				<?php endif; ?>
+				<?php printf('<%1$s class="post-card__title"><a href="%2$s">%3$s <span class="post-card__arrow" aria-hidden="true">→</span></a></%1$s>', $item_tag, esc_url(get_permalink()), esc_html(get_the_title())); ?>
+				<?php if (has_excerpt()) : ?>
+					<p class="post-card__excerpt"><?php echo esc_html(get_the_excerpt()); ?></p>
+				<?php endif; ?>
+				<p class="post-card__footer"><?php Kriswebb\Theme\Posts::timestamps(); ?></p>
 			</li>
 			<?php
     }

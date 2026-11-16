@@ -118,8 +118,13 @@ final class Palette
         $clear_text = Colors::readableOn($clear);
         $clear = Colors::ensureContrast($clear, $clear_text, $min);
 
+        $panel = $mode['high'] ? $bg : Colors::mix($bg, $link, 0.05);
+
         return [
             'color-bg' => $bg,
+            'color-panel' => $panel,
+            'color-panel-edge' => $mode['high'] ? $mode['border'] : Colors::mix($panel, $mode['border'], 0.23),
+            'color-link-on-panel' => Colors::ensureContrast($link, $panel, $min),
             'color-text' => $mode['text'],
             'color-muted' => $mode['muted'],
             'color-border' => $mode['border'],

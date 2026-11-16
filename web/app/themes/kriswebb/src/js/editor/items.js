@@ -77,13 +77,7 @@ export function IconAction( {
 }
 
 /** A surface inside a container (a column). Its modules are edited here, and only the allowed kinds can be added. */
-export function SlotBox( {
-	column,
-	strings,
-	catalog,
-	busy,
-	actions,
-} ) {
+export function SlotBox( { column, strings, catalog, busy, actions } ) {
 	const module = catalog.find( ( entry ) => entry.name === column.name ) || {
 		accepts: [],
 		title: '',

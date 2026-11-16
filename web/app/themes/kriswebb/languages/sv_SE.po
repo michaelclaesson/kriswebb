@@ -674,6 +674,13 @@ msgstr "Inställningar"
 msgid "Status"
 msgstr "Status"
 
+#. translators: Localized PHP date format for a news timestamp. Escape literal letters with a backslash.
+msgid "F j, Y \\a\\t H:i"
+msgstr "j F Y \\k\\l. H:i"
+
+msgid "Last updated"
+msgstr "Senast uppdaterad"
+
 msgid "Published"
 msgstr "Publicerad"
 
@@ -850,8 +857,8 @@ msgstr "Smal"
 msgid "Show as"
 msgstr "Visa som"
 
-msgid "A list with a rule between the news items, or cards side by side."
-msgstr "En lista med linje mellan nyheterna, eller kort bredvid varandra."
+msgid "A vertical list of news items, or cards side by side."
+msgstr "En lista med nyheterna under varandra, eller kort bredvid varandra."
 
 msgid "List"
 msgstr "Lista"
@@ -1012,8 +1019,8 @@ msgstr "Ändra"
 msgid "Earlier versions"
 msgstr "Tidigare versioner"
 
-msgid "Choose a version to go back to. Going back is saved as a new version, so it can be undone. The eye shows how the page looked then, in a new tab. To restore from there, close the tab and press the button here."
-msgstr "Välj en version att gå tillbaka till. Att gå tillbaka sparas som en ny version, så det kan ångras. Ögat visar hur sidan såg ut då, i en ny flik. För att återställa därifrån: stäng fliken och tryck på knappen här."
+msgid "Choose an earlier version to restore. The eye opens a preview in a new tab. Restoring saves a new version and can be undone."
+msgstr "Välj en tidigare version att återställa. Ögat öppnar en förhandsgranskning i en ny flik. Återställningen sparas som en ny version och kan ångras."
 
 msgid "There are no earlier versions yet."
 msgstr "Det finns inga tidigare versioner ännu."

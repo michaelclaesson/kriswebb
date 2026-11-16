@@ -32,6 +32,56 @@ function groupByDay( versions ) {
 	return groups;
 }
 
+function VersionRow( { version, day, chosen, onChoose, strings } ) {
+	return h(
+		'li',
+		{ className: 'kw-versions__row' },
+		h(
+			'label',
+			{ className: 'kw-versions__item' },
+			h( 'input', {
+				type: 'radio',
+				name: 'kw-version',
+				value: version.id,
+				disabled: version.current,
+				checked: chosen === version.id,
+				onChange: () => onChoose( version.id ),
+			} ),
+			h(
+				'span',
+				{ className: 'kw-versions__description' },
+				h( 'span', { className: 'kw-versions__when' }, version.time ),
+				version.current
+					? h(
+							'span',
+							{ className: 'kw-versions__current' },
+							strings.versionCurrent
+						)
+					: null,
+				version.author
+					? h(
+							'span',
+							{ className: 'kw-versions__meta' },
+							strings.versionBy.replace( '%s', version.author )
+						)
+					: null
+			)
+		),
+		h(
+			'a',
+			{
+				className: 'kw-versions__preview',
+				href: version.preview,
+				target: '_blank',
+				rel: 'noopener',
+				title: strings.versionPreview,
+				'aria-label': `${ strings.versionPreview } ${ day } ${ version.time }, ${ strings.versionPreviewNote }`,
+			},
+			h( Icon, { name: 'eye', size: 18 } )
+		)
+	);
+}
+
 export function VersionsDialog( { post, strings, onClose } ) {
 	const [ versions, setVersions ] = useState( null );
 	const [ chosen, setChosen ] = useState( null );
@@ -88,97 +138,44 @@ export function VersionsDialog( { post, strings, onClose } ) {
 				versions && versions.length
 					? h(
 							'fieldset',
-							{ className: 'kw-group kw-versions' },
+							{ className: 'kw-versions' },
 							h(
 								'legend',
 								{ className: 'screen-reader-text' },
 								strings.versionsTitle
 							),
-							groupByDay( versions ).map( ( group ) => [
+							groupByDay( versions ).map( ( group, index ) =>
 								h(
 									'details',
 									{
-										key: `day-${ group.day }`,
+										key: group.day,
 										className: 'kw-versions__group',
+										open: index === 0,
 									},
 									h(
 										'summary',
 										{ className: 'kw-versions__day' },
 										`${ group.label } (${ group.items.length })`
 									),
-									group.items.map( ( version ) =>
-										h(
-											'div',
-											{
+									h(
+										'ul',
+										{
+											className: 'kw-versions__list',
+											role: 'list',
+										},
+										group.items.map( ( version ) =>
+											h( VersionRow, {
 												key: version.id,
-												className: 'kw-versions__row',
-											},
-											h(
-												'label',
-												{
-													className: `kw-versions__item${ chosen === version.id ? ' is-selected' : '' }`,
-												},
-												h( 'input', {
-													type: 'radio',
-													name: 'kw-version',
-													className:
-														'screen-reader-text',
-													value: version.id,
-													disabled: version.current,
-													checked:
-														chosen === version.id,
-													onChange: () =>
-														setChosen( version.id ),
-												} ),
-												h(
-													'span',
-													{
-														className:
-															'kw-versions__when',
-													},
-													version.time
-												),
-												h(
-													'span',
-													{
-														className:
-															'kw-versions__meta',
-													},
-													[
-														version.current
-															? strings.versionCurrent
-															: '',
-														version.author
-															? strings.versionBy.replace(
-																	'%s',
-																	version.author
-																)
-															: '',
-													]
-														.filter( Boolean )
-														.join( ' · ' )
-												)
-											),
-											h(
-												'a',
-												{
-													className:
-														'kw-versions__preview',
-													href: version.preview,
-													target: '_blank',
-													rel: 'noopener',
-													title: strings.versionPreview,
-													'aria-label': `${ strings.versionPreview } ${ version.time }, ${ strings.versionPreviewNote }`,
-												},
-												h( Icon, {
-													name: 'eye',
-													size: 18,
-												} )
-											)
+												version,
+												day: group.label,
+												chosen,
+												onChoose: setChosen,
+												strings,
+											} )
 										)
 									)
-								),
-							] )
+								)
+							)
 						)
 					: null
 			),

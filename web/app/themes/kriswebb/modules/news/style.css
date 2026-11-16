@@ -1,13 +1,14 @@
 /*
- * News. A list with a rule between items, like the news page. It fills the module's width (set in the Layout menu; narrow by default).
- * Settings (on :root or .module-news): --news-item-padding,
- * --news-border-color, --news-heading-size, --news-title-size; for cards --news-card-gap,
- * --news-card-padding, --news-card-radius, --news-card-border-color.
+ * News. A vertical list or a grid of stories, sized by the module's Layout menu.
+ * Settings (on :root or .module-news): --news-item-padding, --news-border-color,
+ * --news-heading-size, --news-title-size; for cards --news-card-gap, --news-card-padding,
+ * --news-card-radius, --news-card-border-color, --news-card-title-size.
  */
 .module-news__inner {
 	max-width: var(--module-max, var(--frame, 80rem));
 	margin: 0 auto;
 	padding: 0 var(--space);
+	container-type: inline-size;
 }
 
 .module-news__heading {
@@ -16,72 +17,47 @@
 	line-height: 1.15;
 }
 
-.module-news__list { margin: 0; padding: 0; list-style: none; }
-
-.module-news__item { padding: var(--news-item-padding, 1.25rem) 0; border-top: 1px solid var(--news-border-color, var(--color-border)); }
-.module-news__item:last-child { border-bottom: 1px solid var(--news-border-color, var(--color-border)); }
-
-.module-news__meta {
-	display: flex;
-	flex-wrap: wrap;
-	gap: .25rem 1rem;
-	margin: 0 0 .375rem;
-	color: var(--color-muted);
-	font-size: .9375rem;
-}
-
-/* Not told apart by color alone: category is text, set in bold. */
-.module-news__categories { font-weight: 700; }
-
-.module-news__title { margin: 0 0 .5rem; font-size: var(--news-title-size, 1.375rem); line-height: 1.2; }
-.module-news__summary { margin: 0; }
-.module-news__actions { margin: 1.5rem 0 0; }
-
-.module-news__empty { margin: 0; padding: var(--news-item-padding, 1.25rem) 0; border-block: 1px solid var(--news-border-color, var(--color-border)); color: var(--color-muted); }
-
-/*
- * Cards. One link per card (the title); its ::after covers the whole card, so the whole card is
- * clickable without a second link for screen readers and keyboard users.
- */
-.module-news__list--cards {
+.module-news__list {
 	display: grid;
-	grid-template-columns: 1fr;
-	gap: var(--news-card-gap, 1.25rem);
+	gap: 1.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
-/* The chosen number of columns on wide screens, two on medium screens, one on narrow screens. */
-@media (min-width: 40em) {
+.module-news__list .module-news__item {
+	padding: var(--news-item-padding, 1.25rem);
+	border-color: var(--news-border-color, var(--color-panel-edge));
+}
+
+.module-news__item .post-card__title { font-size: var(--news-title-size, 1.375rem); }
+.module-news__actions { margin: 1.5rem 0 0; }
+.module-news__empty { margin: 0; color: var(--color-muted); }
+
+.module-news__list--cards { gap: var(--news-card-gap, 1.5rem); }
+
+/* Use the module's width, including when a narrow module sits on a wide screen. */
+@container (min-width: 33rem) {
 	.module-news__list--cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (min-width: 64em) {
-	.module-news__list--columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container (min-width: 51rem) {
+	.module-news__list--columns-3,
+	.module-news__list--columns-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container (min-width: 68rem) {
 	.module-news__list--columns-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-.module-news__list--cards .module-news__item,
-.module-news__list--cards .module-news__item:last-child {
-	position: relative;
+.module-news__list--cards .module-news__item {
 	padding: var(--news-card-padding, 1.25rem);
-	border: 2px solid var(--news-card-border-color, var(--color-border));
-	border-radius: var(--news-card-radius, .5rem);
-	background: var(--color-bg);
+	border: 1px solid var(--news-card-border-color, var(--color-panel-edge));
+	border-radius: var(--news-card-radius, var(--panel-radius));
 }
 
-.module-news__list--cards .module-news__title { font-size: var(--news-card-title-size, 1.25rem); }
-.module-news__list--cards .module-news__title a { color: inherit; text-decoration: none; }
-.module-news__list--cards .module-news__title a::after { content: ""; position: absolute; inset: 0; }
-.module-news__list--cards .module-news__title a:focus-visible { outline: none; box-shadow: none; }
-.module-news__list--cards .module-news__item:has(.module-news__title a:hover) { border-color: var(--color-text); }
-.module-news__list--cards .module-news__item:has(.module-news__title a:hover) .module-news__title a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
-/* The title link is the only focusable element in a card, so :focus-within is enough (and needs no :has()). */
-.module-news__list--cards .module-news__item:focus-within {
-	outline: 3px solid var(--color-text);
-	outline-offset: 2px;
-	box-shadow: 0 0 0 5px var(--color-focus);
-}
+.module-news__list--cards .post-card__title { font-size: var(--news-card-title-size, 1.25rem); }
 
 @media (forced-colors: active) {
-	.module-news__list--cards .module-news__item { border-color: CanvasText; }
-	.module-news__list--cards .module-news__item:focus-within { outline-color: Highlight; box-shadow: none; }
+	.module-news__list .module-news__item { border-color: CanvasText; }
 }

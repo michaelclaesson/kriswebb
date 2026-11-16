@@ -293,7 +293,7 @@ final class VersionsController
 				<?php
                 /* translators: %s: date and time of the version */
                 echo esc_html(sprintf(__('Earlier version from %s. Only you see this. To restore it, close this tab and choose "Restore this version" under Tools, Earlier versions.', 'kriswebb'), $when));
-                ?>
+        ?>
 			</p>
 			<a class="kw-draftbar__button" href="<?php echo esc_url($current); ?>"><?php esc_html_e('Show the current version', 'kriswebb'); ?></a>
 		</div>

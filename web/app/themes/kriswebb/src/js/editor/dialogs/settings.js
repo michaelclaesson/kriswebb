@@ -94,31 +94,40 @@ export function SettingsDialog( { post, categories, strings, onClose } ) {
 				'div',
 				{ className: 'kw-form__fields' },
 				h(
-					'div',
-					{ className: 'kw-field' },
-					h( TextControl, {
-						...SIZE,
-						__nextHasNoMarginBottom: true,
-						label: strings.heading,
-						value: values.title,
-						onChange: set( 'title' ),
-						required: true,
-					} )
+					'fieldset',
+					{ className: 'kw-group' },
+					h(
+						'legend',
+						{ className: 'kw-group__legend' },
+						strings.content
+					),
+					h(
+						'div',
+						{ className: 'kw-field' },
+						h( TextControl, {
+							...SIZE,
+							__nextHasNoMarginBottom: true,
+							label: strings.heading,
+							value: values.title,
+							onChange: set( 'title' ),
+							required: true,
+						} )
+					),
+					post.type === 'post'
+						? h(
+								'div',
+								{ className: 'kw-field' },
+								h( TextareaControl, {
+									__nextHasNoMarginBottom: true,
+									label: strings.summary,
+									help: strings.summaryHelp,
+									rows: 3,
+									value: values.excerpt,
+									onChange: set( 'excerpt' ),
+								} )
+							)
+						: null
 				),
-				post.type === 'post'
-					? h(
-							'div',
-							{ className: 'kw-field' },
-							h( TextareaControl, {
-								__nextHasNoMarginBottom: true,
-								label: strings.summary,
-								help: strings.summaryHelp,
-								rows: 3,
-								value: values.excerpt,
-								onChange: set( 'excerpt' ),
-							} )
-						)
-					: null,
 				post.type === 'post' && categories.length
 					? h( CategoryChoices, {
 							categories,
@@ -161,6 +170,7 @@ export function SettingsDialog( { post, categories, strings, onClose } ) {
 							{
 								...SIZE,
 								key: 'delete',
+								className: 'kw-form__delete',
 								variant: 'tertiary',
 								isDestructive: true,
 								onClick: () => setDeleting( true ),

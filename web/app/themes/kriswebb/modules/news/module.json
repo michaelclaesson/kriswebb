@@ -15,7 +15,7 @@
 		"display": {
 			"type": "select",
 			"label": "Show as",
-			"help": "A list with a rule between the news items, or cards side by side.",
+			"help": "A vertical list of news items, or cards side by side.",
 			"default": "list",
 			"options": {
 				"list": "List",

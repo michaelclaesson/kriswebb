@@ -27,7 +27,7 @@ if ('' !== $url) {
             $aria = ' aria-label="' . esc_attr(sprintf(__('Read more about %s', 'kriswebb'), $fields['title'])) . '"';
         }
     }
-    $link = '<a class="module-card__link" href="' . esc_url($url) . '"' . $aria . '>' . esc_html($label) . '</a>';
+    $link = '<a class="module-card__link" href="' . esc_url($url) . '"' . $aria . '>' . esc_html($label) . ' <span class="module-card__arrow" aria-hidden="true">→</span></a>';
 }
 
 // A card needs a title or a text.

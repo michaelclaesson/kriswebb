@@ -20,9 +20,9 @@ The variables have fallback values in the module's CSS (`var(--name, default)`).
 | Hero | `.module-hero` | `--hero-bg` (secondary surface), `--hero-color`, `--hero-padding-block`, `--hero-gap` (2rem), `--hero-heading-size`, `--hero-lead-size`, `--hero-image-radius` (.5rem) |
 | Banner | `.module-banner` | `--banner-notice-bg`, `--banner-notice-color`, `--banner-warning-bg`, `--banner-warning-color`, `--banner-clear-bg`, `--banner-clear-color` (default: the notice, warning and all clear colors of the Customizer), `--banner-padding-block` (.875rem), `--banner-icon-size` (1.5rem), `--banner-font-weight` (600) |
 | Columns | `.module-columns` | `--columns-gap` (1.5rem), `--columns-heading-size` |
-| Card | `.module-card` | `--card-bg`, `--card-color`, `--card-border-width` (2px), `--card-border-color`, `--card-border-radius` (.5rem), `--card-padding` (1.25rem), `--card-title-size` (1.25rem) |
+| Card | `.module-card` | `--card-bg`, `--card-color`, `--card-border-width` (1px), `--card-border-color`, `--card-border-radius` (1rem), `--card-padding` (1–1.5rem), `--card-title-size` (1.25rem) |
 | Image | `.module-image` | `--image-radius` (.5rem), `--image-caption-color`, `--image-caption-size` (.9375rem) |
-| News | `.module-news` | `--news-item-padding` (1.25rem), `--news-border-color`, `--news-heading-size`, `--news-title-size` (1.375rem); as cards: `--news-card-gap` (1.25rem), `--news-card-padding` (1.25rem), `--news-card-radius` (.5rem), `--news-card-border-color`, `--news-card-title-size` (1.25rem) |
+| News | `.module-news` | `--news-item-padding` (1.25rem), `--news-border-color`, `--news-heading-size`, `--news-title-size` (1.375rem); as cards: `--news-card-gap` (1.5rem), `--news-card-padding` (1.25rem), `--news-card-radius` (1rem), `--news-card-border-color`, `--news-card-title-size` (1.25rem) |
 | Accordion | `.module-accordion` | `--accordion-bg` (secondary surface), `--accordion-color`, `--accordion-radius` (.5rem), `--accordion-gap` (.625rem), `--accordion-heading-size`, `--accordion-title-size` (1.125rem) |
 | Rich text | `.module-richtext` | `--richtext-measure` (the text width, 44rem) |
 

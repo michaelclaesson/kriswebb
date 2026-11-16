@@ -90,8 +90,7 @@ final class Breadcrumbs
             if ($news) {
                 $trail[] = $news;
             }
-            /* translators: %s: category name. */
-            $trail[] = [sprintf(__('Category: %s', 'kriswebb'), single_cat_title('', false)), ''];
+            $trail[] = [single_cat_title('', false), ''];
         } elseif (is_page()) {
             foreach (array_reverse(get_post_ancestors(get_queried_object_id())) as $ancestor) {
                 $trail[] = [get_the_title($ancestor), (string) get_permalink($ancestor)];

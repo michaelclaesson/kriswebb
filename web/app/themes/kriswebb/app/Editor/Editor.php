@@ -283,6 +283,7 @@ final class Editor
             'saveDraft' => __('Save as draft', 'kriswebb'),
             'needsHeading' => __('Write a heading first.', 'kriswebb'),
             'settings' => __('Settings', 'kriswebb'),
+            'content' => __('Content', 'kriswebb'),
             'settingsTitle' => __('Settings', 'kriswebb'),
             'linkPlaceholder' => __('Paste an address or search for a page', 'kriswebb'),
             'linkChange' => __('Change', 'kriswebb'),
@@ -295,7 +296,7 @@ final class Editor
             'versionPreview' => __('Preview', 'kriswebb'),
             'versionPreviewNote' => __('opens in a new tab', 'kriswebb'),
             'versionsTitle' => __('Earlier versions', 'kriswebb'),
-            'versionsHelp' => __('Choose a version to go back to. Going back is saved as a new version, so it can be undone. The eye shows how the page looked then, in a new tab. To restore from there, close the tab and press the button here.', 'kriswebb'),
+            'versionsHelp' => __('Choose an earlier version to restore. The eye opens a preview in a new tab. Restoring saves a new version and can be undone.', 'kriswebb'),
             'versionsNone' => __('There are no earlier versions yet.', 'kriswebb'),
             'versionCurrent' => __('Current version', 'kriswebb'),
             /* translators: %s: name of the person who saved the version */
