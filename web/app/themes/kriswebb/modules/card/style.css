@@ -4,6 +4,7 @@
  * --card-border-color, --card-border-radius, --card-padding, --card-title-size.
  */
 .module-card {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
@@ -26,6 +27,19 @@
 .module-card__more { margin: auto 0 0; padding-top: 1rem; }
 .module-card__link { font-weight: 600; text-underline-offset: .2em; }
 
+/* A linked card: the link's ::after covers the whole card, so the card is clickable without a second link. */
+.module-card__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.module-card__link:focus-visible { outline: none; box-shadow: none; }
+.module-card:has(.module-card__link:hover) { border-color: var(--card-hover-border-color, var(--color-text)); }
+.module-card:has(.module-card__link:hover) .module-card__link { text-decoration-thickness: 2px; }
+/* The link is the only focusable element in the card, so the ring goes on the card. */
+.module-card:focus-within {
+	outline: 3px solid var(--color-text);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 5px var(--color-focus);
+}
+
 @media (forced-colors: active) {
 	.module-card { border-color: CanvasText; }
+	.module-card:focus-within { outline-color: Highlight; box-shadow: none; }
 }

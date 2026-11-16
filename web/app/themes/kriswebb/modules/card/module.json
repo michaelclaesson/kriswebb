@@ -19,7 +19,7 @@
 		"link": {
 			"type": "link",
 			"label": "Link",
-			"help": "Use link text that makes sense on its own, not just \"Read more\"."
+			"help": "The whole card becomes a link. Leave the link text empty to show \"Read more\"; screen readers then hear \"Read more about\" and the card title."
 		}
 	}
 }

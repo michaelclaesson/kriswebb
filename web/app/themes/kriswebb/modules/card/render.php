@@ -12,7 +12,23 @@ defined('ABSPATH') || exit;
 
 $title = $render('title');
 $text = $render('text');
-$link = $render('link', ['class' => 'module-card__link']);
+
+// The whole card is the link. Without link text it says "Read more", and the accessible name then
+// adds the card title ("Read more about <title>") so the link makes sense out of context (WCAG 2.4.4, 2.5.3).
+$url = is_array($fields['link'] ?? null) ? (string) ($fields['link']['url'] ?? '') : '';
+$label = is_array($fields['link'] ?? null) ? (string) ($fields['link']['label'] ?? '') : '';
+$link = '';
+if ('' !== $url) {
+    $aria = '';
+    if ('' === $label) {
+        $label = __('Read more', 'kriswebb');
+        if ('' !== (string) $fields['title']) {
+            /* translators: %s: card title */
+            $aria = ' aria-label="' . esc_attr(sprintf(__('Read more about %s', 'kriswebb'), $fields['title'])) . '"';
+        }
+    }
+    $link = '<a class="module-card__link" href="' . esc_url($url) . '"' . $aria . '>' . esc_html($label) . '</a>';
+}
 
 // A card needs a title or a text.
 if ('' === $title && '' === $text) {

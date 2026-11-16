@@ -464,8 +464,8 @@ msgstr "Titel"
 msgid "Text"
 msgstr "Text"
 
-msgid "Use link text that makes sense on its own, not just \"Read more\"."
-msgstr "Använd länktext som fungerar för sig själv, inte bara \"Läs mer\"."
+msgid "The whole card becomes a link. Leave the link text empty to show \"Read more\"; screen readers then hear \"Read more about\" and the card title."
+msgstr "Hela kortet blir en länk. Lämna länktexten tom för att visa \"Läs mer\"; skärmläsare läser då upp \"Läs mer om\" och kortets titel."
 
 msgid "Card title"
 msgstr "Kortets titel"
@@ -861,3 +861,10 @@ msgstr "På smalare skärmar används färre kolumner."
 
 msgid "Four columns"
 msgstr "Fyra kolumner"
+
+msgid "Read more"
+msgstr "Läs mer"
+
+#. translators: %s: card title
+msgid "Read more about %s"
+msgstr "Läs mer om %s"
