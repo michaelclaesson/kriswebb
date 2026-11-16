@@ -868,3 +868,97 @@ msgstr "Läs mer"
 #. translators: %s: card title
 msgid "Read more about %s"
 msgstr "Läs mer om %s"
+
+msgid "That font is not in the list."
+msgstr "Typsnittet finns inte i listan."
+
+msgid "The font folder could not be created. Check that the uploads folder is writable."
+msgstr "Typsnittsmappen kunde inte skapas. Kontrollera att uppladdningsmappen är skrivbar."
+
+msgid "The font could not be read. Try another font."
+msgstr "Typsnittet kunde inte läsas. Prova ett annat."
+
+msgid "Could not reach Google Fonts. Try again in a moment."
+msgstr "Det gick inte att nå Google Fonts. Försök igen om en stund."
+
+msgid "Google Fonts did not answer as expected. Try again in a moment."
+msgstr "Google Fonts svarade inte som väntat. Försök igen om en stund."
+
+msgid "Google Fonts has no such font."
+msgstr "Google Fonts har inget sådant typsnitt."
+
+msgid "A font file could not be downloaded. Try again in a moment."
+msgstr "En typsnittsfil kunde inte laddas ned. Försök igen om en stund."
+
+msgid "A font file could not be saved. Check that the uploads folder is writable."
+msgstr "En typsnittsfil kunde inte sparas. Kontrollera att uppladdningsmappen är skrivbar."
+
+msgid "Sans-serif"
+msgstr "Sans-serif"
+
+msgid "Serif"
+msgstr "Serif"
+
+msgid "Display (headings)"
+msgstr "Display (rubriker)"
+
+msgid "System font (default)"
+msgstr "Systemtypsnitt (standard)"
+
+msgid "Typography"
+msgstr "Typografi"
+
+msgid "Choose fonts from Google Fonts. A chosen font is downloaded to this site once and served from here, so visitors never contact Google. Without a choice the visitor's system font is used."
+msgstr "Välj typsnitt från Google Fonts. Ett valt typsnitt laddas ned till den här webbplatsen en gång och serveras därifrån, så besökarna kontaktar aldrig Google. Utan val används besökarens systemtypsnitt."
+
+msgid "Heading font"
+msgstr "Typsnitt för rubriker"
+
+msgid "Body font"
+msgstr "Typsnitt för brödtext"
+
+msgid "Used for text, menus and buttons."
+msgstr "Används för text, menyer och knappar."
+
+msgid "Downloading the font…"
+msgstr "Laddar ned typsnittet…"
+
+msgid "The font is ready."
+msgstr "Typsnittet är klart."
+
+msgid "The font could not be downloaded."
+msgstr "Typsnittet kunde inte laddas ned."
+
+msgid "Weight"
+msgstr "Vikt"
+
+msgid "Thin"
+msgstr "Tunn"
+
+msgid "Extra light"
+msgstr "Extra lätt"
+
+msgid "Regular"
+msgstr "Normal"
+
+msgid "Medium"
+msgstr "Medium"
+
+msgid "Semi-bold"
+msgstr "Halvfet"
+
+msgid "Bold"
+msgstr "Fet"
+
+msgid "Extra bold"
+msgstr "Extra fet"
+
+msgid "Black"
+msgstr "Svart"
+
+msgid "Used for all headings."
+msgstr "Används för alla rubriker."
+
+msgctxt "font weight"
+msgid "Light"
+msgstr "Lätt"

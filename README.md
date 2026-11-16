@@ -9,7 +9,7 @@ It is WordPress (Bedrock, managed with Composer) with a custom theme, packaged w
 - **Stays up under load.** Visitors are served from an nginx page cache and never reach PHP or the database. If PHP or the database goes down, the last good page is still served.
 - **Easy to update under pressure.** Editors change the site on the page itself: turn a module on or off, move it, edit its texts. Every change is published when it is saved and can be rolled back with WordPress revisions.
 - **Accessible.** WCAG is a requirement, not an afterthought: native HTML controls, nothing that only works with hover, four display modes (light, dark, and high contrast of each) with text contrast guaranteed whatever brand colors are chosen.
-- **Predictable to run.** Every version is pinned (WordPress, plugins, PHP, nginx, MariaDB, Node). Nothing is downloaded or updated at runtime in production.
+- **Predictable to run.** Every version is pinned (WordPress, plugins, PHP, nginx, MariaDB, Node). No code is downloaded or updated at runtime in production (a font chosen in the Customizer is the one exception, and is only data).
 
 ## What you get
 
@@ -17,6 +17,7 @@ It is WordPress (Bedrock, managed with Composer) with a custom theme, packaged w
 - **Front-end editor** for logged-in editors: add, edit, move, hide, duplicate and remove modules; create pages and news posts; manage news categories; publish, unpublish and trash.
 - **News** as ordinary WordPress posts under `/nyhet/`, with categories, an archive page and breadcrumbs.
 - **Brand colors** chosen in the Customizer. Link, button, hover and surface colors are derived from them so that text reaches WCAG AA (AAA in high contrast).
+- **Fonts and weights** for headings and body text chosen in the Customizer from a curated list of Google Fonts. A chosen font is downloaded to the site once and served from there, so visitors never contact Google.
 - **Display settings** for visitors (color scheme and contrast), stored in the browser so cached pages stay identical for everyone.
 - **Security headers** on every response and a Content-Security-Policy without inline scripts for visitors.
 - **Swedish translation** of everything editors and visitors see. Code and source strings are in English.

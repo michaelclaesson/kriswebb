@@ -28,6 +28,8 @@ The variables have fallback values in the module's CSS (`var(--name, default)`).
 
 For all modules: `--module-space` is the space above or below a module (when turned on in its Layout menu), and `--frame-narrow` (48rem) the width of a module set to "Narrow".
 
+The fonts are set by `--font-body`, `--font-heading`, `--font-body-weight` (400) and `--font-heading-weight` (700), which the Customizer (Typography) fills in. Without a choice the fonts are not set and the system fonts are used.
+
 The colors of the page (`--color-*`) and the frame (`--frame`, `--measure`, `--space`) can also be overridden, but they follow the brand colors in the Customizer and should be changed there.
 
 ## When writing a new module

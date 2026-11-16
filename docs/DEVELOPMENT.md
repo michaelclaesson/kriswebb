@@ -235,8 +235,9 @@ The block editor shows a server-rendered preview of each module and can reorder 
 |-------|------|
 | `Theme\Header` | Logo or site name, main menu, display settings, account menu. |
 | `Theme\Footer` | Two text columns, link menu, copyright line. Clearing a field in the Customizer hides that part. |
-| `Theme\Customizer` | Dark-mode logo, brand colors, footer texts, live preview partials. |
+| `Theme\Customizer` | Dark-mode logo, brand colors, fonts, footer texts, live preview partials. |
 | `Theme\Colors`, `Theme\Palette` | Color math and the generated palette. |
+| `Theme\Fonts`, `Theme\FontCatalog`, `Theme\FontControl` | Fonts chosen in the Customizer: the list, the picker, the download and the CSS. |
 | `Theme\Breadcrumbs` | The trail, printed above the content or directly below a hero that starts the page. |
 | `Theme\Posts` | Category navigation and category links for news. |
 | `Theme\Assets` | Reads the Vite manifest and enqueues the hashed files. |
@@ -251,6 +252,20 @@ The editor chooses a primary and a secondary color (and the three banner colors)
 The result is printed as CSS custom properties (`--color-*`). Which mode applies is decided in CSS from `prefers-color-scheme` and `prefers-contrast`, overridden by `data-theme` and `data-contrast` on `<html>` when the visitor has chosen in the display settings. The choice is stored in `localStorage` and applied by a small inline script before first paint (`Palette::EARLY_SCRIPT`), so the HTML is the same for everyone and can be cached.
 
 When adding styles: use the tokens, pair each surface with its text token (`--color-secondary` with `--color-on-secondary`, `--color-primary` with `--color-on-primary`), and give focus outlines the text color of the surface they are on.
+
+### Fonts
+
+The editor can choose a heading font and a body font, each with a weight, from `Theme\FontCatalog`, a curated list of Google Fonts that have the Swedish letters. Without a choice the system fonts are used. The defaults are weight 700 for headings and 400 for body text.
+
+A chosen font is downloaded once and served from this site, so visitors never contact Google:
+
+1. The picker (`assets/js/customizer-fonts.js`, a plain script) calls `POST /kriswebb/v1/fonts` when a font is chosen, and changes the settings only when that has worked. The preview then reloads with the font in place. The answer lists the weights the font has, and the weight picker shows exactly those. With no font chosen it offers 400 to 700, what system fonts can show. If the chosen weight is not among them the closest is used, in the picker and on the server (`Fonts::weightOf()`).
+2. `Fonts::install()` first asks Google's old stylesheet API which weights the family has (it leaves out the ones that do not exist). It then asks the new API for the whole range, which gives one variable file per subset, or for the list of weights, which gives one file per weight. It keeps the `latin` and `latin-ext` subsets and downloads the woff2 files into `uploads/kriswebb-fonts/<family>/`. What was installed is remembered in the `kriswebb_fonts` option.
+3. `Fonts::css()` prints `@font-face` rules for the chosen fonts plus `--font-body` and `--font-heading`, and `--font-body-weight` and `--font-heading-weight` when they differ from the defaults. It also preloads the Latin file in the weight that is used. `_base.scss` reads the variables and falls back to the system fonts and the default weights when they are not set.
+
+What may be downloaded is limited: only families in the catalog (also the allowlist), only `fonts.googleapis.com` and `fonts.gstatic.com`, only files that start with the woff2 signature and are below 1.5 MB. The printed CSS is built from values matched against strict patterns, never copied from Google's answer. The route needs `edit_theme_options`.
+
+A font that fails to download, or whose files are gone, is skipped and the page keeps the system font. After a save, fonts that neither setting uses are deleted (`Fonts::removeUnused()`), so fonts only tried in the preview do not pile up. A font used only by an unpublished Customizer draft is deleted too and has to be chosen again. A family with many static weights costs one file per weight and subset (Lato: about 160 KB in all); a variable family is one file per subset. Fonts stored by an older version (`Fonts::VERSION`) are downloaded again when chosen. To add a font to the list, add its family name to `FontCatalog::FAMILIES`.
 
 ### Assets
 
@@ -330,9 +345,9 @@ The reasons behind the main choices, so they are not undone by accident.
 - **The server sanitizes against the declaration on every save**, whichever way the save arrives. The type check WordPress does on block attributes is not enough.
 - **One change per request, with a version.** A save is refused if someone else saved in between, rather than overwriting their work.
 - **Visitors never reach PHP.** Full-page cache, emptied on save, and no user-specific output in public HTML. This is what keeps the site up under load, and it is why the editing layer is only printed for logged-in users.
-- **A light page with no external dependencies:** system fonts, module CSS only where the module is shown, no CDNs. It has to work when other things are down.
+- **A light page with no external dependencies:** system fonts by default, module CSS only where the module is shown, no CDNs. A font an editor chooses is copied to this site first, so the page never depends on Google being up and visitors are not sent to Google. It has to work when other things are down.
 - **No licensed field plugin** (such as ACF). The field system is the theme's own, so there is no license cost and no dependency to keep in step.
-- **Everything pinned and built into the image.** Production never downloads or updates anything at runtime.
+- **Everything pinned and built into the image.** Production never downloads or updates code at runtime. The one exception is a font an administrator chooses in the Customizer, which is downloaded once into uploads (see Fonts) and is only ever data.
 
 ## Pitfalls
 

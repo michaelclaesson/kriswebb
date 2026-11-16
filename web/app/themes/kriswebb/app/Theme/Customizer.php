@@ -15,12 +15,14 @@ final class Customizer
     public static function boot(): void
     {
         add_action('customize_register', [self::class, 'register']);
+        add_action('customize_controls_enqueue_scripts', [self::class, 'enqueueControls']);
     }
 
     public static function register(\WP_Customize_Manager $wp_customize): void
     {
         self::registerLogo($wp_customize);
         self::registerColors($wp_customize);
+        self::registerTypography($wp_customize);
         self::registerFooter($wp_customize);
         self::registerPartials($wp_customize);
     }
@@ -90,6 +92,91 @@ final class Customizer
                 ),
             );
         }
+    }
+
+    /**
+     * Fonts for headings and body text. The picker downloads the chosen font from Google Fonts
+     * to this site first (see Fonts), so visitors are served from here.
+     */
+    private static function registerTypography(\WP_Customize_Manager $wp_customize): void
+    {
+        $wp_customize->add_section(
+            'kriswebb_typography',
+            [
+                'title' => __('Typography', 'kriswebb'),
+                'description' => __('Choose fonts from Google Fonts. A chosen font is downloaded to this site once and served from here, so visitors never contact Google. Without a choice the visitor\'s system font is used.', 'kriswebb'),
+                'priority' => 35,
+            ],
+        );
+
+        $fonts = [
+            Fonts::HEADING => [Fonts::HEADING_WEIGHT, Fonts::DEFAULT_HEADING_WEIGHT, __('Heading font', 'kriswebb'), __('Used for all headings.', 'kriswebb'), true],
+            Fonts::BODY => [Fonts::BODY_WEIGHT, Fonts::DEFAULT_BODY_WEIGHT, __('Body font', 'kriswebb'), __('Used for text, menus and buttons.', 'kriswebb'), false],
+        ];
+        foreach ($fonts as $id => [$weight_id, $default_weight, $label, $description, $headings]) {
+            $wp_customize->add_setting(
+                $id,
+                [
+                    'default' => '',
+                    'sanitize_callback' => [Fonts::class, 'sanitize'],
+                ],
+            );
+            $wp_customize->add_setting(
+                $weight_id,
+                [
+                    'default' => $default_weight,
+                    'sanitize_callback' => static fn($value) => Fonts::sanitizeWeight($value, $default_weight),
+                ],
+            );
+            $control = new FontControl(
+                $wp_customize,
+                $id,
+                [
+                    'label' => $label,
+                    'description' => $description,
+                    'section' => 'kriswebb_typography',
+                    'settings' => ['default' => $id, 'weight' => $weight_id],
+                ],
+            );
+            $control->headings = $headings;
+            $wp_customize->add_control($control);
+        }
+    }
+
+    /**
+     * The script behind the font pickers (downloads a font before it is applied).
+     */
+    public static function enqueueControls(): void
+    {
+        $file = get_template_directory() . '/assets/js/customizer-fonts.js';
+        wp_enqueue_script(
+            'kriswebb-customizer-fonts',
+            get_template_directory_uri() . '/assets/js/customizer-fonts.js',
+            ['customize-controls', 'wp-api-fetch'],
+            (string) filemtime($file),
+            true,
+        );
+        wp_localize_script(
+            'kriswebb-customizer-fonts',
+            'kriswebbFonts',
+            [
+                'downloading' => __('Downloading the font…', 'kriswebb'),
+                'ready' => __('The font is ready.', 'kriswebb'),
+                'failed' => __('The font could not be downloaded.', 'kriswebb'),
+                'systemWeights' => array_map(
+                    static fn(int $weight) => ['value' => $weight, 'label' => Fonts::weightLabel($weight)],
+                    Fonts::SYSTEM_WEIGHTS,
+                ),
+                'defaults' => [
+                    Fonts::HEADING_WEIGHT => Fonts::DEFAULT_HEADING_WEIGHT,
+                    Fonts::BODY_WEIGHT => Fonts::DEFAULT_BODY_WEIGHT,
+                ],
+                'labels' => array_combine(
+                    range(100, 900, 100),
+                    array_map([Fonts::class, 'weightLabel'], range(100, 900, 100)),
+                ),
+            ],
+        );
     }
 
     private static function registerFooter(\WP_Customize_Manager $wp_customize): void
