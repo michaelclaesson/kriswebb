@@ -6,6 +6,11 @@ server {
 
 	include /etc/nginx/snippets/security-headers.conf;
 
+	# Say that text files are UTF-8. Without it a browser can read the stylesheet in another
+	# encoding, for example from its cache, and the breadcrumb separator (›) turns into "â€º".
+	charset utf-8;
+	charset_types text/css text/plain text/xml application/javascript application/json;
+
 	# Never serve dotfiles (except .well-known), PHP in uploads, or xmlrpc.
 	location ~ /\.(?!well-known) { deny all; }
 	location ~* ^/app/uploads/.*\.php$ { deny all; }
