@@ -2,7 +2,7 @@
 
 What is planned, in order, and ideas that need a decision first. What is wrong or unverified today is in [`KNOWN-ISSUES.md`](KNOWN-ISSUES.md).
 
-Last updated 2026-11-15.
+Last updated 2026-11-16.
 
 ## Next
 
@@ -26,4 +26,3 @@ Last updated 2026-11-15.
 - **Hot reloading** with the Vite dev server (today `vite build --watch` and a manual reload).
 - **Redis** as an object cache if the database becomes a bottleneck. The page cache does not need it.
 - **Display settings** as a button in the footer instead of the header.
-- **JSX** for the editor interface.

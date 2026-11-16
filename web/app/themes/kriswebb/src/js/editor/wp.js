@@ -8,6 +8,7 @@ export const {
 	createRoot,
 	useCallback,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useState,
 } = window.wp.element;

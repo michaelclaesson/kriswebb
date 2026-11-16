@@ -11,6 +11,7 @@ import {
 	Spinner,
 	useCallback,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from './wp.js';
@@ -21,7 +22,16 @@ import { ModuleEditor } from './dialogs/module.js';
 import { SettingsDialog } from './dialogs/settings.js';
 import { Icon } from './icons.js';
 import { AddSlot, Item } from './items.js';
-import { EDIT_HASH, findItem, keyOf, SIZE } from './shared.js';
+import {
+	EDIT_HASH,
+	findItem,
+	keepScroll,
+	keyOf,
+	pageModules,
+	scrollAnchor,
+	scrollToAnchor,
+	SIZE,
+} from './shared.js';
 
 export function App( { config, container } ) {
 	const { strings, path, blockEditorUrl, create, post, categories } = config;
@@ -38,6 +48,7 @@ export function App( { config, container } ) {
 	const [ list, setList ] = useState( null ); // Element the list is rendered into.
 	const [ banner, setBanner ] = useState( null ); // Element for the strip at the top of the page.
 	const focusNext = useRef( null );
+	const anchor = useRef( null ); // What was at the top of the window when editing started.
 
 	const load = useCallback( () => {
 		setBusy( true );
@@ -100,7 +111,49 @@ export function App( { config, container } ) {
 		}
 	}, [ data, list ] );
 
+	const shownItems = () =>
+		items.filter(
+			( item ) => item.kind === 'module' && item.enabled && item.html
+		);
+	/** The module inside each shown item of the list, in the order of the page. */
+	const shownBodies = () => {
+		const sections = list.querySelectorAll( ':scope > .kw-item' );
+		return shownItems().map( ( item ) => {
+			const section = sections[ items.indexOf( item ) ];
+			return section
+				? section.querySelector(
+						':scope > .kw-item__body > .module'
+					) || section.querySelector( ':scope > .kw-item__body' )
+				: null;
+		} );
+	};
+
+	// Keep the page where it was when editing started: the module that was at the top of the
+	// window is put back at the same place once the list has been rendered.
+	useLayoutEffect( () => {
+		if ( ! anchor.current || ! data || ! list ) {
+			return;
+		}
+		const saved = anchor.current;
+		anchor.current = null;
+		container.style.minHeight = '';
+		const target =
+			saved.index < 0 ? container : shownBodies()[ saved.index ];
+		if ( target ) {
+			scrollToAnchor( target, saved );
+		}
+	}, [ data, list ] ); // eslint-disable-line react-hooks/exhaustive-deps
+
 	const start = () => {
+		// At the top of the page there is nothing to keep in place.
+		anchor.current =
+			window.scrollY > 0
+				? scrollAnchor( pageModules( container ), container )
+				: null;
+		// Until the list is there the page keeps its height, so the window does not jump to the top.
+		if ( anchor.current ) {
+			container.style.minHeight = `${ container.offsetHeight }px`;
+		}
 		const holder = document.createElement( 'div' );
 		holder.className = 'kw-list';
 		container.textContent = '';
@@ -124,6 +177,12 @@ export function App( { config, container } ) {
 	const stop = () => {
 		// Back to exactly what visitors see. The server renders it: only the page template knows
 		// which heading is the h1 and where the breadcrumbs go, so the page is loaded again.
+		// The place in the page is handed over, so it does not scroll there from the top.
+		keepScroll(
+			window.scrollY > 0 && list && data
+				? scrollAnchor( shownBodies(), container )
+				: null
+		);
 		window.location.reload();
 	};
 

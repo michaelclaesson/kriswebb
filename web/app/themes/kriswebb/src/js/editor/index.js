@@ -9,6 +9,7 @@
  * Built with the React and components that ship with WordPress (window.wp.*).
  */
 import { App } from './app.js';
+import { restoreScroll } from './shared.js';
 import { createRoot, h } from './wp.js';
 
 const dataElement = document.getElementById(
@@ -16,6 +17,8 @@ const dataElement = document.getElementById(
 );
 const container = document.querySelector( '.modules' );
 const dock = document.getElementById( 'kriswebb-dock-editor' );
+
+restoreScroll( container );
 
 if ( dataElement && dock && window.wp && window.wp.components ) {
 	createRoot( dock ).render(

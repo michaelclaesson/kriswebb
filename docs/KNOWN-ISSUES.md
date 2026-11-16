@@ -2,7 +2,7 @@
 
 What is known to be missing, wrong or unverified in the current code. Planned work is in [`ROADMAP.md`](ROADMAP.md).
 
-Last updated 2026-11-15.
+Last updated 2026-11-16.
 
 ## Shortcomings
 
@@ -11,7 +11,6 @@ Last updated 2026-11-15.
 - **The block editor can destroy container modules.** Module blocks have no `edit` of their own, so if a page with a columns module is opened and saved in the block editor, the cards are lost. Edit such pages on the page itself.
 - **`locked` does not protect against removal in the block editor**, only in the front-end editor.
 - **The accordion prints the panel body past `$render`.** The repeater has no rendering of sub-fields, so `accordion/render.php` uses `wp_kses_post()` itself. The value is already sanitized; this is a structural gap, not a security hole.
-- **The editor interface is written with `createElement` calls**, not JSX. It is split into one file per part but still verbose.
 - **The settings dialog shows "Draft"** for a private or scheduled page. The status is no longer changed by mistake, but the list only has two choices.
 - **Heading order:** if a hero comes after another module with a heading on a subpage, an `h2` precedes the page's `h1`.
 - **An image without alt text** that is not marked as decorative is in practice decorative. The help text says so but nothing enforces it.
