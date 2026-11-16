@@ -19,7 +19,7 @@ while (have_posts()) {
 	<article>
 		<?php if (! Kriswebb\Modules\PageHeading::wasTaken()) : ?>
 			<div class="container container--heading">
-				<h1 class="page-title"><?php the_title(); ?></h1>
+				<?php echo Kriswebb\Editor\Editor::withPencil(the_title('<h1 class="page-title">', '</h1>', false), __('Edit heading', 'kriswebb')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the title filters and the helper.?>
 			</div>
 		<?php endif; ?>
 		<?php // The modules of the page; the front-end editor works on this element.?>

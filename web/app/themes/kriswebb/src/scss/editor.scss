@@ -37,6 +37,26 @@ $shadow: 0 .125rem .375rem rgb(0 0 0 / .12), 0 .5rem 1.5rem rgb(0 0 0 / .14);
 	cursor: pointer;
 }
 
+/* The pencil after the heading and the summary (Editor::withPencil): only while editing. */
+.kw-pencil { display: none; }
+.kw-editing .kw-pencil-row { display: flex; align-items: center; gap: .5rem; }
+.kw-pencil-row > :is(h1, p) { margin-block: 0; }
+.kw-editing .kw-pencil {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: 0;
+	border: 1px solid var(--color-border);
+	border-radius: 50%;
+	color: var(--color-text);
+	background: var(--color-bg);
+	cursor: pointer;
+}
+.kw-pencil:hover { border-color: var(--color-text); }
+
 .kw-chip:hover { border-color: var(--color-text); color: var(--color-text); }
 
 .kw-chip--primary,
