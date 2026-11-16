@@ -7,7 +7,8 @@
  *   POST /kriswebb/v1/pages/<id>/modules   one change: { version, op: { type, ... } }
  *
  * Every request needs the REST nonce and the capability to edit that page. A change is only
- * saved when "version" matches the content on the server (nobody else saved in between).
+ * saved when "version" matches the content on the server (nobody else saved in between), and
+ * never while someone else holds the editing lock (see Lock).
  *
  * @package Kriswebb
  */
@@ -70,6 +71,10 @@ final class RestController
         $post = self::post($request);
         if ($post instanceof WP_Error) {
             return $post;
+        }
+        $locked = Lock::refusal($post->ID, Lock::token($request));
+        if ($locked) {
+            return $locked;
         }
         if (! hash_equals(PageModules::version($post), (string) $request['version'])) {
             return new WP_Error('kriswebb_conflict', __('The page was changed by someone else.', 'kriswebb'), ['status' => 409]);

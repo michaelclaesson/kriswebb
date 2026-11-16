@@ -1008,3 +1008,93 @@ msgstr "Klistra in en adress eller sök efter en sida"
 
 msgid "Change"
 msgstr "Ändra"
+
+msgid "Earlier versions"
+msgstr "Tidigare versioner"
+
+msgid "Choose a version to go back to. Going back is saved as a new version, so it can be undone. The eye shows how the page looked then, in a new tab. To restore from there, close the tab and press the button here."
+msgstr "Välj en version att gå tillbaka till. Att gå tillbaka sparas som en ny version, så det kan ångras. Ögat visar hur sidan såg ut då, i en ny flik. För att återställa därifrån: stäng fliken och tryck på knappen här."
+
+msgid "There are no earlier versions yet."
+msgstr "Det finns inga tidigare versioner ännu."
+
+msgid "Current version"
+msgstr "Aktuell version"
+
+#. translators: %s: name of the person who saved the version
+msgid "Saved by %s"
+msgstr "Sparad av %s"
+
+msgid "Restore this version"
+msgstr "Återställ den här versionen"
+
+msgid "Undo your changes?"
+msgstr "Ångra dina ändringar?"
+
+msgid "Everything you have changed since you started editing is undone, and the page goes back to how it was."
+msgstr "Allt du har ändrat sedan du började redigera ångras, och sidan går tillbaka till hur den var."
+
+msgid "Undo changes"
+msgstr "Ångra ändringarna"
+
+
+msgid "That version was not found."
+msgstr "Den versionen hittades inte."
+
+msgid "The version could not be restored."
+msgstr "Versionen kunde inte återställas."
+
+msgid "There is nothing to undo."
+msgstr "Det finns inget att ångra."
+
+msgid "Today"
+msgstr "Idag"
+
+msgid "Yesterday"
+msgstr "Igår"
+
+#. translators: %s: date and time of the version
+msgid "Earlier version from %s. Only you see this. To restore it, close this tab and choose \"Restore this version\" under Tools, Earlier versions."
+msgstr "Tidigare version från %s. Bara du ser detta. För att återställa den: stäng fliken och välj \"Återställ den här versionen\" under Verktyg, Tidigare versioner."
+
+msgid "Show the current version"
+msgstr "Visa den aktuella versionen"
+
+msgid "Preview"
+msgstr "Förhandsgranska"
+
+msgid "opens in a new tab"
+msgstr "öppnas i en ny flik"
+
+#. translators: %s: name of the person editing the page
+msgid "%s is editing this page right now."
+msgstr "%s redigerar den här sidan just nu."
+
+#. translators: %s: name of the person editing the page
+msgid "%s is editing this page now, so you can no longer change it. What you have saved is kept."
+msgstr "%s redigerar den här sidan nu, så du kan inte längre ändra den. Det du har sparat finns kvar."
+
+msgid "The page has been changed. Load it again to see the changes."
+msgstr "Sidan har ändrats. Läs in den igen för att se ändringarna."
+
+msgid "Take over"
+msgstr "Ta över"
+
+msgid "Take over the editing?"
+msgstr "Ta över redigeringen?"
+
+#. translators: %s: name of the person editing the page
+msgid "%s can no longer change the page. What they have saved is kept, but a change they have open and not saved is lost."
+msgstr "%s kan inte längre ändra sidan. Det som har sparats finns kvar, men en ändring som är öppen och inte sparad går förlorad."
+
+msgid "Take over the editing"
+msgstr "Ta över redigeringen"
+
+msgid "You are editing this page in another tab or window."
+msgstr "Du redigerar den här sidan i en annan flik eller ett annat fönster."
+
+msgid "You are editing this page in another tab or window now, so it can no longer be changed here. What you have saved is kept."
+msgstr "Du redigerar nu den här sidan i en annan flik eller ett annat fönster, så den kan inte längre ändras här. Det du har sparat finns kvar."
+
+msgid "The other tab or window can no longer change the page. What is saved there is kept, but a change that is open and not saved is lost."
+msgstr "Den andra fliken eller det andra fönstret kan inte längre ändra sidan. Det som har sparats där finns kvar, men en ändring som är öppen och inte sparad går förlorad."

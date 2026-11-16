@@ -21,6 +21,7 @@ import { CreateDialog } from './dialogs/create.js';
 import { ModuleEditor } from './dialogs/module.js';
 import { NoticeDialog } from './dialogs/notice.js';
 import { SettingsDialog } from './dialogs/settings.js';
+import { VersionsDialog } from './dialogs/versions.js';
 import { Icon } from './icons.js';
 import { AddSlot, Item } from './items.js';
 import {
@@ -34,8 +35,34 @@ import {
 	SIZE,
 } from './shared.js';
 
+/** How often the editor renews its lock, and how often an open page asks who is editing. */
+const RENEW_EVERY = 30000;
+const CHECK_EVERY = 20000;
+
+/**
+ * Who holds the lock ({ name, mine, canTakeOver }; "mine" is the same person in another tab),
+ * when a request was refused because of it.
+ */
+const lockHolder = ( error ) =>
+	error && error.code === 'kriswebb_locked'
+		? error.data || { name: '', mine: false, canTakeOver: false }
+		: null;
+
+// The server locks per tab, not only per person: every page load has its own token, sent with
+// every request.
+const tabToken =
+	window.crypto && window.crypto.randomUUID
+		? window.crypto.randomUUID()
+		: `${ Date.now() }-${ String( Math.random() ).slice( 2 ) }`;
+apiFetch.use( ( options, next ) =>
+	next( {
+		...options,
+		headers: { ...options.headers, 'X-Kriswebb-Lock': tabToken },
+	} )
+);
+
 export function App( { config, container } ) {
-	const { strings, path, create, post, categories, notice } = config;
+	const { strings, path, create, post, categories, notice, lock } = config;
 	// Archives and the like have no modules to edit, but pages and news can still be created.
 	const editable = !! path && !! container;
 	const [ editing, setEditing ] = useState( false );
@@ -45,9 +72,24 @@ export function App( { config, container } ) {
 	const [ editKey, setEditKey ] = useState( null ); // Key (path) of the module open in the slide-out.
 	const [ addAt, setAddAt ] = useState( null ); // { parent, position } where a module is being added.
 	const [ removing, setRemoving ] = useState( null );
-	const [ dialog, setDialog ] = useState( null ); // 'page', 'news', 'settings' or 'notice'.
+	const [ dialog, setDialog ] = useState( null ); // 'page', 'news', 'settings', 'notice' or 'versions'.
 	const [ list, setList ] = useState( null ); // Element the list is rendered into.
 	const [ banner, setBanner ] = useState( null ); // Element for the strip at the top of the page.
+	const [ cancelling, setCancelling ] = useState( false ); // Asking whether to undo the changes.
+	const [ holder, setHolder ] = useState( lock ? lock.holder : null ); // Who else is editing the page: { name, mine, canTakeOver }.
+	const [ stale, setStale ] = useState( false ); // The page was changed after it was loaded.
+	const [ lost, setLost ] = useState( null ); // Who has the lock now, when it was lost while editing.
+	const [ takingOver, setTakingOver ] = useState( false ); // Asking whether to take the lock over.
+	const changed = useRef( false ); // Whether anything was saved since editing started.
+	const held = useRef( false ); // Whether this page holds the editing lock.
+	const starting = useRef( false );
+	const holderNow = useRef( holder );
+	holderNow.current = holder;
+	/** "<Name> is editing this page right now", or that you are doing so yourself in another tab. */
+	const lockedText = ( who ) =>
+		who.mine
+			? strings.lockedSelf
+			: strings.lockedBy.replace( '%s', who.name );
 	const focusNext = useRef( null );
 	const anchor = useRef( null ); // What was at the top of the window when editing started.
 
@@ -73,12 +115,17 @@ export function App( { config, container } ) {
 				data: { version: data.version, op },
 			} )
 				.then( ( next ) => {
+					changed.current = true;
 					focusNext.current = focus || null;
 					setData( next );
 					speak( strings.saved );
 					return next;
 				} )
 				.catch( ( error ) => {
+					if ( lockHolder( error ) !== null ) {
+						loseLock( lockHolder( error ) );
+						return null;
+					}
 					const conflict =
 						error && error.code === 'kriswebb_conflict';
 					setProblem( {
@@ -145,7 +192,48 @@ export function App( { config, container } ) {
 		}
 	}, [ data, list ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
-	const start = () => {
+	/** Someone else has the lock now: nothing more can be saved from here. */
+	const loseLock = ( who ) => {
+		held.current = false;
+		setLost( who );
+	};
+
+	/**
+	 * "Edit page": the server takes the lock and remembers the page as it is, so that Cancel can
+	 * put it back. If someone else is editing, the page stays as it is and says who.
+	 */
+	const start = ( takeover = false ) => {
+		if ( starting.current ) {
+			return;
+		}
+		starting.current = true;
+		setProblem( null );
+		apiFetch( {
+			path: `${ post.path }/session`,
+			method: 'POST',
+			data: { action: 'start', takeover },
+		} )
+			.then( () => {
+				held.current = true;
+				setHolder( null );
+				open();
+			} )
+			.catch( ( error ) => {
+				if ( lockHolder( error ) !== null ) {
+					setHolder( lockHolder( error ) );
+					return;
+				}
+				setProblem( {
+					message: ( error && error.message ) || strings.error,
+					conflict: false,
+				} );
+			} )
+			.finally( () => {
+				starting.current = false;
+			} );
+	};
+
+	const open = () => {
 		// At the top of the page there is nothing to keep in place.
 		anchor.current =
 			window.scrollY > 0
@@ -155,13 +243,24 @@ export function App( { config, container } ) {
 		if ( anchor.current ) {
 			container.style.minHeight = `${ container.offsetHeight }px`;
 		}
-		const holder = document.createElement( 'div' );
-		holder.className = 'kw-list';
+		const wrap = document.createElement( 'div' );
+		wrap.className = 'kw-list';
 		container.textContent = '';
 		container.classList.add( 'modules--editing' );
-		container.append( holder );
+		container.append( wrap );
 		document.documentElement.classList.add( 'kw-editing' );
-		// The strip goes right after the skip link, so it is the first thing on the page after it.
+		setList( wrap );
+		setEditing( true );
+		changed.current = false;
+		load();
+	};
+
+	// The strip goes right after the skip link, so it is the first thing on the page after it.
+	// It says that the page is being edited: by you, or by someone else.
+	useEffect( () => {
+		if ( ! editable ) {
+			return;
+		}
 		const strip = document.createElement( 'div' );
 		strip.className = 'kw-editbar-holder';
 		const skip = document.querySelector( '.skip-link' );
@@ -170,9 +269,118 @@ export function App( { config, container } ) {
 			skip ? skip.nextSibling : document.body.firstChild
 		);
 		setBanner( strip );
-		setList( holder );
-		setEditing( true );
-		load();
+	}, [] ); // eslint-disable-line react-hooks/exhaustive-deps
+
+	// While the page is only being viewed it asks now and then whether someone else is editing it,
+	// and whether it was changed.
+	useEffect( () => {
+		if ( ! editable || ! lock || editing ) {
+			return;
+		}
+		const check = () => {
+			if ( document.hidden || starting.current ) {
+				return;
+			}
+			apiFetch( { path: lock.path } )
+				.then( ( status ) => {
+					setHolder( status.holder );
+					setStale( status.version !== lock.version );
+				} )
+				.catch( () => {} );
+		};
+		const timer = window.setInterval( check, CHECK_EVERY );
+		document.addEventListener( 'visibilitychange', check );
+		return () => {
+			window.clearInterval( timer );
+			document.removeEventListener( 'visibilitychange', check );
+		};
+	}, [ editable, lock, editing ] );
+
+	useEffect( () => {
+		if ( holder ) {
+			speak( lockedText( holder ) );
+		}
+	}, [ holder ] ); // eslint-disable-line react-hooks/exhaustive-deps
+
+	// While editing the lock is renewed, so it runs out by itself if the tab or the network is
+	// lost. Leaving the page gives it up at once.
+	useEffect( () => {
+		if ( ! editing || ! lock || lost !== null ) {
+			return;
+		}
+		const timer = window.setInterval( () => {
+			apiFetch( { path: lock.path, method: 'POST' } ).catch(
+				( error ) => {
+					if ( lockHolder( error ) !== null ) {
+						loseLock( lockHolder( error ) );
+					}
+				}
+			);
+		}, RENEW_EVERY );
+		const leave = () => {
+			if ( held.current ) {
+				apiFetch( {
+					path: `${ post.path }/session`,
+					method: 'POST',
+					data: { action: 'end' },
+					keepalive: true,
+				} ).catch( () => {} );
+			}
+		};
+		window.addEventListener( 'pagehide', leave );
+		return () => {
+			window.clearInterval( timer );
+			window.removeEventListener( 'pagehide', leave );
+		};
+	}, [ editing, lock, lost, post ] );
+
+	/** Ends the editing session on the server, then runs `then`. */
+	const endSession = ( action, then ) => {
+		if ( ! post ) {
+			then();
+			return Promise.resolve();
+		}
+		return apiFetch( {
+			path: `${ post.path }/session`,
+			method: 'POST',
+			data: { action },
+		} )
+			.catch( ( failure ) => {
+				if ( action === 'cancel' ) {
+					throw failure;
+				}
+			} )
+			.then( () => {
+				held.current = false;
+				then();
+			} );
+	};
+
+	/** Cancel: nothing to undo goes straight back; otherwise it asks first. */
+	const cancel = () => {
+		if ( changed.current ) {
+			setCancelling( true );
+			return;
+		}
+		endSession( 'end', stop );
+	};
+
+	const undoAll = () => {
+		setBusy( true );
+		endSession( 'cancel', () => window.location.reload() ).catch(
+			( failure ) => {
+				setCancelling( false );
+				setBusy( false );
+				if ( lockHolder( failure ) !== null ) {
+					loseLock( lockHolder( failure ) );
+					return;
+				}
+				setProblem( {
+					message: ( failure && failure.message ) || strings.error,
+					conflict: false,
+				} );
+			}
+		);
 	};
 
 	const stop = () => {
@@ -207,12 +415,13 @@ export function App( { config, container } ) {
 				( entry ) => entry.standalone && ! entry.internal
 			);
 		}
-		const holder = findItem( items, keyOf( parent ) );
+		const parentItem = findItem( items, keyOf( parent ) );
 		const accepts =
-			( holder &&
+			( parentItem &&
 				(
-					catalog.find( ( entry ) => entry.name === holder.name ) ||
-					{}
+					catalog.find(
+						( entry ) => entry.name === parentItem.name
+					) || {}
 				).accepts ) ||
 			[];
 		return catalog.filter( ( entry ) => accepts.includes( entry.name ) );
@@ -311,6 +520,7 @@ export function App( { config, container } ) {
 				'create-news': 'news',
 				settings: 'settings',
 				notice: 'notice',
+				versions: 'versions',
 			}[ button ? button.dataset.kwAction : '' ];
 			if ( ! wanted ) {
 				return;
@@ -319,11 +529,27 @@ export function App( { config, container } ) {
 			if ( menu ) {
 				menu.open = false;
 			}
+			// The settings and the versions of a page someone else is editing cannot be saved.
+			if (
+				holderNow.current &&
+				( wanted === 'settings' || wanted === 'versions' )
+			) {
+				setProblem( {
+					message: holderNow.current.mine
+						? strings.lockedSelf
+						: strings.lockedBy.replace(
+								'%s',
+								holderNow.current.name
+							),
+					conflict: false,
+				} );
+				return;
+			}
 			setDialog( wanted );
 		};
 		document.addEventListener( 'click', onClick );
 		return () => document.removeEventListener( 'click', onClick );
-	}, [] );
+	}, [] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 	// A page that was just created opens in editing mode.
 	useEffect( () => {
@@ -400,10 +626,21 @@ export function App( { config, container } ) {
 					h(
 						'button',
 						{
+							key: 'cancel',
+							type: 'button',
+							className: 'kw-chip',
+							onClick: cancel,
+						},
+						h( Icon, { name: 'x', size: 16 } ),
+						strings.cancel
+					),
+					h(
+						'button',
+						{
 							key: 'done',
 							type: 'button',
 							className: 'kw-chip kw-chip--primary',
-							onClick: stop,
+							onClick: () => endSession( 'end', stop ),
 						},
 						h( Icon, { name: 'check', size: 16 } ),
 						strings.done
@@ -417,7 +654,8 @@ export function App( { config, container } ) {
 									key: 'edit',
 									type: 'button',
 									className: 'kw-chip kw-chip--primary',
-									onClick: start,
+									'aria-disabled': holder ? true : undefined,
+									onClick: holder ? undefined : () => start(),
 								},
 								h( Icon, { name: 'edit', size: 16 } ),
 								strings.editPage
@@ -440,16 +678,145 @@ export function App( { config, container } ) {
 							h( 'span', null, strings.editingNote )
 						),
 						h(
-							'button',
-							{
-								type: 'button',
-								className: 'kw-editbar__button',
-								onClick: stop,
-							},
-							strings.done
+							'div',
+							{ className: 'kw-editbar__buttons' },
+							h(
+								'button',
+								{
+									type: 'button',
+									className:
+										'kw-editbar__button kw-editbar__button--secondary',
+									onClick: cancel,
+								},
+								strings.cancel
+							),
+							h(
+								'button',
+								{
+									type: 'button',
+									className: 'kw-editbar__button',
+									onClick: () => endSession( 'end', stop ),
+								},
+								strings.done
+							)
 						)
 					),
 					banner
+				)
+			: null,
+		! editing && banner && ( holder || stale )
+			? createPortal(
+					h(
+						'div',
+						{ className: 'kw-draftbar kw-draftbar--lock' },
+						h(
+							'p',
+							{ className: 'kw-draftbar__text' },
+							holder ? lockedText( holder ) : strings.lockChanged
+						),
+						holder && holder.canTakeOver
+							? h(
+									'button',
+									{
+										type: 'button',
+										className: 'kw-draftbar__button',
+										onClick: () => setTakingOver( true ),
+									},
+									strings.lockTakeOver
+								)
+							: null,
+						! holder
+							? h(
+									'button',
+									{
+										type: 'button',
+										className: 'kw-draftbar__button',
+										onClick: () => window.location.reload(),
+									},
+									strings.reload
+								)
+							: null
+					),
+					banner
+				)
+			: null,
+		takingOver
+			? h(
+					Modal,
+					{
+						title: strings.lockTakeOverTitle,
+						size: 'small',
+						onRequestClose: () => setTakingOver( false ),
+					},
+					h(
+						'p',
+						null,
+						holder && ! holder.mine
+							? strings.lockTakeOverText.replace(
+									'%s',
+									holder.name
+								)
+							: strings.lockTakeOverSelfText
+					),
+					h(
+						'div',
+						{ className: 'kw-row' },
+						h(
+							Button,
+							{
+								...SIZE,
+								variant: 'primary',
+								isDestructive: true,
+								onClick: () => {
+									setTakingOver( false );
+									start( true );
+								},
+							},
+							strings.lockTakeOverConfirm
+						),
+						h(
+							Button,
+							{
+								...SIZE,
+								variant: 'tertiary',
+								onClick: () => setTakingOver( false ),
+							},
+							strings.cancel
+						)
+					)
+				)
+			: null,
+		lost !== null
+			? h(
+					Modal,
+					{
+						title: strings.editingMode,
+						size: 'small',
+						isDismissible: false,
+						shouldCloseOnEsc: false,
+						shouldCloseOnClickOutside: false,
+						onRequestClose: () => {},
+					},
+					h(
+						'p',
+						null,
+						lost.mine
+							? strings.lockLostSelf
+							: strings.lockLost.replace( '%s', lost.name )
+					),
+					h(
+						'div',
+						{ className: 'kw-row' },
+						h(
+							Button,
+							{
+								...SIZE,
+								variant: 'primary',
+								onClick: () => window.location.reload(),
+							},
+							strings.reload
+						)
+					)
 				)
 			: null,
 		editing && list
@@ -549,6 +916,48 @@ export function App( { config, container } ) {
 					strings,
 					onClose: () => setDialog( null ),
 				} )
+			: null,
+		dialog === 'versions' && post
+			? h( VersionsDialog, {
+					post,
+					strings,
+					onClose: () => setDialog( null ),
+				} )
+			: null,
+		cancelling
+			? h(
+					Modal,
+					{
+						title: strings.cancelEditTitle,
+						size: 'small',
+						onRequestClose: () => setCancelling( false ),
+					},
+					h( 'p', null, strings.cancelEditText ),
+					h(
+						'div',
+						{ className: 'kw-row' },
+						h(
+							Button,
+							{
+								...SIZE,
+								variant: 'primary',
+								isDestructive: true,
+								isBusy: busy,
+								onClick: undoAll,
+							},
+							strings.cancelEditConfirm
+						),
+						h(
+							Button,
+							{
+								...SIZE,
+								variant: 'tertiary',
+								onClick: () => setCancelling( false ),
+							},
+							strings.keepEditing
+						)
+					)
+				)
 			: null,
 		addAt !== null && ! busy
 			? h( Catalog, {

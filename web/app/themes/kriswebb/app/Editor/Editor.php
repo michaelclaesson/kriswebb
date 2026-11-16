@@ -26,6 +26,9 @@ final class Editor
         add_action('rest_api_init', [CategoriesController::class, 'register']);
         add_action('rest_api_init', [NoticeController::class, 'register']);
         add_action('rest_api_init', [SearchController::class, 'register']);
+        add_action('rest_api_init', [VersionsController::class, 'register']);
+        add_action('rest_api_init', [Lock::class, 'register']);
+        VersionsController::boot();
         add_action('wp_enqueue_scripts', [self::class, 'enqueue'], 30);
         // Pages and news items are edited on the page itself. The block editor, and the classic
         // editor that would replace it, would show or lose the module blocks, so neither is offered.
@@ -64,7 +67,7 @@ final class Editor
      */
     public static function withPencil(string $html, string $label): string
     {
-        if (! Dock::isVisible() || null === self::editablePost()) {
+        if (! Dock::isVisible() || null === self::editablePost() || VersionsController::previewing()) {
             return $html;
         }
         return '<div class="kw-pencil-row">' . $html
@@ -100,9 +103,13 @@ final class Editor
         add_filter(
             'script_module_data_' . self::SCRIPT,
             static fn() => [
-                'path' => $post ? '/' . RestController::ROUTE_NAMESPACE . '/pages/' . $post->ID . '/modules' : '',
+                'path' => $post && ! VersionsController::previewing() ? '/' . RestController::ROUTE_NAMESPACE . '/pages/' . $post->ID . '/modules' : '',
                 'strings' => self::strings(),
                 'post' => $post ? self::postData($post) : null,
+                // Who else is editing the page right now, and where to ask again.
+                'lock' => $post && ! VersionsController::previewing()
+                    ? ['path' => '/' . RestController::ROUTE_NAMESPACE . '/posts/' . $post->ID . '/lock'] + Lock::status($post->ID)
+                    : null,
                 'notice' => self::noticeData(),
                 'categories' => [
                     'path' => '/' . RestController::ROUTE_NAMESPACE . '/categories',
@@ -228,6 +235,19 @@ final class Editor
             'keepEditing' => __('Keep editing', 'kriswebb'),
             'conflict' => __('Someone else changed the page, so your last change was not saved. Load the page again to continue.', 'kriswebb'),
             'reload' => __('Load again', 'kriswebb'),
+            /* translators: %s: name of the person editing the page */
+            'lockedBy' => __('%s is editing this page right now.', 'kriswebb'),
+            /* translators: %s: name of the person editing the page */
+            'lockLost' => __('%s is editing this page now, so you can no longer change it. What you have saved is kept.', 'kriswebb'),
+            'lockChanged' => __('The page has been changed. Load it again to see the changes.', 'kriswebb'),
+            'lockedSelf' => __('You are editing this page in another tab or window.', 'kriswebb'),
+            'lockLostSelf' => __('You are editing this page in another tab or window now, so it can no longer be changed here. What you have saved is kept.', 'kriswebb'),
+            'lockTakeOverSelfText' => __('The other tab or window can no longer change the page. What is saved there is kept, but a change that is open and not saved is lost.', 'kriswebb'),
+            'lockTakeOver' => __('Take over', 'kriswebb'),
+            'lockTakeOverTitle' => __('Take over the editing?', 'kriswebb'),
+            /* translators: %s: name of the person editing the page */
+            'lockTakeOverText' => __('%s can no longer change the page. What they have saved is kept, but a change they have open and not saved is lost.', 'kriswebb'),
+            'lockTakeOverConfirm' => __('Take over the editing', 'kriswebb'),
             'error' => __('The change was not saved. Try again.', 'kriswebb'),
             'loadError' => __('The modules could not be loaded. Try again.', 'kriswebb'),
             'linkUrl' => __('Link address', 'kriswebb'),
@@ -272,6 +292,18 @@ final class Editor
             'linkTypePage' => __('Page', 'kriswebb'),
             'linkTypeNews' => __('News item', 'kriswebb'),
             'linkGone' => __('The page this link pointed to is removed or not published, so no link is shown.', 'kriswebb'),
+            'versionPreview' => __('Preview', 'kriswebb'),
+            'versionPreviewNote' => __('opens in a new tab', 'kriswebb'),
+            'versionsTitle' => __('Earlier versions', 'kriswebb'),
+            'versionsHelp' => __('Choose a version to go back to. Going back is saved as a new version, so it can be undone. The eye shows how the page looked then, in a new tab. To restore from there, close the tab and press the button here.', 'kriswebb'),
+            'versionsNone' => __('There are no earlier versions yet.', 'kriswebb'),
+            'versionCurrent' => __('Current version', 'kriswebb'),
+            /* translators: %s: name of the person who saved the version */
+            'versionBy' => __('Saved by %s', 'kriswebb'),
+            'versionRestore' => __('Restore this version', 'kriswebb'),
+            'cancelEditTitle' => __('Undo your changes?', 'kriswebb'),
+            'cancelEditText' => __('Everything you have changed since you started editing is undone, and the page goes back to how it was.', 'kriswebb'),
+            'cancelEditConfirm' => __('Undo changes', 'kriswebb'),
             'noticeTitle' => __('Global notice', 'kriswebb'),
             'noticeShow' => __('Show the notice on every page', 'kriswebb'),
             'noticeHelp' => __('Shown under the main menu on all pages of the site, for example about a disruption. A banner on a single page is added to that page instead.', 'kriswebb'),

@@ -694,3 +694,40 @@ html { scroll-padding-bottom: 6rem; }
 	border-radius: 2px;
 }
 .kw-linksearch__chosen .kw-linksearch__title { flex: 1; font-weight: 600; }
+
+/* Cancel next to Done in the editing strip. */
+.kw-editbar__buttons { display: flex; gap: .5rem; }
+.kw-editbar__button--secondary { border-color: transparent; text-decoration: underline; text-underline-offset: .2em; }
+
+/* Earlier versions. */
+.kw-versions { display: grid; gap: .5rem; }
+.kw-versions__item {
+	display: block;
+	padding: .625rem .75rem;
+	border: 2px solid #949494;
+	border-radius: .5rem;
+	background: #fff;
+	color: #1e1e1e;
+	cursor: pointer;
+}
+.kw-versions__item:hover { border-color: #1e1e1e; }
+.kw-versions__item.is-selected { border-color: #3858e9; box-shadow: inset 0 0 0 1px #3858e9; }
+.kw-versions__item:has(input:disabled) { cursor: default; background: #f0f0f0; }
+.kw-versions__item:has(input:focus-visible) { outline: 3px solid #3858e9; outline-offset: 2px; }
+.kw-versions__when { display: block; font-weight: 600; }
+.kw-versions__ago, .kw-versions__meta { color: #4b4b4b; font-size: .85em; font-weight: 400; }
+.kw-versions__meta { display: block; }
+
+a.kw-draftbar__button { text-decoration: none; }
+.kw-draftbar--preview { flex-wrap: wrap; }
+
+/* The days are folded in by default; the heading opens one. */
+.kw-versions__group { margin-bottom: .5rem; }
+.kw-versions__day { padding: .5rem .25rem; font-size: .9375rem; font-weight: 700; cursor: pointer; }
+.kw-versions__day:focus-visible { outline: 3px solid #3858e9; outline-offset: 2px; }
+.kw-versions__group[open] > .kw-versions__day { margin-bottom: .25rem; }
+.kw-versions__row { display: flex; gap: .5rem; align-items: stretch; margin-bottom: .5rem; }
+.kw-versions__row .kw-versions__item { flex: 1; }
+/* The eye, on the same row as the version. */
+.kw-versions__preview { display: flex; align-items: center; justify-content: center; flex: none; width: 2.75rem; border: 2px solid #949494; border-radius: .5rem; color: #1e1e1e; }
+.kw-versions__preview:hover { border-color: #1e1e1e; }

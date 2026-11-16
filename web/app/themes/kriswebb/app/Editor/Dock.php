@@ -76,6 +76,7 @@ final class Dock
         }
         if (is_singular(['page', 'post']) && current_user_can('edit_post', (int) get_queried_object_id())) {
             $actions[] = ['settings', __('Settings', 'kriswebb')];
+            $actions[] = ['versions', __('Earlier versions', 'kriswebb')];
         }
         return $actions;
     }

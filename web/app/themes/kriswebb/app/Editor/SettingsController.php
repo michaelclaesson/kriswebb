@@ -61,6 +61,10 @@ final class SettingsController
     public static function update(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
         $post = get_post((int) $request['id']);
+        $locked = Lock::refusal($post->ID, Lock::token($request));
+        if ($locked) {
+            return $locked;
+        }
         $data = ['ID' => $post->ID];
 
         if (isset($request['title'])) {
@@ -103,6 +107,10 @@ final class SettingsController
         $id = (int) $request['id'];
         if (self::isEssential($id)) {
             return new WP_Error('kriswebb_forbidden', __('This page cannot be removed.', 'kriswebb'), ['status' => 403]);
+        }
+        $locked = Lock::refusal($id, Lock::token($request));
+        if ($locked) {
+            return $locked;
         }
         if (! wp_trash_post($id)) {
             return new WP_Error('kriswebb_failed', __('The page could not be removed.', 'kriswebb'), ['status' => 500]);

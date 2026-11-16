@@ -177,6 +177,8 @@ Loaded only for logged-in users who may edit posts (`Editor::enqueue()`); the do
 | `Editor\CreateController`, `NewContent` | Creating a page or a news post. |
 | `Editor\SettingsController` | Title, summary, categories (news), status and trashing of a post. |
 | `Editor\CategoriesController` | News categories. |
+| `Editor\VersionsController` | Earlier versions (WordPress revisions), restoring one, the preview of a version (`?kw_revision=<id>`, only for people who may edit the page), and the editing session that Cancel undoes. |
+| `Editor\Lock` | The editing lock: one person, in one tab, edits a page at a time (see below). |
 | `Editor\SearchController` | Finds published pages and news items by title for the link fields. |
 | `Editor\NoticeController` | The global notice (see `Theme\GlobalNotice`). |
 
@@ -189,6 +191,9 @@ Routes, all under `/wp-json/kriswebb/v1` and all requiring the REST nonce:
 | `POST /pages`, `POST /news` | `edit_pages` / `edit_posts` | Creates a page or news post. Without publish rights it becomes a draft. |
 | `POST /posts/<id>`, `DELETE /posts/<id>` | `edit_post` / `delete_post` | Settings; move to the trash. The front page and news page cannot be unpublished or removed. |
 | `GET/POST /categories`, `POST/DELETE /categories/<id>` | `manage_categories` | List, add, rename, remove. |
+| `GET /posts/<id>/revisions`, `POST /posts/<id>/revisions/<rev>/restore` | `edit_post` | Earlier versions, newest first; restore one (saved as a new version). |
+| `POST /posts/<id>/session` | `edit_post` | `{ action: start \| cancel \| end }`. Start takes the editing lock and remembers the page as it is (a transient per post and user); `takeover: true` takes the lock from whoever holds it. Cancel puts the page back; end forgets it. Both release the lock. |
+| `GET /posts/<id>/lock`, `POST /posts/<id>/lock` | `edit_post` | Who is editing (`holder`: `{ name, mine, canTakeOver }` or null) and the `version` of the content; POST renews the lock. |
 | `GET /search?q=` | `edit_posts` | Up to 10 published pages and news items matching the title; the latest when `q` is empty. |
 | `POST /notice` | `edit_pages` | Saves the global notice: `{ enabled, values }`. Empties the page cache. |
 
@@ -206,6 +211,15 @@ A change (`op`) has a `type` and names a module by its `path`, a list of indexes
 
 `version` is a hash of the stored content. If it does not match, someone else saved in between and the server answers 409 without saving. Every successful change saves the post (a WordPress revision), empties the page cache and answers with the modules rendered again through the same `render.php`, so what the editor shows is what visitors get.
 
+**The editing lock** (`Editor\Lock`) keeps two people out of the same page, so the 409 above is only the last line of defence. It is the WordPress post lock (`_edit_lock`), so the admin screen of a page and the front-end editor respect each other.
+
+- "Edit page" takes the lock (`session`, `start`). If someone else holds it the answer is 423 `kriswebb_locked` and the page shows who is editing instead of opening the editor.
+- The editor renews the lock every 30 seconds. Done and Cancel release it, and so does leaving the page (`pagehide`). A lock that is not renewed runs out after 150 seconds (the WordPress window).
+- WordPress locks per user. Two tabs, or two people sharing an account, would get past that, so every page load sends its own token in the `X-Kriswebb-Lock` header (an `apiFetch` middleware in `app.js`) and the lock remembers which tab took it (`_kriswebb_edit_lock_tab`). The other tab is told "You are editing this page in another tab or window".
+- A page that is only being viewed asks every 20 seconds who is editing. While someone is, it shows a strip with their name and turns the edit button off; when the content has changed it offers to load the page again.
+- Taking over: someone else's lock needs `manage_options`; a lock of your own account can always be taken over. Whoever lost the lock is told at their next renewal or save, and can only load the page again.
+- Every route that changes the post (modules, settings, trash, restore, cancel) refuses with 423 while the lock is held elsewhere. Cancel puts the snapshot back only while the lock is held, and taking the lock from another user discards their snapshot.
+
 ### Client
 
 The editor is one React application in `src/js/editor/`, using the React and components that ship with WordPress (`window.wp.element`, `window.wp.components`). It is written with `createElement` calls (`h`) rather than JSX. It mounts in the dock and renders the module list into the page's `.modules` element through a portal.
@@ -219,6 +233,7 @@ dialogs/catalog.js    "Add module"
 dialogs/create.js     new page or news post
 dialogs/settings.js   title, summary, categories, status, trash
 dialogs/categories.js news categories
+dialogs/versions.js   earlier versions: days folded in, an eye opens the preview in a new tab
 dialogs/notice.js     the global notice (the fields of the banner module)
 form.js               the footer shared by the forms (save, cancel, discard confirmation)
 fields.js             one control per field type
