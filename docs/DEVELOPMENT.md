@@ -177,6 +177,7 @@ Loaded only for logged-in users who may edit posts (`Editor::enqueue()`); the do
 | `Editor\CreateController`, `NewContent` | Creating a page or a news post. |
 | `Editor\SettingsController` | Title, summary, categories (news), status and trashing of a post. |
 | `Editor\CategoriesController` | News categories. |
+| `Editor\NoticeController` | The global notice (see `Theme\GlobalNotice`). |
 
 Routes, all under `/wp-json/kriswebb/v1` and all requiring the REST nonce:
 
@@ -187,6 +188,7 @@ Routes, all under `/wp-json/kriswebb/v1` and all requiring the REST nonce:
 | `POST /pages`, `POST /news` | `edit_pages` / `edit_posts` | Creates a page or news post. Without publish rights it becomes a draft. |
 | `POST /posts/<id>`, `DELETE /posts/<id>` | `edit_post` / `delete_post` | Settings; move to the trash. The front page and news page cannot be unpublished or removed. |
 | `GET/POST /categories`, `POST/DELETE /categories/<id>` | `manage_categories` | List, add, rename, remove. |
+| `POST /notice` | `edit_pages` | Saves the global notice: `{ enabled, values }`. Empties the page cache. |
 
 A change (`op`) has a `type` and names a module by its `path`, a list of indexes from the top of the page (`[4, 1, 0]` is the first card in the second column of the fifth module):
 
@@ -215,6 +217,7 @@ dialogs/catalog.js    "Add module"
 dialogs/create.js     new page or news post
 dialogs/settings.js   title, summary, categories, status, trash
 dialogs/categories.js news categories
+dialogs/notice.js     the global notice (the fields of the banner module)
 form.js               the footer shared by the forms (save, cancel, discard confirmation)
 fields.js             one control per field type
 icons.js              line icons
@@ -234,6 +237,7 @@ The block editor is turned off for pages and news items (`Editor::removeContentE
 | Class | Role |
 |-------|------|
 | `Theme\Header` | Logo or site name, main menu, display settings, account menu. |
+| `Theme\GlobalNotice` | A banner under the main menu on every page. It is the banner module with values kept in the option `kriswebb_global_notice`, edited from the dock menu ("Global notice"). Saving empties the page cache. |
 | `Theme\Footer` | Two text columns, link menu, copyright line. Clearing a field in the Customizer hides that part. |
 | `Theme\Customizer` | Dark-mode logo, brand colors, fonts, footer texts, live preview partials. |
 | `Theme\Colors`, `Theme\Palette` | Color math and the generated palette. |

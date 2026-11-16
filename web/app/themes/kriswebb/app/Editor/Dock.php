@@ -71,6 +71,9 @@ final class Dock
         if (current_user_can('edit_posts')) {
             $actions[] = ['create-news', __('Write a news post', 'kriswebb')];
         }
+        if (NoticeController::allowed()) {
+            $actions[] = ['notice', __('Global notice', 'kriswebb')];
+        }
         if (is_singular(['page', 'post']) && current_user_can('edit_post', (int) get_queried_object_id())) {
             $actions[] = ['settings', __('Settings', 'kriswebb')];
         }

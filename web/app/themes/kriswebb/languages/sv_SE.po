@@ -974,3 +974,12 @@ msgstr "Redigera ingress"
 
 msgid "Add a summary"
 msgstr "Lägg till ingress"
+
+msgid "Global notice"
+msgstr "Global notis"
+
+msgid "Show the notice on every page"
+msgstr "Visa notisen på alla sidor"
+
+msgid "Shown under the main menu on all pages of the site, for example about a disruption. A banner on a single page is added to that page instead."
+msgstr "Visas under huvudmenyn på alla sidor på webbplatsen, till exempel vid en driftstörning. En banner på en enskild sida läggs till på den sidan i stället."

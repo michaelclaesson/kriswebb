@@ -27,6 +27,7 @@ Kriswebb\Theme\Palette::boot();
 Kriswebb\Theme\Fonts::boot();
 Kriswebb\Theme\Customizer::boot();
 Kriswebb\Theme\Cache::boot();
+Kriswebb\Theme\GlobalNotice::boot();
 Kriswebb\Theme\Security::boot();
 Kriswebb\Theme\Breadcrumbs::boot();
 Kriswebb\Modules\Modules::boot();

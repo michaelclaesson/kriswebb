@@ -24,6 +24,7 @@ final class Editor
         add_action('rest_api_init', [CreateController::class, 'register']);
         add_action('rest_api_init', [SettingsController::class, 'register']);
         add_action('rest_api_init', [CategoriesController::class, 'register']);
+        add_action('rest_api_init', [NoticeController::class, 'register']);
         add_action('wp_enqueue_scripts', [self::class, 'enqueue'], 30);
         // Pages and news items are edited on the page itself. The block editor, and the classic
         // editor that would replace it, would show or lose the module blocks, so neither is offered.
@@ -101,6 +102,7 @@ final class Editor
                 'path' => $post ? '/' . RestController::ROUTE_NAMESPACE . '/pages/' . $post->ID . '/modules' : '',
                 'strings' => self::strings(),
                 'post' => $post ? self::postData($post) : null,
+                'notice' => self::noticeData(),
                 'categories' => [
                     'path' => '/' . RestController::ROUTE_NAMESPACE . '/categories',
                     'canManage' => current_user_can('manage_categories'),
@@ -124,6 +126,27 @@ final class Editor
                 ],
             ],
         );
+    }
+
+    /**
+     * What the global notice dialog needs: where to save, and the fields and values of the banner
+     * module. Null when the user may not change the notice.
+     *
+     * @return array<string,mixed>|null
+     */
+    private static function noticeData(): ?array
+    {
+        $module = \Kriswebb\Theme\GlobalNotice::module();
+        if (! $module || ! NoticeController::allowed()) {
+            return null;
+        }
+        $stored = \Kriswebb\Theme\GlobalNotice::stored();
+        return [
+            'path' => '/' . RestController::ROUTE_NAMESPACE . '/notice',
+            'enabled' => $stored['enabled'],
+            'fields' => $module->catalogEntry()['fields'],
+            'values' => $module->editorValues($stored['values']),
+        ];
     }
 
     /**
@@ -240,6 +263,9 @@ final class Editor
             'needsHeading' => __('Write a heading first.', 'kriswebb'),
             'settings' => __('Settings', 'kriswebb'),
             'settingsTitle' => __('Settings', 'kriswebb'),
+            'noticeTitle' => __('Global notice', 'kriswebb'),
+            'noticeShow' => __('Show the notice on every page', 'kriswebb'),
+            'noticeHelp' => __('Shown under the main menu on all pages of the site, for example about a disruption. A banner on a single page is added to that page instead.', 'kriswebb'),
             'status' => __('Status', 'kriswebb'),
             'statusPublished' => __('Published', 'kriswebb'),
             'statusDraft' => __('Draft (not visible to visitors)', 'kriswebb'),

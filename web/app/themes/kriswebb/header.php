@@ -17,5 +17,6 @@ defined('ABSPATH') || exit;
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main"><?php esc_html_e('Skip to content', 'kriswebb'); ?></a>
 <?php \Kriswebb\Theme\Header::render(); ?>
+<?php \Kriswebb\Theme\GlobalNotice::render(); ?>
 <?php \Kriswebb\Theme\Breadcrumbs::render(); ?>
 <main id="main" tabindex="-1">
