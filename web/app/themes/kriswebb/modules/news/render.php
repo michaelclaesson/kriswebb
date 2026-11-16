@@ -58,7 +58,13 @@ $archive_url = $posts_page ? (string) get_permalink($posts_page) : home_url('/')
 					<?php if ($categories) : ?>
 						<span class="module-news__categories">
 							<span class="screen-reader-text"><?php esc_html_e('Category:', 'kriswebb'); ?></span>
-							<?php echo esc_html(implode(', ', wp_list_pluck($categories, 'name'))); ?>
+							<?php
+                            $links = [];
+        foreach ($categories as $category) {
+            $links[] = '<a href="' . esc_url(get_category_link($category)) . '">' . esc_html($category->name) . '</a>';
+        }
+        echo implode(', ', $links);
+        ?>
 						</span>
 					<?php endif; ?>
 				</p>
