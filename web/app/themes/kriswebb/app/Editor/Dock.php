@@ -106,15 +106,21 @@ final class Dock
         if (! self::isVisible()) {
             return;
         }
+        // Without the "Edit page" button next to it the menu button says what it is, in words.
+        $solo = null === Editor::editablePost();
         ?>
 		<?php // Not role="region": the WordPress components CSS repositions every element with that role.?>
-		<aside class="kw-dock" aria-label="<?php esc_attr_e('Editing tools', 'kriswebb'); ?>">
+		<aside class="kw-dock<?php echo $solo ? ' kw-dock--solo' : ''; ?>" aria-label="<?php esc_attr_e('Editing tools', 'kriswebb'); ?>">
 			<?php // The front-end editor puts its buttons here on pages built from modules.?>
 			<div class="kw-dock__editor" id="kriswebb-dock-editor"></div>
 			<details class="kw-dock__menu">
 				<summary class="kw-dock__more">
 					<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
-					<span class="screen-reader-text"><?php esc_html_e('More tools', 'kriswebb'); ?></span>
+					<?php if ($solo) : ?>
+						<span class="kw-dock__label"><?php esc_html_e('Tools', 'kriswebb'); ?></span>
+					<?php else : ?>
+						<span class="screen-reader-text"><?php esc_html_e('More tools', 'kriswebb'); ?></span>
+					<?php endif; ?>
 				</summary>
 				<ul class="kw-dock__links">
 					<?php foreach (self::actions() as $action) : ?>

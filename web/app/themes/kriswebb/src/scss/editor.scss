@@ -103,6 +103,15 @@ $shadow: 0 .125rem .375rem rgb(0 0 0 / .12), 0 .5rem 1.5rem rgb(0 0 0 / .14);
 	cursor: pointer;
 }
 
+/* On pages without the "Edit page" button the menu button is a pill with a word, not a lone circle. */
+.kw-dock--solo .kw-dock__more {
+	width: auto;
+	gap: .5rem;
+	padding-inline: .875rem 1.125rem;
+	border-radius: 2rem;
+}
+.kw-dock__label { font-size: .9375rem; font-weight: 600; }
+
 .kw-dock__more::-webkit-details-marker { display: none; }
 .kw-dock__more:hover,
 .kw-dock__menu[open] > .kw-dock__more { background: color-mix(in srgb, var(--color-text) 10%, transparent); }

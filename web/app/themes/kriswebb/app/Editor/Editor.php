@@ -30,7 +30,7 @@ final class Editor
     /**
      * The page or news item being viewed, if it is built from modules and the user may edit it.
      */
-    private static function editablePost(): ?\WP_Post
+    public static function editablePost(): ?\WP_Post
     {
         if (! is_singular(['page', 'post'])) {
             return null;

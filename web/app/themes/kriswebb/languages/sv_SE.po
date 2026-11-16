@@ -962,3 +962,6 @@ msgstr "Används för alla rubriker."
 msgctxt "font weight"
 msgid "Light"
 msgstr "Lätt"
+
+msgid "Tools"
+msgstr "Verktyg"
