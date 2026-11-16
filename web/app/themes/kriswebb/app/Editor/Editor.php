@@ -25,6 +25,7 @@ final class Editor
         add_action('rest_api_init', [SettingsController::class, 'register']);
         add_action('rest_api_init', [CategoriesController::class, 'register']);
         add_action('rest_api_init', [NoticeController::class, 'register']);
+        add_action('rest_api_init', [SearchController::class, 'register']);
         add_action('wp_enqueue_scripts', [self::class, 'enqueue'], 30);
         // Pages and news items are edited on the page itself. The block editor, and the classic
         // editor that would replace it, would show or lose the module blocks, so neither is offered.
@@ -263,6 +264,14 @@ final class Editor
             'needsHeading' => __('Write a heading first.', 'kriswebb'),
             'settings' => __('Settings', 'kriswebb'),
             'settingsTitle' => __('Settings', 'kriswebb'),
+            'linkPlaceholder' => __('Paste an address or search for a page', 'kriswebb'),
+            'linkChange' => __('Change', 'kriswebb'),
+            /* translators: %d: number of search results */
+            'linkResults' => __('%d found', 'kriswebb'),
+            'linkNoResults' => __('Nothing found.', 'kriswebb'),
+            'linkTypePage' => __('Page', 'kriswebb'),
+            'linkTypeNews' => __('News item', 'kriswebb'),
+            'linkGone' => __('The page this link pointed to is removed or not published, so no link is shown.', 'kriswebb'),
             'noticeTitle' => __('Global notice', 'kriswebb'),
             'noticeShow' => __('Show the notice on every page', 'kriswebb'),
             'noticeHelp' => __('Shown under the main menu on all pages of the site, for example about a disruption. A banner on a single page is added to that page instead.', 'kriswebb'),

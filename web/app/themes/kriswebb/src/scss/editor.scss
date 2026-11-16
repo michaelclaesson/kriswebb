@@ -651,3 +651,46 @@ html { scroll-padding-bottom: 6rem; }
 .kw-catalog__search { margin-bottom: 1rem; }
 .kw-catalog__empty { margin: 0; }
 
+
+// Search for a page or news item in a link field.
+.kw-linksearch { margin-bottom: 16px; }
+.kw-linksearch__results {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border: 1px solid #949494;
+	border-radius: 2px;
+	max-height: 16rem;
+	overflow-y: auto;
+}
+.kw-linksearch__results li + li { border-top: 1px solid #ddd; }
+.kw-linksearch__item {
+	display: flex;
+	gap: 12px;
+	justify-content: space-between;
+	align-items: baseline;
+	width: 100%;
+	padding: 10px 12px;
+	border: 0;
+	background: #fff;
+	color: #1e1e1e;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.kw-linksearch__item:hover { background: #f0f0f0; }
+.kw-linksearch__item:focus-visible { outline: 3px solid #3858e9; outline-offset: -3px; }
+.kw-linksearch__type { flex: none; color: #4b4b4b; font-size: .85em; }
+.kw-linksearch__none,
+.kw-linksearch__linked { margin: 0 0 16px; font-size: 13px; }
+.kw-linksearch__label { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 500; text-transform: uppercase; }
+.kw-linksearch__chosen {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	min-height: 40px;
+	padding: 0 4px 0 12px;
+	border: 1px solid #949494;
+	border-radius: 2px;
+}
+.kw-linksearch__chosen .kw-linksearch__title { flex: 1; font-weight: 600; }

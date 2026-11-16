@@ -21,6 +21,7 @@ final class Cache
         // a category must show at once.
         add_action('transition_post_status', [self::class, 'purgeForPost'], 10, 3);
         add_action('deleted_post', [self::class, 'purge']);
+        add_action('post_updated', [self::class, 'purgeForRename'], 10, 3);
         add_action('edited_category', [self::class, 'purge']);
         add_action('delete_category', [self::class, 'purge']);
     }
@@ -35,6 +36,21 @@ final class Cache
     public static function purgeForPost(string $new_status, string $old_status, \WP_Post $post): void
     {
         if ('post' === $post->post_type && ('publish' === $new_status || 'publish' === $old_status)) {
+            self::purge();
+        }
+    }
+
+    /**
+     * Links to a page or news item follow its address, so a changed address or title must reach
+     * the pages that link to it.
+     *
+     * @param int      $post_id Post ID.
+     * @param \WP_Post $after   After the update.
+     * @param \WP_Post $before  Before the update.
+     */
+    public static function purgeForRename(int $post_id, \WP_Post $after, \WP_Post $before): void
+    {
+        if (in_array($after->post_type, ['page', 'post'], true) && ($after->post_name !== $before->post_name || $after->post_parent !== $before->post_parent)) {
             self::purge();
         }
     }

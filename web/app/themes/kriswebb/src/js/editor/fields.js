@@ -5,14 +5,17 @@
  * so a new module needs no editor code.
  */
 import {
+	apiFetch,
 	Button,
 	h,
 	SelectControl,
 	TextareaControl,
 	TextControl,
+	speak,
 	ToggleControl,
 	useEffect,
 	useRef,
+	useState,
 } from './wp.js';
 
 /** Size of the WordPress controls. A button has no bottom margin to remove. */
@@ -212,6 +215,158 @@ function RichTextField( { field, value, onChange, id, strings } ) {
 	);
 }
 
+/** Text that is an address rather than something to search for. */
+const isAddress = ( text ) =>
+	/^(https?:\/\/|\/|#|mailto:|tel:)/i.test( text.trim() );
+
+/**
+ * One field for the address of a link: an address is pasted, anything else searches the pages and
+ * news items of the site. A chosen page is shown by its title and the link follows it.
+ */
+function LinkAddress( { value, onChange, strings } ) {
+	const [ query, setQuery ] = useState( value.url );
+	const [ results, setResults ] = useState( null );
+	const search = ( text ) => {
+		setQuery( text );
+		window.clearTimeout( LinkAddress.timer );
+		if ( isAddress( text ) || text.trim() === '' ) {
+			setResults( null );
+			// What is typed is the address, or nothing.
+			onChange( {
+				...value,
+				url: text.trim(),
+				postId: 0,
+				postTitle: '',
+			} );
+			return;
+		}
+		// Search text is never kept as an address.
+		onChange( { ...value, url: '', postId: 0, postTitle: '' } );
+		if ( text.trim().length < 2 ) {
+			setResults( null );
+			return;
+		}
+		LinkAddress.timer = window.setTimeout( () => {
+			apiFetch( {
+				path: `/kriswebb/v1/search?q=${ encodeURIComponent( text ) }`,
+			} )
+				.then( ( found ) => {
+					setResults( found );
+					speak(
+						found.length
+							? strings.linkResults.replace( '%d', found.length )
+							: strings.linkNoResults
+					);
+				} )
+				.catch( () => setResults( null ) );
+		}, 300 );
+	};
+	const choose = ( item ) => {
+		onChange( {
+			...value,
+			url: item.url,
+			postId: item.id,
+			postTitle: item.title,
+			postType: item.type,
+			label: value.label || item.title,
+		} );
+		setResults( null );
+	};
+	const typeLabel = ( type ) =>
+		type === 'post' ? strings.linkTypeNews : strings.linkTypePage;
+
+	// A chosen page, shown by its title. "Change" goes back to the empty field.
+	if ( value.postId ) {
+		return h(
+			'div',
+			{ className: 'kw-linksearch' },
+			h( 'span', { className: 'kw-linksearch__label' }, strings.linkUrl ),
+			h(
+				'div',
+				{ className: 'kw-linksearch__chosen' },
+				h(
+					'span',
+					{ className: 'kw-linksearch__title' },
+					value.postTitle || strings.linkGone
+				),
+				value.postTitle
+					? h(
+							'span',
+							{ className: 'kw-linksearch__type' },
+							typeLabel( value.postType )
+						)
+					: null,
+				h(
+					Button,
+					{
+						...BUTTON,
+						variant: 'tertiary',
+						onClick: () => {
+							setQuery( '' );
+							onChange( {
+								...value,
+								url: '',
+								postId: 0,
+								postTitle: '',
+							} );
+						},
+					},
+					strings.linkChange
+				)
+			)
+		);
+	}
+
+	return h(
+		'div',
+		{ className: 'kw-linksearch' },
+		h( TextControl, {
+			...SIZE,
+			label: strings.linkUrl,
+			placeholder: strings.linkPlaceholder,
+			value: query,
+			onChange: search,
+		} ),
+		results && ! results.length
+			? h(
+					'p',
+					{ className: 'kw-linksearch__none' },
+					strings.linkNoResults
+				)
+			: null,
+		results && results.length
+			? h(
+					'ul',
+					{ className: 'kw-linksearch__results' },
+					results.map( ( item ) =>
+						h(
+							'li',
+							{ key: item.id },
+							h(
+								'button',
+								{
+									type: 'button',
+									className: 'kw-linksearch__item',
+									onClick: () => choose( item ),
+								},
+								h(
+									'span',
+									{ className: 'kw-linksearch__title' },
+									item.title || `#${ item.id }`
+								),
+								h(
+									'span',
+									{ className: 'kw-linksearch__type' },
+									typeLabel( item.type )
+								)
+							)
+						)
+					)
+				)
+			: null
+	);
+}
+
 function LinkField( { field, value, onChange, strings } ) {
 	return h(
 		Group,
@@ -222,13 +377,7 @@ function LinkField( { field, value, onChange, strings } ) {
 			value: value.label,
 			onChange: ( label ) => onChange( { ...value, label } ),
 		} ),
-		h( TextControl, {
-			...SIZE,
-			type: 'url',
-			label: strings.linkUrl,
-			value: value.url,
-			onChange: ( url ) => onChange( { ...value, url } ),
-		} )
+		h( LinkAddress, { value, onChange, strings } )
 	);
 }
 

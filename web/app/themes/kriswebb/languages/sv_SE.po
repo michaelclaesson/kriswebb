@@ -983,3 +983,28 @@ msgstr "Visa notisen på alla sidor"
 
 msgid "Shown under the main menu on all pages of the site, for example about a disruption. A banner on a single page is added to that page instead."
 msgstr "Visas under huvudmenyn på alla sidor på webbplatsen, till exempel vid en driftstörning. En banner på en enskild sida läggs till på den sidan i stället."
+
+
+
+msgid "%d found"
+msgstr "%d träffar"
+
+msgid "Nothing found."
+msgstr "Inga träffar."
+
+msgid "Page"
+msgstr "Sida"
+
+
+msgid "The page this link pointed to is removed or not published, so no link is shown."
+msgstr "Sidan som länken pekade på är borttagen eller inte publicerad, så ingen länk visas."
+
+
+msgid "News item"
+msgstr "Nyhet"
+
+msgid "Paste an address or search for a page"
+msgstr "Klistra in en adress eller sök efter en sida"
+
+msgid "Change"
+msgstr "Ändra"

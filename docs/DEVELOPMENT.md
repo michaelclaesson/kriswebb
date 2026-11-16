@@ -177,6 +177,7 @@ Loaded only for logged-in users who may edit posts (`Editor::enqueue()`); the do
 | `Editor\CreateController`, `NewContent` | Creating a page or a news post. |
 | `Editor\SettingsController` | Title, summary, categories (news), status and trashing of a post. |
 | `Editor\CategoriesController` | News categories. |
+| `Editor\SearchController` | Finds published pages and news items by title for the link fields. |
 | `Editor\NoticeController` | The global notice (see `Theme\GlobalNotice`). |
 
 Routes, all under `/wp-json/kriswebb/v1` and all requiring the REST nonce:
@@ -188,6 +189,7 @@ Routes, all under `/wp-json/kriswebb/v1` and all requiring the REST nonce:
 | `POST /pages`, `POST /news` | `edit_pages` / `edit_posts` | Creates a page or news post. Without publish rights it becomes a draft. |
 | `POST /posts/<id>`, `DELETE /posts/<id>` | `edit_post` / `delete_post` | Settings; move to the trash. The front page and news page cannot be unpublished or removed. |
 | `GET/POST /categories`, `POST/DELETE /categories/<id>` | `manage_categories` | List, add, rename, remove. |
+| `GET /search?q=` | `edit_posts` | Up to 10 published pages and news items matching the title; the latest when `q` is empty. |
 | `POST /notice` | `edit_pages` | Saves the global notice: `{ enabled, values }`. Empties the page cache. |
 
 A change (`op`) has a `type` and names a module by its `path`, a list of indexes from the top of the page (`[4, 1, 0]` is the first card in the second column of the fifth module):
@@ -363,3 +365,7 @@ The reasons behind the main choices, so they are not undone by accident.
 ## Known issues and plans
 
 What is missing, wrong or unverified today is in [`KNOWN-ISSUES.md`](KNOWN-ISSUES.md); planned work is in [`ROADMAP.md`](ROADMAP.md). The main issues: no automated tests, no CI.
+
+### Links to pages and news items
+
+A link field stores `{ url, label, postId }`. The link control in the editor has a search box (`GET /search`); choosing a result sets `postId`, and `LinkField::sanitize()` then builds `url` from the permalink every time the value is sanitized, on save and on output. A link therefore follows the page when its address changes, and modules read `link.url` as before. If the page is removed or unpublished the url is empty and no link is shown. Typing an address by hand clears `postId`. `Cache::purgeForRename()` empties the page cache when a page or news item gets another address.
