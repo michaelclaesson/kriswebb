@@ -174,16 +174,19 @@
 		box-shadow: -.5rem 0 1.5rem rgb(0 0 0 / .2);
 		transform: translateX(100%);
 		visibility: hidden;
-		transition: transform .25s ease, visibility 0s linear .25s;
 	}
 	.main-nav.is-collapsible.is-open {
 		transform: none;
 		visibility: visible;
-		transition: transform .25s ease;
 	}
+	/* Animated only once the page has loaded, so the closed menu does not slide away on every page view. */
+	.main-nav.is-collapsible.is-ready {
+		transition: transform .25s ease, visibility 0s linear .25s;
+	}
+	.main-nav.is-collapsible.is-ready.is-open { transition: transform .25s ease; }
 	@media (prefers-reduced-motion: reduce) {
-		.main-nav.is-collapsible,
-		.main-nav.is-collapsible.is-open { transition: none; }
+		.main-nav.is-collapsible.is-ready,
+		.main-nav.is-collapsible.is-ready.is-open { transition: none; }
 	}
 }
 

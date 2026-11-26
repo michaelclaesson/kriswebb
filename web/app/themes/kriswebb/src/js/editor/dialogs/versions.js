@@ -5,8 +5,10 @@
 import {
 	apiFetch,
 	Button,
+	createPortal,
 	h,
 	Modal,
+	useRef,
 	Fragment,
 	Spinner,
 	useEffect,
@@ -96,14 +98,38 @@ function PreviewModal( {
 		'%s',
 		`${ day } ${ version.time }`
 	);
-	return h(
-		Modal,
-		{
-			title,
-			size: 'fill',
-			className: 'kw-preview',
-			onRequestClose: onClose,
-		},
+	const closeRef = useRef( null );
+	const onCloseRef = useRef( onClose );
+	onCloseRef.current = onClose;
+	useEffect( () => {
+		if ( closeRef.current ) {
+			closeRef.current.focus();
+		}
+		const onKey = ( event ) => {
+			if ( event.key === 'Escape' ) {
+				event.stopPropagation();
+				onCloseRef.current();
+			}
+		};
+		document.addEventListener( 'keydown', onKey, true );
+		return () => document.removeEventListener( 'keydown', onKey, true );
+	}, [] );
+
+	// Not a second WordPress modal: two of them close each other. A plain overlay over the page
+	// that dims and blurs what is behind it.
+	return createPortal(
+		h(
+			'div',
+			{ className: 'kw-preview-overlay' },
+			h(
+				'div',
+				{
+					className: 'kw-preview',
+					role: 'dialog',
+					'aria-modal': 'true',
+					'aria-label': title,
+				},
+				h( 'h2', { className: 'kw-preview__title' }, title ),
 		h(
 			'div',
 			{ className: 'kw-preview__bar' },
@@ -139,7 +165,7 @@ function PreviewModal( {
 					),
 			h(
 				Button,
-				{ ...SIZE, variant: 'tertiary', onClick: onClose },
+				{ ...SIZE, variant: 'tertiary', onClick: onClose, ref: closeRef },
 				strings.close
 			)
 		),
@@ -148,6 +174,9 @@ function PreviewModal( {
 			src: version.previewFrame,
 			title,
 		} )
+			)
+		),
+		document.body
 	);
 }
 

@@ -103,4 +103,10 @@
 
 	query.addEventListener( 'change', sync );
 	sync();
+	// Animate only after the closed state has been painted, so the menu does not slide out on load.
+	requestAnimationFrame( function () {
+		requestAnimationFrame( function () {
+			nav.classList.add( 'is-ready' );
+		} );
+	} );
 } )();

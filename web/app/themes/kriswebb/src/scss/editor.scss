@@ -866,6 +866,7 @@ a.kw-draftbar__button { text-decoration: none; }
 .kw-versions__meta { display: block; color: #4b4b4b; font-size: .8125rem; }
 
 .kw-versions__preview {
+	cursor: pointer;
 	display: grid;
 	place-items: center;
 	min-height: 2.75rem;
@@ -876,7 +877,29 @@ a.kw-draftbar__button { text-decoration: none; }
 .kw-versions__preview:hover { background: var(--kw-panel-surface); color: $ink; }
 
 /* An earlier version shown over the page. */
-.kw-preview .components-modal__content { display: flex; flex-direction: column; gap: .75rem; padding-bottom: 1rem; }
+.kw-preview-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100001; /* above WordPress modals (100000) */
+	display: grid;
+	place-items: center;
+	padding: clamp(.5rem, 3vw, 2rem);
+	background: rgb(10 15 20 / .55);
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+}
+.kw-preview {
+	display: flex;
+	flex-direction: column;
+	gap: .75rem;
+	width: min(80rem, 100%);
+	height: 100%;
+	padding: 1rem 1.25rem;
+	border-radius: .75rem;
+	background: #fff;
+	box-shadow: 0 1.5rem 4rem rgb(0 0 0 / .35);
+}
+.kw-preview__title { margin: 0; font-size: 1.125rem; font-weight: 600; }
 .kw-preview__bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .kw-preview__note { flex: 1 1 14rem; margin: 0; color: #4b4b4b; font-size: .875rem; }
 .kw-preview__frame { flex: 1 1 auto; width: 100%; min-height: 60vh; border: 1px solid var(--kw-panel-border); border-radius: .25rem; background: #fff; }
