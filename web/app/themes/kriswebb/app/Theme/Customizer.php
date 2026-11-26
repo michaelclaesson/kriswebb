@@ -22,6 +22,8 @@ final class Customizer
     {
         self::registerLogo($wp_customize);
         self::registerColors($wp_customize);
+        self::registerMenuSwitch($wp_customize);
+        self::registerMenuBurger($wp_customize);
         self::registerTypography($wp_customize);
         self::registerFooter($wp_customize);
         self::registerPartials($wp_customize);
@@ -51,6 +53,53 @@ final class Customizer
                     'priority' => 9,
                 ],
             ),
+        );
+    }
+
+    /**
+     * Switch for the main menu (Site Identity), to hide it for a while.
+     */
+    private static function registerMenuSwitch(\WP_Customize_Manager $wp_customize): void
+    {
+        $wp_customize->add_setting(
+            'kriswebb_show_mainmenu',
+            [
+                'default' => true,
+                'sanitize_callback' => 'rest_sanitize_boolean',
+            ],
+        );
+        $wp_customize->add_control(
+            'kriswebb_show_mainmenu',
+            [
+                'type' => 'checkbox',
+                'label' => __('Show the main menu', 'kriswebb'),
+                'description' => __('Untick to hide the main menu for a while. The menu itself is kept.', 'kriswebb'),
+                'section' => 'title_tagline',
+                'priority' => 10,
+            ],
+        );
+    }
+
+    private static function registerMenuBurger(\WP_Customize_Manager $wp_customize): void
+    {
+        $wp_customize->add_setting(
+            'kriswebb_mainmenu_burger',
+            [
+                'default' => false,
+                'sanitize_callback' => 'rest_sanitize_boolean',
+            ],
+        );
+        $wp_customize->add_control(
+            'kriswebb_mainmenu_burger',
+            [
+                'type' => 'checkbox',
+                'label' => __('Hamburger menu on wide screens too', 'kriswebb'),
+                'description' => __('The main menu opens from a menu button at the far right, also on desktop.', 'kriswebb'),
+                'section' => 'title_tagline',
+                'priority' => 11,
+                // Only offered while the main menu is shown (checked again when the preview reloads).
+                'active_callback' => static fn(): bool => (bool) get_theme_mod('kriswebb_show_mainmenu', true),
+            ],
         );
     }
 
@@ -230,7 +279,7 @@ final class Customizer
             'kriswebb_brand',
             [
                 'selector' => '.site-brand',
-                'settings' => ['custom_logo', 'kriswebb_logo_dark', 'blogname'],
+                'settings' => ['custom_logo', 'kriswebb_logo_dark', 'blogname', 'kriswebb_show_mainmenu', 'kriswebb_mainmenu_burger'],
                 'render_callback' => [Header::class, 'brand'],
                 'container_inclusive' => true,
             ],

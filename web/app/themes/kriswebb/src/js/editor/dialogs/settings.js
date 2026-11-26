@@ -4,12 +4,12 @@
 import {
 	apiFetch,
 	Button,
-	CheckboxControl,
 	h,
 	Modal,
 	SelectControl,
 	TextareaControl,
 	TextControl,
+	ToggleControl,
 	useState,
 } from '../wp.js';
 import { CategoryChoices, FormFooter, statusOptions } from '../form.js';
@@ -190,7 +190,7 @@ export function SettingsDialog( {
 							? h(
 									'div',
 									{ className: 'kw-field' },
-									h( CheckboxControl, {
+									h( ToggleControl, {
 										__nextHasNoMarginBottom: true,
 										label: strings.pinned,
 										help: strings.pinnedHelp,
@@ -242,7 +242,7 @@ export function SettingsDialog( {
 								h(
 									'div',
 									{ className: 'kw-field', key: kind },
-									h( CheckboxControl, {
+									h( ToggleControl, {
 										__nextHasNoMarginBottom: true,
 										label,
 										checked: !! values.locks[ kind ],

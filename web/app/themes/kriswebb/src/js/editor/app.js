@@ -73,7 +73,7 @@ export function App( { config, container } ) {
 	const [ editKey, setEditKey ] = useState( null ); // Key (path) of the module open in the slide-out.
 	const [ addAt, setAddAt ] = useState( null ); // { parent, position } where a module is being added.
 	const [ removing, setRemoving ] = useState( null );
-	const [ dialog, setDialog ] = useState( null ); // 'page', 'news', 'settings', 'notice', 'site' or 'versions'.
+	const [ dialog, setDialog ] = useState( null ); // 'page', 'news', 'settings', 'notice', 'site-header', 'site-footer' or 'versions'.
 	const [ list, setList ] = useState( null ); // Element the list is rendered into.
 	const [ banner, setBanner ] = useState( null ); // Element for the strip at the top of the page.
 	const [ cancelling, setCancelling ] = useState( false ); // Asking whether to undo the changes.
@@ -563,7 +563,8 @@ export function App( { config, container } ) {
 				'create-news': 'news',
 				settings: 'settings',
 				notice: 'notice',
-				site: 'site',
+				'site-header': 'site-header',
+				'site-footer': 'site-footer',
 				versions: 'versions',
 			}[ button ? button.dataset.kwAction : '' ];
 			if ( ! wanted ) {
@@ -967,8 +968,9 @@ export function App( { config, container } ) {
 					onClose: () => setDialog( null ),
 				} )
 			: null,
-		dialog === 'site' && site
+		( dialog === 'site-header' || dialog === 'site-footer' ) && site
 			? h( SiteDialog, {
+					part: dialog === 'site-header' ? 'header' : 'footer',
 					site,
 					strings,
 					onClose: () => setDialog( null ),

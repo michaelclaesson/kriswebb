@@ -75,7 +75,8 @@ final class Dock
             $actions[] = ['notice', __('Global notice', 'kriswebb')];
         }
         if (SiteController::allowed()) {
-            $actions[] = ['site', __('Header and footer', 'kriswebb')];
+            $actions[] = ['site-header', __('Edit header', 'kriswebb')];
+            $actions[] = ['site-footer', __('Edit footer', 'kriswebb')];
         }
         if (is_singular(['page', 'post']) && current_user_can('edit_post', (int) get_queried_object_id())) {
             $actions[] = ['versions', __('Earlier versions', 'kriswebb')];

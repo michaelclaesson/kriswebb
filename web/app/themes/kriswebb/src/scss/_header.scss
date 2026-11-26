@@ -152,15 +152,21 @@
 .nav-toggle__icon { display: block; }
 .nav-toggle[hidden] { display: none; }
 
-@media (max-width: 48em) {
+/* The menu behind the toggle: on narrow screens, and on wide ones when the site chooses a hamburger menu. */
+@mixin collapsed-nav {
 	.site-header__inner { gap: .75rem 1rem; }
 	.header-tools { order: 2; }
 	.nav-toggle { order: 3; }
-	.popover { position: fixed; top: auto; left: var(--space); right: var(--space); margin-top: .5rem; }
 	.main-nav { order: 10; flex-basis: 100%; }
 	.main-nav.is-collapsible:not(.is-open) { display: none; }
 	.main-nav__list { flex-direction: column; }
 	.main-nav__list a { display: block; }
+}
+.site-header--burger { @include collapsed-nav; }
+
+@media (max-width: 48em) {
+	@include collapsed-nav;
+	.popover { position: fixed; top: auto; left: var(--space); right: var(--space); margin-top: .5rem; }
 }
 
 /* Edit shortcut to the Customizer (editors only) */

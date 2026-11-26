@@ -44,7 +44,7 @@ final class Footer
         $copyright = str_replace(['{year}', '{site_name}'], [wp_date('Y'), get_bloginfo('name')], $copyright);
         ?>
 	<footer class="site-footer">
-		<?php EditLink::render('kriswebb_footer', __('Edit footer', 'kriswebb')); ?>
+		<?php EditLink::render('kriswebb_footer', __('Edit footer', 'kriswebb'), 'site-footer'); ?>
 		<div class="site-footer__inner">
 			<?php if ($columns) : ?>
 				<div class="site-footer__columns site-footer__columns--<?php echo count($columns); ?>">

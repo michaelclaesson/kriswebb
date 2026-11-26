@@ -4,7 +4,7 @@
  * REST route for the header and footer in the front-end editor. It saves the same settings as
  * the Customizer: logo, dark mode logo, site name and the footer texts.
  *
- *   POST /kriswebb/v1/site   { logo, logoDark, name, col1, col2, copy }   logo and logoDark are attachment ids
+ *   POST /kriswebb/v1/site   { logo, logoDark, name, showMenu, burger, col1, col2, copy }   logo and logoDark are attachment ids
  *
  * @package Kriswebb
  */
@@ -54,12 +54,15 @@ final class SiteController
             'path' => '/' . RestController::ROUTE_NAMESPACE . '/site',
             'values' => [
                 'name' => get_option('blogname'),
+                'burger' => (bool) get_theme_mod('kriswebb_mainmenu_burger', false),
+                'showMenu' => (bool) get_theme_mod('kriswebb_show_mainmenu', true),
                 'logo' => self::image((int) get_theme_mod('custom_logo')),
                 'logoDark' => self::image((int) get_theme_mod('kriswebb_logo_dark')),
                 'col1' => (string) get_theme_mod('kriswebb_footer_col1', $defaults['kriswebb_footer_col1']),
                 'col2' => (string) get_theme_mod('kriswebb_footer_col2', $defaults['kriswebb_footer_col2']),
                 'copy' => (string) get_theme_mod('kriswebb_footer_copy', $defaults['kriswebb_footer_copy']),
             ],
+            'hasMainMenu' => has_nav_menu('mainmenu'),
             'menus' => [
                 'url' => admin_url('nav-menus.php'),
             ],
@@ -88,6 +91,12 @@ final class SiteController
             if ('' !== $name) {
                 update_option('blogname', $name);
             }
+        }
+        if (isset($request['showMenu'])) {
+            set_theme_mod('kriswebb_show_mainmenu', rest_sanitize_boolean($request['showMenu']));
+        }
+        if (isset($request['burger'])) {
+            set_theme_mod('kriswebb_mainmenu_burger', rest_sanitize_boolean($request['burger']));
         }
         if (isset($request['logo'])) {
             $logo = self::attachment($request['logo']);

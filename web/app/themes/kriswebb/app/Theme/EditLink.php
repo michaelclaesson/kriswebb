@@ -17,8 +17,9 @@ final class EditLink
     /**
      * @param string $section Customizer section to open.
      * @param string $label   Accessible name, for example "Edit footer".
+     * @param string $action  Front-end editor dialog to open: site-header or site-footer.
      */
-    public static function render(string $section, string $label): void
+    public static function render(string $section, string $label, string $action = 'site-header'): void
     {
         if (is_customize_preview() || ! current_user_can('customize')) {
             return;
@@ -26,7 +27,7 @@ final class EditLink
         ?>
 		<?php // Editors with the front-end editor change it in a dialog on the page; others go to the Customizer.?>
 		<?php if (\Kriswebb\Editor\Dock::isVisible()) : ?>
-		<button type="button" class="edit-link" data-kw-action="site">
+		<button type="button" class="edit-link" data-kw-action="<?php echo esc_attr($action); ?>">
 		<?php else : ?>
 		<a class="edit-link" href="<?php echo esc_url(self::url($section)); ?>">
 		<?php endif; ?>

@@ -1235,3 +1235,15 @@ msgstr "Redigera menyerna i admin"
 
 msgid "The main menu and the footer links are menus."
 msgstr "Huvudmenyn och länkarna i sidfoten är menyer."
+
+msgid "Show the main menu"
+msgstr "Visa huvudmenyn"
+
+msgid "Untick to hide the main menu for a while. The menu itself is kept."
+msgstr "Avmarkera för att dölja huvudmenyn tillfälligt. Själva menyn finns kvar."
+
+msgid "Hamburger menu on wide screens too"
+msgstr "Hamburgarmeny även på bred skärm"
+
+msgid "The main menu opens from a menu button at the far right, also on desktop."
+msgstr "Huvudmenyn öppnas från en menyknapp längst till höger, även på desktop."

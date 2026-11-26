@@ -14,11 +14,11 @@ final class Header
     public static function render(): void
     {
         ?>
-<header class="site-header">
+<header class="site-header<?php echo self::menuVisible() && get_theme_mod('kriswebb_mainmenu_burger', false) ? ' site-header--burger' : ''; ?>">
 	<div class="site-header__inner">
 		<?php self::brand(); ?>
 
-		<?php if (has_nav_menu('mainmenu')) : ?>
+		<?php if (self::menuVisible()) : ?>
 			<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="<?php esc_attr_e('Menu', 'kriswebb'); ?>" hidden>
 				<svg class="nav-toggle__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
 			</button>
@@ -26,7 +26,7 @@ final class Header
 		<?php endif; ?>
 
 		<div class="header-tools">
-			<?php EditLink::render('title_tagline', __('Edit header', 'kriswebb')); ?>
+			<?php EditLink::render('title_tagline', __('Edit header', 'kriswebb'), 'site-header'); ?>
 			<?php self::displaySettings(); ?>
 			<?php self::account(); ?>
 		</div>
@@ -75,11 +75,19 @@ final class Header
     }
 
     /**
-     * The main menu, only if a menu is assigned to the "mainmenu" location.
+     * Whether the main menu is shown: a menu is assigned and it has not been switched off.
+     */
+    public static function menuVisible(): bool
+    {
+        return has_nav_menu('mainmenu') && (bool) get_theme_mod('kriswebb_show_mainmenu', true);
+    }
+
+    /**
+     * The main menu, only if a menu is assigned to the "mainmenu" location and it is switched on.
      */
     public static function mainMenu(): void
     {
-        if (! has_nav_menu('mainmenu')) {
+        if (! self::menuVisible()) {
             return;
         }
         ?>

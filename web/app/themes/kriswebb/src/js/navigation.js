@@ -1,5 +1,5 @@
 /**
- * Menu toggle for narrow screens. Without JavaScript the menu is always visible.
+ * Menu toggle for narrow screens (and wide ones if the site chooses a hamburger menu). Without JavaScript the menu is always visible.
  */
 ( function () {
 	'use strict';
@@ -11,6 +11,8 @@
 	}
 
 	const query = window.matchMedia( '(max-width: 48em)' );
+	// The site can choose a hamburger menu on wide screens too.
+	const always = !! document.querySelector( '.site-header--burger' );
 
 	function setOpen( open ) {
 		toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
@@ -18,7 +20,7 @@
 	}
 
 	function sync() {
-		if ( query.matches ) {
+		if ( always || query.matches ) {
 			toggle.hidden = false;
 			nav.classList.add( 'is-collapsible' );
 			setOpen( false );

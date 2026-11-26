@@ -8,6 +8,7 @@ import {
 	h,
 	Modal,
 	TextControl,
+	ToggleControl,
 	useState,
 } from '../wp.js';
 import { FieldControl } from '../fields.js';
@@ -68,7 +69,8 @@ function LogoPicker( { label, help, value, strings, onChange } ) {
 	);
 }
 
-export function SiteDialog( { site, strings, onClose } ) {
+export function SiteDialog( { part, site, strings, onClose } ) {
+	const isHeader = part === 'header';
 	const [ values, setValues ] = useState( site.values );
 	const [ dirty, setDirty ] = useState( false );
 	const [ confirming, setConfirming ] = useState( false );
@@ -82,7 +84,7 @@ export function SiteDialog( { site, strings, onClose } ) {
 
 	const submit = ( event ) => {
 		event.preventDefault();
-		if ( ! values.name.trim() ) {
+		if ( isHeader && ! values.name.trim() ) {
 			setError( strings.siteNameNeeded );
 			return;
 		}
@@ -91,14 +93,20 @@ export function SiteDialog( { site, strings, onClose } ) {
 		apiFetch( {
 			path: site.path,
 			method: 'POST',
-			data: {
-				name: values.name,
-				logo: { id: values.logo.id },
-				logoDark: { id: values.logoDark.id },
-				col1: values.col1,
-				col2: values.col2,
-				copy: values.copy,
-			},
+			// Only the fields of the part being edited are sent; the rest stay as they are.
+			data: isHeader
+				? {
+						name: values.name,
+						logo: { id: values.logo.id },
+						logoDark: { id: values.logoDark.id },
+						showMenu: values.showMenu,
+						burger: values.burger,
+					}
+				: {
+						col1: values.col1,
+						col2: values.col2,
+						copy: values.copy,
+					},
 		} )
 			.then( () => window.location.reload() )
 			.catch( ( failure ) => {
@@ -119,7 +127,7 @@ export function SiteDialog( { site, strings, onClose } ) {
 	return h(
 		Modal,
 		{
-			title: strings.siteTitle,
+			title: isHeader ? strings.siteHeader : strings.siteFooter,
 			className: 'kw-slideout',
 			overlayClassName: 'kw-slideout-overlay',
 			shouldCloseOnClickOutside: false,
@@ -131,57 +139,88 @@ export function SiteDialog( { site, strings, onClose } ) {
 			h(
 				'div',
 				{ className: 'kw-form__fields' },
+				...( isHeader
+					? [
 				h(
-					'fieldset',
-					{ className: 'kw-group' },
-					h(
-						'legend',
-						{ className: 'kw-group__legend' },
-						strings.siteHeader
-					),
-					h( TextControl, {
-						...SIZE,
-						__nextHasNoMarginBottom: true,
-						label: strings.siteName,
-						help: strings.siteNameHelp,
-						value: values.name,
-						onChange: set( 'name' ),
-						required: true,
-					} )
-				),
-				h( LogoPicker, {
-					label: strings.siteLogo,
-					value: values.logo,
-					strings,
-					onChange: set( 'logo' ),
-				} ),
-				h( LogoPicker, {
-					label: strings.siteLogoDark,
-					help: strings.siteLogoDarkHelp,
-					value: values.logoDark,
-					strings,
-					onChange: set( 'logoDark' ),
-				} ),
+							'fieldset',
+							{ className: 'kw-group' },
+							h(
+								'legend',
+								{ className: 'kw-group__legend' },
+								strings.siteHeader
+							),
+							h( TextControl, {
+								...SIZE,
+								__nextHasNoMarginBottom: true,
+								label: strings.siteName,
+								help: strings.siteNameHelp,
+								value: values.name,
+								onChange: set( 'name' ),
+								required: true,
+							} )
+						),
+						h( LogoPicker, {
+							label: strings.siteLogo,
+							value: values.logo,
+							strings,
+							onChange: set( 'logo' ),
+						} ),
+						h( LogoPicker, {
+							label: strings.siteLogoDark,
+							help: strings.siteLogoDarkHelp,
+							value: values.logoDark,
+							strings,
+							onChange: set( 'logoDark' ),
+						} ),
+						site.hasMainMenu
+							? h(
+									'div',
+									{ className: 'kw-field' },
+									h( ToggleControl, {
+									__nextHasNoMarginBottom: true,
+									label: strings.siteShowMenu,
+									help: strings.siteShowMenuHelp,
+									checked: values.showMenu,
+									onChange: set( 'showMenu' ),
+									} )
+								)
+							: null,
+						site.hasMainMenu && values.showMenu
+							? h(
+									'div',
+									{ className: 'kw-field' },
+									h( ToggleControl, {
+									__nextHasNoMarginBottom: true,
+									label: strings.siteBurger,
+									help: strings.siteBurgerHelp,
+									checked: values.burger,
+									onChange: set( 'burger' ),
+									} )
+								)
+							: null
+					]
+					: [
 				h(
-					'fieldset',
-					{ className: 'kw-group' },
-					h(
-						'legend',
-						{ className: 'kw-group__legend' },
-						strings.siteFooter
-					),
-					h( 'p', { className: 'kw-group__help' }, strings.siteFooterHelp ),
-					richText( 'col1', strings.siteCol1 ),
-					richText( 'col2', strings.siteCol2 ),
-					h( TextControl, {
-						...SIZE,
-						__nextHasNoMarginBottom: true,
-						label: strings.siteCopy,
-						help: strings.siteCopyHelp,
-						value: values.copy,
-						onChange: set( 'copy' ),
-					} )
-				),
+							'fieldset',
+							{ className: 'kw-group' },
+							h(
+								'legend',
+								{ className: 'kw-group__legend' },
+								strings.siteFooter
+							),
+							h( 'p', { className: 'kw-group__help' }, strings.siteFooterHelp ),
+							richText( 'col1', strings.siteCol1 ),
+							richText( 'col2', strings.siteCol2 ),
+							h( TextControl, {
+								...SIZE,
+								__nextHasNoMarginBottom: true,
+								label: strings.siteCopy,
+								help: strings.siteCopyHelp,
+								value: values.copy,
+								onChange: set( 'copy' ),
+							} )
+						)
+					] ),
 				h(
 					'p',
 					{ className: 'kw-group__help' },
