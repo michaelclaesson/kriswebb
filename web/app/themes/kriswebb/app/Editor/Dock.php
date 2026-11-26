@@ -2,7 +2,7 @@
 /**
  * The dock: a small floating control in the corner for logged-in editors. It replaces the
  * WordPress toolbar on the public site and holds the shortcuts editors need there. On pages
- * built from modules the front-end editor adds its "Edit page" button to it.
+ * built from modules the front-end editor adds its "Edit modules" button to it.
  *
  * @package Kriswebb
  */
@@ -106,7 +106,7 @@ final class Dock
         if (! self::isVisible()) {
             return;
         }
-        // Without the "Edit page" button next to it the menu button says what it is, in words.
+        // Without the "Edit modules" button next to it the menu button says what it is, in words.
         $solo = null === Editor::editablePost();
         ?>
 		<?php // Not role="region": the WordPress components CSS repositions every element with that role.?>

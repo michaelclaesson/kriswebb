@@ -199,7 +199,7 @@ export function App( { config, container } ) {
 	};
 
 	/**
-	 * "Edit page": the server takes the lock and remembers the page as it is, so that Cancel can
+	 * "Edit modules": the server takes the lock and remembers the page as it is, so that Cancel can
 	 * put it back. If someone else is editing, the page stays as it is and says who.
 	 */
 	const start = ( takeover = false ) => {
@@ -907,6 +907,7 @@ export function App( { config, container } ) {
 					post,
 					categories: create.news.categories,
 					strings,
+					editing,
 					onClose: () => setDialog( null ),
 				} )
 			: null,

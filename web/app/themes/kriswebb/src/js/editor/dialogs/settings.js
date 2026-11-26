@@ -12,10 +12,16 @@ import {
 	useState,
 } from '../wp.js';
 import { CategoryChoices, FormFooter, statusOptions } from '../form.js';
-import { SIZE } from '../shared.js';
+import { refreshHeading, SIZE } from '../shared.js';
 
 /** Title, summary and categories (news), status and removal of the page or news item being viewed. */
-export function SettingsDialog( { post, categories, strings, onClose } ) {
+export function SettingsDialog( {
+	post,
+	categories,
+	strings,
+	editing,
+	onClose,
+} ) {
 	const [ values, setValues ] = useState( {
 		title: post.title,
 		excerpt: post.excerpt,
@@ -58,7 +64,26 @@ export function SettingsDialog( { post, categories, strings, onClose } ) {
 			...( statusChanged ? { status: values.status } : {} ),
 		};
 		apiFetch( { path: post.path, method: 'POST', data } )
-			.then( () => window.location.reload() )
+			.then( () => {
+				if ( ! editing ) {
+					window.location.reload();
+					return;
+				}
+				// Editing the page: a reload would give up the editing session, and the lock with it.
+				// Stay where we are and show the saved heading and summary in place.
+				refreshHeading();
+				Object.assign( post, {
+					title: values.title,
+					...( post.type === 'post'
+						? {
+								excerpt: values.excerpt,
+								categories: values.categories,
+							}
+						: {} ),
+					...( statusChanged ? { status: values.status } : {} ),
+				} );
+				onClose();
+			} )
 			.catch( ( failure ) => {
 				setError( ( failure && failure.message ) || strings.error );
 				setSaving( false );

@@ -186,7 +186,7 @@ final class Editor
     private static function strings(): array
     {
         return [
-            'editPage' => is_singular('post') ? __('Edit news post', 'kriswebb') : __('Edit page', 'kriswebb'),
+            'editPage' => __('Edit modules', 'kriswebb'),
             'done' => __('Done', 'kriswebb'),
             'close' => __('Close', 'kriswebb'),
             'editingMode' => __('Editing mode', 'kriswebb'),

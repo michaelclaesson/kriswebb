@@ -2,7 +2,7 @@
 
 What is planned, in order, and ideas that need a decision first. What is wrong or unverified today is in [`KNOWN-ISSUES.md`](KNOWN-ISSUES.md).
 
-Last updated 2026-11-16.
+Last updated 2026-11-19.
 
 ## Next
 
@@ -11,7 +11,7 @@ Last updated 2026-11-16.
 3. **Mobile and accessibility:** work through the "Not tested" list in the known issues.
 4. **Tests and CI** (GitHub Actions): lint, tests, theme build, Docker build.
 5. **Automated accessibility tests** (axe or pa11y) against the four display modes.
-6. **The shell in the same editor:** footer texts edited on the page.
+6. **The shell in the same editor (goal):** header and footer settings edited on the page itself, in the frontend, instead of in the WordPress admin. Footer texts first; then header items (logo, menu, global notice, display settings). To be scoped: which settings belong to the shell, and how they are saved and versioned compared with page content.
 
 ## Decisions to make
 

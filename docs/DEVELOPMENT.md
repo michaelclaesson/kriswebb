@@ -213,7 +213,7 @@ A change (`op`) has a `type` and names a module by its `path`, a list of indexes
 
 **The editing lock** (`Editor\Lock`) keeps two people out of the same page, so the 409 above is only the last line of defence. It is the WordPress post lock (`_edit_lock`), so the admin screen of a page and the front-end editor respect each other.
 
-- "Edit page" takes the lock (`session`, `start`). If someone else holds it the answer is 423 `kriswebb_locked` and the page shows who is editing instead of opening the editor.
+- "Edit modules" takes the lock (`session`, `start`). If someone else holds it the answer is 423 `kriswebb_locked` and the page shows who is editing instead of opening the editor.
 - The editor renews the lock every 30 seconds. Done and Cancel release it, and so does leaving the page (`pagehide`). A lock that is not renewed runs out after 150 seconds (the WordPress window).
 - WordPress locks per user. Two tabs, or two people sharing an account, would get past that, so every page load sends its own token in the `X-Kriswebb-Lock` header (an `apiFetch` middleware in `app.js`) and the lock remembers which tab took it (`_kriswebb_edit_lock_tab`). The other tab is told "You are editing this page in another tab or window".
 - A page that is only being viewed asks every 20 seconds who is editing. While someone is, it shows a strip with their name and turns the edit button off; when the content has changed it offers to load the page again.
@@ -231,7 +231,7 @@ items.js              the list in editing mode: Item, AddSlot, IconAction, Layou
 dialogs/module.js     the fields of one module
 dialogs/catalog.js    "Add module"
 dialogs/create.js     new page or news post
-dialogs/settings.js   title, summary, categories, status, trash
+dialogs/settings.js   title, summary, categories, status, trash (while editing it does not reload: `refreshHeading()` in shared.js swaps in the heading area and breadcrumbs from a fresh fetch of the page, so the editing session and lock stay)
 dialogs/categories.js news categories
 dialogs/versions.js   earlier versions: days folded in, an eye opens the preview in a new tab
 dialogs/notice.js     the global notice (the fields of the banner module)

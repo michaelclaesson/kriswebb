@@ -106,3 +106,34 @@ export function restoreScroll( container ) {
 		// Storage can be blocked; the page then simply starts at the top.
 	}
 }
+
+/**
+ * Fetches the page as visitors get it and swaps in the parts that follow the settings of the post
+ * (heading, summary, categories, breadcrumbs, document title), so the page shows what was saved
+ * without a reload. The editing session, and the lock with it, stays as it is.
+ */
+export function refreshHeading() {
+	return window
+		.fetch( window.location.href, { credentials: 'same-origin' } )
+		.then( ( response ) => ( response.ok ? response.text() : '' ) )
+		.then( ( html ) => {
+			if ( ! html ) {
+				return;
+			}
+			const fresh = new window.DOMParser().parseFromString(
+				html,
+				'text/html'
+			);
+			for ( const selector of [ '.container--heading', '.breadcrumbs' ] ) {
+				const current = document.querySelector( selector );
+				const next = fresh.querySelector( selector );
+				if ( current && next ) {
+					current.replaceWith( document.importNode( next, true ) );
+				}
+			}
+			if ( fresh.title ) {
+				document.title = fresh.title;
+			}
+		} )
+		.catch( () => {} );
+}
