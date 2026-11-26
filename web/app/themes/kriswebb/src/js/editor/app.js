@@ -492,10 +492,14 @@ export function App( { config, container } ) {
 		move: ( from, to, direction ) => {
 			const parent = from.slice( 0, -1 );
 			return change( { type: 'move', path: from, to }, [
-				`${ direction }:${ keyOf( [ ...parent, to ] ) }`,
-				`${ direction === 'up' ? 'down' : 'up' }:${ keyOf( [ ...parent, to ] ) }`,
+				`move:${ keyOf( [ ...parent, to ] ) }`,
 			] );
 		},
+		transfer: ( from, side ) =>
+			change(
+				{ type: 'transfer', path: from, side },
+				`move:${ keyOf( [ ...from.slice( 0, -2 ), from[ from.length - 2 ] + ( side === 'left' ? -1 : 1 ), from[ from.length - 1 ] ] ) }`
+			),
 		toggle: ( item ) =>
 			change(
 				{ type: 'toggle', path: item.path, enabled: ! item.enabled },

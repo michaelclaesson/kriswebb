@@ -152,6 +152,22 @@ final class PageModules
             return self::invalid();
         }
 
+        // A card to the next column: the columns module is the container; the card and its column are named by the path.
+        if ('transfer' === $type) {
+            if (count($path) < 3 || ! in_array($op['side'] ?? '', ['left', 'right'], true)) {
+                return self::invalid();
+            }
+            $card = array_pop($path);
+            $column = array_pop($path);
+            return self::within(
+                $blocks,
+                $path,
+                null,
+                static fn(array $columns, ?Module $container) => self::transfer($columns, $column, $card, 'left' === $op['side'] ? -1 : 1, $guard),
+                $guard,
+            );
+        }
+
         // For changes to a block, work in the list that contains it.
         $target = null;
         if ('add' !== $type) {
@@ -199,6 +215,48 @@ final class PageModules
         }
         $blocks[$index] = Modules::withInnerBlocks($blocks[$index], $inner);
         return $blocks;
+    }
+
+    /**
+     * Moves a module from one column to the next one (to the left or right), to the same place in it.
+     *
+     * @param array<int,array<string,mixed>> $columns The columns of one columns module.
+     * @param int                            $from    Index of the column the module is in.
+     * @param int                            $card    Index of the module in that column.
+     * @param int                            $step    -1 (left) or 1 (right).
+     * @param array<string,mixed>            $guard   What the current user may do (see apply()).
+     * @return array<int,array<string,mixed>>|WP_Error
+     */
+    private static function transfer(array $columns, int $from, int $card, int $step, array $guard): array|WP_Error
+    {
+        $to = $from + $step;
+        if (! isset($columns[$from], $columns[$to]) || ! isset($columns[$from]['innerBlocks'][$card])) {
+            return self::invalid();
+        }
+        if (! $guard['allowed']['move']) {
+            return self::frozen();
+        }
+        $source = array_values((array) $columns[$from]['innerBlocks']);
+        $target = array_values((array) $columns[$to]['innerBlocks']);
+        $moving = $source[$card];
+        $module = Modules::forBlock($moving['blockName']);
+        $accepts = Modules::forBlock($columns[$to]['blockName'])->accepts ?? [];
+        if (! $module || $module->internal || ! in_array($module->name, $accepts, true)) {
+            return self::invalid();
+        }
+        $position = min($card, count($target));
+        if (! $guard['admin']) {
+            // A protected module keeps its place: nothing is moved across it, and the ones after it keep their rows.
+            $fixed = static fn(array $block): bool => Permissions::moduleLocked((array) ($block['attrs'] ?? [])) || Permissions::moduleFixed((array) ($block['attrs'] ?? []));
+            if ($fixed($moving) || array_filter(array_slice($source, $card + 1), $fixed) || array_filter(array_slice($target, $position), $fixed)) {
+                return self::frozen();
+            }
+        }
+        array_splice($source, $card, 1);
+        array_splice($target, $position, 0, [$moving]);
+        $columns[$from] = Modules::withInnerBlocks($columns[$from], $source);
+        $columns[$to] = Modules::withInnerBlocks($columns[$to], $target);
+        return $columns;
     }
 
     /**

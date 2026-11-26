@@ -143,7 +143,7 @@ export function IconAction( {
 }
 
 /** A surface inside a container (a column). Its modules are edited here, and only the allowed kinds can be added. */
-export function SlotBox( { column, strings, catalog, busy, actions, frozen } ) {
+export function SlotBox( { column, columnCount, strings, catalog, busy, actions, frozen } ) {
 	const noAdd = frozen || ! actions.allowed.add;
 	const module = catalog.find( ( entry ) => entry.name === column.name ) || {
 		accepts: [],
@@ -183,6 +183,7 @@ export function SlotBox( { column, strings, catalog, busy, actions, frozen } ) {
 				actions,
 				catalog,
 				nested: true,
+				columns: { index: column.index, count: columnCount },
 			} ),
 			h( AddSlot, {
 				key: `slot-${ keyOf( child.path ) }`,
@@ -348,6 +349,75 @@ export function LayoutMenu( {
 }
 
 /**
+ * One button for moving a module: up and down in its list and, for a module in a column, to the
+ * column on either side. Works like the layout menu.
+ */
+export function MoveMenu( {
+	item,
+	title,
+	count,
+	columns,
+	strings,
+	busy,
+	actions,
+	focusKey,
+} ) {
+	const parent = item.path.slice( 0, -1 );
+	const choices = [
+		[
+			'up',
+			strings.moveUp,
+			item.index === 0,
+			() => actions.move( item.path, item.index - 1, 'up' ),
+		],
+		[
+			'down',
+			strings.moveDown,
+			item.index === count - 1,
+			() => actions.move( item.path, item.index + 1, 'down' ),
+		],
+	];
+	if ( columns ) {
+		choices.push(
+			[
+				'left',
+				strings.moveLeft,
+				columns.index === 0,
+				() => actions.transfer( item.path, 'left' ),
+			],
+			[
+				'right',
+				strings.moveRight,
+				columns.index >= columns.count - 1,
+				() => actions.transfer( item.path, 'right' ),
+			]
+		);
+	}
+	return h(
+		PanelMenu,
+		{
+			icon: 'move',
+			label: `${ strings.move }: ${ title }`,
+			focusKey: `move:${ focusKey }`,
+		},
+		h(
+			'div',
+			{ role: 'group', 'aria-label': strings.move },
+			choices.map( ( [ kind, label, disabled, onClick ] ) =>
+				h( PanelChoice, {
+					key: kind,
+					label,
+					pressed: false,
+					busy: busy || disabled,
+					focusKey: `${ kind }:${ keyOf( [ ...parent, item.index ] ) }`,
+					onClick,
+				} )
+			)
+		)
+	);
+}
+
+/**
  * The lock of a module for editors (administrators only): not locked, protected (stays where it
  * is and on the page, content can be changed) or locked (nothing can be changed). Works like the layout menu.
  */
@@ -389,6 +459,7 @@ export function Item( {
 	actions,
 	catalog,
 	nested,
+	columns,
 } ) {
 	const isModule = item.kind === 'module';
 	const title = isModule ? item.title : strings.otherContent;
@@ -523,25 +594,15 @@ export function Item( {
 							)
 						: null,
 					can( 'move' )
-						? icon( 'up', 'up', strings.moveUp, {
-								disabled: item.index === 0,
-								onClick: () =>
-									actions.move(
-										item.path,
-										item.index - 1,
-										'up'
-									),
-							} )
-						: null,
-					can( 'move' )
-						? icon( 'down', 'down', strings.moveDown, {
-								disabled: item.index === count - 1,
-								onClick: () =>
-									actions.move(
-										item.path,
-										item.index + 1,
-										'down'
-									),
+						? h( MoveMenu, {
+								item,
+								title,
+								count,
+								columns,
+								strings,
+								busy,
+								actions,
+								focusKey: key,
 							} )
 						: null,
 					isModule && ! nested && ! frozen
@@ -612,6 +673,11 @@ export function Item( {
 							h( SlotBox, {
 								key: keyOf( column.path ),
 								column,
+								columnCount: Math.min(
+									item.children.length,
+									Number( item.values[ slots.countField ] ) ||
+										item.children.length
+								),
 								strings,
 								catalog,
 								busy,

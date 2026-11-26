@@ -143,7 +143,7 @@ final class Permissions
      */
     public static function kindOf(string $type): ?string
     {
-        return ['update' => 'edit', 'add' => 'add', 'duplicate' => 'add', 'remove' => 'remove', 'move' => 'move'][$type] ?? null;
+        return ['update' => 'edit', 'add' => 'add', 'duplicate' => 'add', 'remove' => 'remove', 'move' => 'move', 'transfer' => 'move'][$type] ?? null;
     }
 
     public static function forbidden(string $message): WP_Error

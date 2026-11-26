@@ -370,7 +370,10 @@ html { scroll-padding-bottom: 6rem; }
 /* Inside a surface the add control and the module bars are narrower. */
 .kw-slotbox .kw-slot { padding: .5rem .25rem; gap: .5rem; }
 .kw-slotbox .kw-slot .kw-chip { padding-inline: .625rem; font-size: .8125rem; }
-.kw-item--nested { border: 1px solid var(--color-border); border-radius: .5rem; overflow: hidden; background: var(--color-bg); }
+.kw-item--nested { border: 1px solid var(--color-border); border-radius: .5rem; background: var(--color-bg); }
+/* No overflow clipping here: the panels of the bar's buttons (move, layout, lock) must be able to reach outside the card. The corners are rounded on the parts instead. */
+.kw-item--nested > .kw-item__bar { border-radius: calc(.5rem - 1px) calc(.5rem - 1px) 0 0; }
+.kw-item--nested > .kw-item__body { border-radius: 0 0 calc(.5rem - 1px) calc(.5rem - 1px); }
 .kw-item--nested .kw-item__bar-inner { padding: .375rem .5rem; }
 .kw-item--nested .module-image__inner { max-width: none; margin: 0; padding: 0; }
 .kw-item--nested .kw-item__body { padding: .5rem; pointer-events: none; }

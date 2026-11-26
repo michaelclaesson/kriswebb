@@ -236,8 +236,17 @@ msgstr "Sidan har inga moduler ännu."
 msgid "Edit"
 msgstr "Redigera"
 
+msgid "Move"
+msgstr "Flytta"
+
 msgid "Move up"
 msgstr "Flytta upp"
+
+msgid "Move to the previous column"
+msgstr "Flytta till föregående kolumn"
+
+msgid "Move to the next column"
+msgstr "Flytta till nästa kolumn"
 
 msgid "Move down"
 msgstr "Flytta ned"
