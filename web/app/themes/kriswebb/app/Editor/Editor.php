@@ -20,6 +20,7 @@ final class Editor
     public static function boot(): void
     {
         Dock::boot();
+        Permissions::boot();
         add_action('rest_api_init', [RestController::class, 'register']);
         add_action('rest_api_init', [CreateController::class, 'register']);
         add_action('rest_api_init', [SettingsController::class, 'register']);
@@ -118,10 +119,12 @@ final class Editor
                 'create' => [
                     'page' => [
                         'path' => '/' . RestController::ROUTE_NAMESPACE . '/pages',
+                        'allowed' => Permissions::canCreate('page'),
                         'canPublish' => current_user_can('publish_pages'),
                     ],
                     'news' => [
                         'path' => '/' . RestController::ROUTE_NAMESPACE . '/news',
+                        'allowed' => Permissions::canCreate('post'),
                         'canPublish' => current_user_can('publish_posts'),
                         'categories' => array_map(
                             static fn(\WP_Term $term) => [
@@ -175,6 +178,9 @@ final class Editor
             'canPublish' => ! $essential && current_user_can('publish_post', $post->ID),
             'canUnpublish' => ! $essential && current_user_can('edit_post', $post->ID),
             'canDelete' => ! $essential && current_user_can('delete_post', $post->ID),
+            // What an administrator has locked for editors on this page; only administrators see or change it.
+            'canLock' => Permissions::isAdmin(),
+            'locks' => Permissions::isAdmin() ? Permissions::pageLocks($post->ID) : null,
         ];
     }
 
@@ -186,7 +192,8 @@ final class Editor
     private static function strings(): array
     {
         return [
-            'editPage' => __('Edit modules', 'kriswebb'),
+            // A news item is a post; the site calls it news.
+            'editPage' => 'post' === (self::editablePost()->post_type ?? '') ? __('Edit news post', 'kriswebb') : __('Edit page', 'kriswebb'),
             'done' => __('Done', 'kriswebb'),
             'close' => __('Close', 'kriswebb'),
             'editingMode' => __('Editing mode', 'kriswebb'),
@@ -294,9 +301,11 @@ final class Editor
             'linkTypeNews' => __('News item', 'kriswebb'),
             'linkGone' => __('The page this link pointed to is removed or not published, so no link is shown.', 'kriswebb'),
             'versionPreview' => __('Preview', 'kriswebb'),
-            'versionPreviewNote' => __('opens in a new tab', 'kriswebb'),
+            /* translators: %s: date and time of the version */
+            'versionPreviewTitle' => __('Earlier version from %s', 'kriswebb'),
+            'versionPreviewNote' => __('Only you see this. Nothing is changed until you restore it.', 'kriswebb'),
             'versionsTitle' => __('Earlier versions', 'kriswebb'),
-            'versionsHelp' => __('Choose an earlier version to restore. The eye opens a preview in a new tab. Restoring saves a new version and can be undone.', 'kriswebb'),
+            'versionsHelp' => __('Choose an earlier version to restore. The eye shows a preview over the page, where the version can also be restored. Restoring saves a new version and can be undone.', 'kriswebb'),
             'versionsNone' => __('There are no earlier versions yet.', 'kriswebb'),
             'versionCurrent' => __('Current version', 'kriswebb'),
             /* translators: %s: name of the person who saved the version */
@@ -321,6 +330,20 @@ final class Editor
             'removeRow' => __('Remove row', 'kriswebb'),
             /* translators: %s: row number */
             'row' => __('Row %s', 'kriswebb'),
+            'lockedForEditors' => __('Locked by an administrator', 'kriswebb'),
+            'lockedForEditorsAdmin' => __('Locked for editors', 'kriswebb'),
+            'lockModule' => __('Lock for editors', 'kriswebb'),
+            'lockNone' => __('Not locked', 'kriswebb'),
+            'lockStructure' => __('Protected: cannot be moved, copied, hidden or removed', 'kriswebb'),
+            'lockFull' => __('Locked: nothing can be changed', 'kriswebb'),
+            'fixedForEditors' => __('Protected by an administrator', 'kriswebb'),
+            'fixedForEditorsAdmin' => __('Protected for editors', 'kriswebb'),
+            'editorLocks' => __('Locks for editors', 'kriswebb'),
+            'editorLocksHelp' => __('A module can also be locked on its own. Administrators are never held back.', 'kriswebb'),
+            'lockEdit' => __('Changing the content of modules', 'kriswebb'),
+            'lockAdd' => __('Adding modules', 'kriswebb'),
+            'lockRemove' => __('Removing modules', 'kriswebb'),
+            'lockMove' => __('Moving modules', 'kriswebb'),
         ];
     }
 }

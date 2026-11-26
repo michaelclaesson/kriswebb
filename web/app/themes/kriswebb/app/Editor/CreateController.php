@@ -20,16 +20,15 @@ final class CreateController
     public static function register(): void
     {
         foreach ([
-            '/pages' => ['page', 'edit_pages'],
-            '/news' => ['post', 'edit_posts'],
-        ] as $route => $settings) {
-            list($post_type, $capability) = $settings;
+            '/pages' => 'page',
+            '/news' => 'post',
+        ] as $route => $post_type) {
             register_rest_route(
                 RestController::ROUTE_NAMESPACE,
                 $route,
                 [
                     'methods' => WP_REST_Server::CREATABLE,
-                    'permission_callback' => static fn() => current_user_can($capability),
+                    'permission_callback' => static fn() => Permissions::canCreate($post_type),
                     'callback' => static fn($request) => NewContent::create($post_type, $request),
                 ],
             );

@@ -27,7 +27,11 @@ export function AddSlot( {
 	strings,
 	onAdd,
 	disabled,
+	hidden,
 } ) {
+	if ( hidden ) {
+		return null;
+	}
 	return h(
 		'div',
 		{ className: 'kw-slot' },
@@ -77,7 +81,8 @@ export function IconAction( {
 }
 
 /** A surface inside a container (a column). Its modules are edited here, and only the allowed kinds can be added. */
-export function SlotBox( { column, strings, catalog, busy, actions } ) {
+export function SlotBox( { column, strings, catalog, busy, actions, frozen } ) {
+	const noAdd = frozen || ! actions.allowed.add;
 	const module = catalog.find( ( entry ) => entry.name === column.name ) || {
 		accepts: [],
 		title: '',
@@ -104,6 +109,7 @@ export function SlotBox( { column, strings, catalog, busy, actions } ) {
 			strings,
 			onAdd: actions.addTo,
 			disabled: busy,
+			hidden: noAdd,
 		} ),
 		column.children.flatMap( ( child ) => [
 			h( Item, {
@@ -124,51 +130,21 @@ export function SlotBox( { column, strings, catalog, busy, actions } ) {
 				strings,
 				onAdd: actions.addTo,
 				disabled: busy,
+				hidden: noAdd,
 			} ),
 		] )
 	);
 }
 
 /**
- * One button per module for its layout: space above and below, and width. The panel opens on hover
- * and on focus or click, so it also works with a keyboard and on touch screens. Escape closes it.
+ * A button that opens a small panel next to it: on hover, and on focus or click, so it also works
+ * with a keyboard and on touch screens. Escape closes it. The panel is what it is given as children.
  */
-export function LayoutMenu( {
-	item,
-	title,
-	strings,
-	busy,
-	actions,
-	focusKey,
-} ) {
+function PanelMenu( { icon, label, focusKey, children } ) {
 	const [ hover, setHover ] = useState( false );
 	const [ pinned, setPinned ] = useState( false );
 	const root = useRef( null );
 	const open = hover || pinned;
-	const widthLabels = {
-		full: strings.widthFull,
-		normal: strings.widthNormal,
-		narrow: strings.widthNarrow,
-	};
-	const choice = ( label, pressed, onClick, key ) =>
-		h(
-			'button',
-			{
-				type: 'button',
-				className: `kw-layout__choice${ pressed ? ' is-pressed' : '' }`,
-				'aria-pressed': pressed,
-				'aria-disabled': busy || undefined,
-				'data-kw-focus': `${ key }:${ focusKey }`,
-				onClick: busy ? undefined : onClick,
-			},
-			h(
-				'span',
-				{ className: 'kw-layout__mark', 'aria-hidden': 'true' },
-				pressed ? h( Icon, { name: 'check', size: 16 } ) : null
-			),
-			label
-		);
-
 	return h(
 		'div',
 		{
@@ -196,68 +172,150 @@ export function LayoutMenu( {
 			{
 				type: 'button',
 				className: `kw-icon-button${ open ? ' is-pressed' : '' }`,
-				'aria-label': `${ strings.layout }: ${ title }`,
+				'aria-label': label,
 				'aria-expanded': open,
 				'aria-haspopup': 'true',
-				'data-kw-focus': `layout:${ focusKey }`,
+				'data-kw-focus': focusKey,
 				onClick: () => setPinned( ! pinned ),
 			},
-			h( Icon, { name: 'layout' } )
+			h( Icon, { name: icon } )
 		),
-		open
+		open ? h( 'div', { className: 'kw-layout__panel' }, children ) : null
+	);
+}
+
+/** One choice in such a panel: a mark when it is the current one. */
+function PanelChoice( { label, pressed, busy, focusKey, onClick } ) {
+	return h(
+		'button',
+		{
+			type: 'button',
+			className: `kw-layout__choice${ pressed ? ' is-pressed' : '' }`,
+			'aria-pressed': pressed,
+			'aria-disabled': busy || undefined,
+			'data-kw-focus': focusKey,
+			onClick: busy ? undefined : onClick,
+		},
+		h(
+			'span',
+			{ className: 'kw-layout__mark', 'aria-hidden': 'true' },
+			pressed ? h( Icon, { name: 'check', size: 16 } ) : null
+		),
+		label
+	);
+}
+
+/**
+ * One button per module for its layout: space above and below, and width.
+ */
+export function LayoutMenu( {
+	item,
+	title,
+	strings,
+	busy,
+	actions,
+	focusKey,
+} ) {
+	const widthLabels = {
+		full: strings.widthFull,
+		normal: strings.widthNormal,
+		narrow: strings.widthNarrow,
+	};
+	const choice = ( label, pressed, onClick, key ) =>
+		h( PanelChoice, {
+			label,
+			pressed,
+			busy,
+			focusKey: `${ key }:${ focusKey }`,
+			onClick,
+		} );
+
+	return h(
+		PanelMenu,
+		{
+			icon: 'layout',
+			label: `${ strings.layout }: ${ title }`,
+			focusKey: `layout:${ focusKey }`,
+		},
+		h(
+			'div',
+			{ role: 'group', 'aria-label': strings.layout },
+			choice(
+				strings.spaceTop,
+				item.spaceTop,
+				() => actions.space( item, 'top' ),
+				'spaceTop'
+			),
+			choice(
+				strings.spaceBottom,
+				item.spaceBottom,
+				() => actions.space( item, 'bottom' ),
+				'spaceBottom'
+			)
+		),
+		item.widths.length > 1
 			? h(
 					'div',
-					{ className: 'kw-layout__panel' },
+					{
+						role: 'group',
+						'aria-labelledby': `kw-width-${ focusKey }`,
+					},
 					h(
-						'div',
-						{ role: 'group', 'aria-label': strings.layout },
-						choice(
-							strings.spaceTop,
-							item.spaceTop,
-							() => actions.space( item, 'top' ),
-							'spaceTop'
-						),
-						choice(
-							strings.spaceBottom,
-							item.spaceBottom,
-							() => actions.space( item, 'bottom' ),
-							'spaceBottom'
-						)
+						'p',
+						{
+							className: 'kw-layout__label',
+							id: `kw-width-${ focusKey }`,
+						},
+						strings.width
 					),
-					item.widths.length > 1
-						? h(
-								'div',
-								{
-									role: 'group',
-									'aria-labelledby': `kw-width-${ focusKey }`,
-								},
-								h(
-									'p',
-									{
-										className: 'kw-layout__label',
-										id: `kw-width-${ focusKey }`,
-									},
-									strings.width
-								),
-								item.widths.map( ( width ) =>
-									h(
-										'span',
-										{
-											key: width,
-											className: 'kw-layout__row',
-										},
-										choice(
-											widthLabels[ width ],
-											item.width === width,
-											() => actions.width( item, width ),
-											`width-${ width }`
-										)
-									)
-								)
+					item.widths.map( ( width ) =>
+						h(
+							'span',
+							{ key: width, className: 'kw-layout__row' },
+							choice(
+								widthLabels[ width ],
+								item.width === width,
+								() => actions.width( item, width ),
+								`width-${ width }`
 							)
-						: null
+						)
+					)
 				)
 			: null
+	);
+}
+
+/**
+ * The lock of a module for editors (administrators only): not locked, protected (stays where it
+ * is and on the page, content can be changed) or locked (nothing can be changed). Works like the layout menu.
+ */
+export function LockMenu( { item, title, strings, busy, actions, focusKey } ) {
+	const current = item.editorLock || '';
+	return h(
+		PanelMenu,
+		{
+			icon: current ? 'lock' : 'unlock',
+			label: `${ strings.lockModule }: ${ title }`,
+			focusKey: `lock:${ focusKey }`,
+		},
+		h(
+			'div',
+			{ role: 'group', 'aria-label': strings.lockModule },
+			[
+				[ '', strings.lockNone ],
+				[ 'structure', strings.lockStructure ],
+				[ 'full', strings.lockFull ],
+			].map( ( [ level, label ] ) =>
+				h( PanelChoice, {
+					key: level || 'none',
+					label,
+					pressed: current === level,
+					busy,
+					focusKey: `lock-${ level || 'none' }:${ focusKey }`,
+					onClick: () => actions.lock( item, level ),
+				} )
+			)
+		)
 	);
 }
 
@@ -273,6 +331,14 @@ export function Item( {
 	const isModule = item.kind === 'module';
 	const title = isModule ? item.title : strings.otherContent;
 	const key = keyOf( item.path );
+	// What the current user may do with it: nothing when it is locked for them; otherwise what the page allows.
+	const frozen = !! item.frozen;
+	// Protected: it stays where it is and on the page, but its content can be changed.
+	const fixed = !! item.fixed;
+	const can = ( kind ) =>
+		! frozen &&
+		actions.allowed[ kind ] !== false &&
+		! ( fixed && [ 'add', 'remove', 'move' ].includes( kind ) );
 	const slots = isModule
 		? ( catalog.find( ( entry ) => entry.name === item.name ) || {} ).slots
 		: null;
@@ -289,7 +355,7 @@ export function Item( {
 	return h(
 		'section',
 		{
-			className: `kw-item${ isModule && ! item.enabled ? ' is-hidden' : '' }${ nested ? ' kw-item--nested' : '' }`,
+			className: `kw-item${ isModule && ! item.enabled ? ' is-hidden' : '' }${ nested ? ' kw-item--nested' : '' }${ frozen ? ' is-frozen' : '' }`,
 			'aria-label': title,
 		},
 		h(
@@ -311,12 +377,33 @@ export function Item( {
 								{ className: 'kw-badge kw-badge--quiet' },
 								strings.alwaysShown
 							)
-						: null
+						: null,
+					isModule && item.editorLock
+						? h(
+								'span',
+								{ className: 'kw-badge kw-badge--lock' },
+								h( Icon, { name: 'lock', size: 14 } ),
+								item.editorLock === 'structure'
+									? fixed
+										? strings.fixedForEditors
+										: strings.fixedForEditorsAdmin
+									: frozen
+										? strings.lockedForEditors
+										: strings.lockedForEditorsAdmin
+							)
+						: frozen
+							? h(
+									'span',
+									{ className: 'kw-badge kw-badge--lock' },
+									h( Icon, { name: 'lock', size: 14 } ),
+									strings.lockedForEditors
+								)
+							: null
 				),
 				h(
 					'div',
 					{ className: 'kw-item__actions' },
-					isModule
+					isModule && can( 'edit' )
 						? h(
 								'button',
 								{
@@ -333,7 +420,10 @@ export function Item( {
 								strings.edit
 							)
 						: null,
-					isModule && item.name === 'news'
+					isModule &&
+						! frozen &&
+						item.name === 'news' &&
+						actions.canCreateNews
 						? h(
 								'button',
 								{
@@ -351,6 +441,7 @@ export function Item( {
 							)
 						: null,
 					isModule &&
+						! frozen &&
 						item.name === 'news' &&
 						actions.canEditCategories
 						? h(
@@ -369,17 +460,29 @@ export function Item( {
 								strings.editCategories
 							)
 						: null,
-					icon( 'up', 'up', strings.moveUp, {
-						disabled: item.index === 0,
-						onClick: () =>
-							actions.move( item.path, item.index - 1, 'up' ),
-					} ),
-					icon( 'down', 'down', strings.moveDown, {
-						disabled: item.index === count - 1,
-						onClick: () =>
-							actions.move( item.path, item.index + 1, 'down' ),
-					} ),
-					isModule && ! nested
+					can( 'move' )
+						? icon( 'up', 'up', strings.moveUp, {
+								disabled: item.index === 0,
+								onClick: () =>
+									actions.move(
+										item.path,
+										item.index - 1,
+										'up'
+									),
+							} )
+						: null,
+					can( 'move' )
+						? icon( 'down', 'down', strings.moveDown, {
+								disabled: item.index === count - 1,
+								onClick: () =>
+									actions.move(
+										item.path,
+										item.index + 1,
+										'down'
+									),
+							} )
+						: null,
+					isModule && ! nested && ! frozen
 						? h( LayoutMenu, {
 								item,
 								title,
@@ -389,7 +492,17 @@ export function Item( {
 								focusKey: key,
 							} )
 						: null,
-					isModule && ! item.locked
+					isModule && actions.canLock
+						? h( LockMenu, {
+								item,
+								title,
+								strings,
+								busy,
+								actions,
+								focusKey: key,
+							} )
+						: null,
+					isModule && ! item.locked && ! frozen && ! fixed
 						? icon(
 								'toggle',
 								item.enabled ? 'hide' : 'show',
@@ -397,13 +510,13 @@ export function Item( {
 								{ onClick: () => actions.toggle( item ) }
 							)
 						: null,
-					isModule
+					isModule && can( 'add' )
 						? icon( 'duplicate', 'duplicate', strings.duplicate, {
 								disabled: ! actions.canAdd( item.name, nested ),
 								onClick: () => actions.duplicate( item.path ),
 							} )
 						: null,
-					isModule && ! item.locked
+					isModule && ! item.locked && can( 'remove' )
 						? icon( 'remove', 'remove', strings.remove, {
 								danger: true,
 								onClick: () => actions.askRemove( item ),
@@ -441,6 +554,7 @@ export function Item( {
 								catalog,
 								busy,
 								actions,
+								frozen,
 							} )
 						)
 					)

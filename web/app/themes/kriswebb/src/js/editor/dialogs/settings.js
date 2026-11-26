@@ -4,6 +4,7 @@
 import {
 	apiFetch,
 	Button,
+	CheckboxControl,
 	h,
 	Modal,
 	SelectControl,
@@ -27,6 +28,12 @@ export function SettingsDialog( {
 		excerpt: post.excerpt,
 		categories: post.categories,
 		status: post.status === 'publish' ? 'publish' : 'draft',
+		locks: post.locks || {
+			edit: false,
+			add: false,
+			remove: false,
+			move: false,
+		},
 	} );
 	const [ dirty, setDirty ] = useState( false );
 	const [ confirming, setConfirming ] = useState( false );
@@ -62,6 +69,8 @@ export function SettingsDialog( {
 				? { excerpt: values.excerpt, categories: values.categories }
 				: {} ),
 			...( statusChanged ? { status: values.status } : {} ),
+			// What editors may not do on the page: an administrator's setting.
+			...( post.canLock ? { locks: values.locks } : {} ),
 		};
 		apiFetch( { path: post.path, method: 'POST', data } )
 			.then( () => {
@@ -81,6 +90,7 @@ export function SettingsDialog( {
 							}
 						: {} ),
 					...( statusChanged ? { status: values.status } : {} ),
+					...( post.canLock ? { locks: values.locks } : {} ),
 				} );
 				onClose();
 			} )
@@ -177,6 +187,43 @@ export function SettingsDialog( {
 								),
 								onChange: set( 'status' ),
 							} )
+						)
+					: null,
+				post.canLock
+					? h(
+							'fieldset',
+							{ className: 'kw-group' },
+							h(
+								'legend',
+								{ className: 'kw-group__legend' },
+								strings.editorLocks
+							),
+							h(
+								'p',
+								{ className: 'kw-group__help' },
+								strings.editorLocksHelp
+							),
+							[
+								[ 'edit', strings.lockEdit ],
+								[ 'add', strings.lockAdd ],
+								[ 'remove', strings.lockRemove ],
+								[ 'move', strings.lockMove ],
+							].map( ( [ kind, label ] ) =>
+								h(
+									'div',
+									{ className: 'kw-field', key: kind },
+									h( CheckboxControl, {
+										__nextHasNoMarginBottom: true,
+										label,
+										checked: !! values.locks[ kind ],
+										onChange: ( checked ) =>
+											set( 'locks' )( {
+												...values.locks,
+												[ kind ]: checked,
+											} ),
+									} )
+								)
+							)
 						)
 					: null
 			),

@@ -175,6 +175,7 @@ Loaded only for logged-in users who may edit posts (`Editor::enqueue()`); the do
 | `Editor\PageModules` | Reads the blocks of a post, applies one change, saves, and describes the result (rendered HTML and values per module, plus the catalog). |
 | `Editor\RestController` | Routes for the modules of a post. |
 | `Editor\CreateController`, `NewContent` | Creating a page or a news post. |
+| `Editor\Permissions` | What editors may do, set by an administrator (see below), and the settings page *Settings > Editing on the page*. |
 | `Editor\SettingsController` | Title, summary, categories (news), status and trashing of a post. |
 | `Editor\CategoriesController` | News categories. |
 | `Editor\VersionsController` | Earlier versions (WordPress revisions), restoring one, the preview of a version (`?kw_revision=<id>`, only for people who may edit the page), and the editing session that Cancel undoes. |
@@ -211,9 +212,19 @@ A change (`op`) has a `type` and names a module by its `path`, a list of indexes
 
 `version` is a hash of the stored content. If it does not match, someone else saved in between and the server answers 409 without saving. Every successful change saves the post (a WordPress revision), empties the page cache and answers with the modules rendered again through the same `render.php`, so what the editor shows is what visitors get.
 
+**What editors may do** (`Editor\Permissions`) has three independent layers. "Editor" means everyone who cannot `manage_options`; administrators are never held back. All of it is enforced on the server, the interface only mirrors it.
+
+- *Creating:* two options (`kriswebb_editors_create_pages`, `kriswebb_editors_create_news`), off by default, on *Settings > Editing on the page*. They gate the create routes and the dock, and also close "Add New", the new-post screen, Quick Draft and creating through the WordPress REST API.
+- *Per page:* changing the content of modules, adding (and copying), removing and moving them can each be locked in the settings of the page (post meta `_kriswebb_lock_edit`, `_kriswebb_lock_add`, `_kriswebb_lock_remove`, `_kriswebb_lock_move`). Unlocked by default.
+- *Per module:* the `editorLock` block attribute, set with the `lock` change from the dropdown on the module (administrators only). Two levels. `structure` ("protected"): the module stays where it is and on the page, so it cannot be moved, copied, hidden or removed, but its content can be changed, for example a hero that must always be on the start page. `full`: nothing can be changed, including everything inside it, and it is grayed out in the editor. For both, nothing is moved across the module. The stronger of the page lock and the module lock applies.
+
+`PageModules::apply()` takes the page id and holds each change to this; `describe()` returns `allowed` (page locks for the current user), `canLock`, and per item `editorLock` (the lock itself) and `frozen` (whether it holds for the current user). Restoring an earlier version is not held to the locks.
+
+The site has only two roles, administrator and editor (`Theme\Roles`): author, contributor and subscriber are removed once (a role that someone still has is kept) and left out of the role lists.
+
 **The editing lock** (`Editor\Lock`) keeps two people out of the same page, so the 409 above is only the last line of defence. It is the WordPress post lock (`_edit_lock`), so the admin screen of a page and the front-end editor respect each other.
 
-- "Edit modules" takes the lock (`session`, `start`). If someone else holds it the answer is 423 `kriswebb_locked` and the page shows who is editing instead of opening the editor.
+- "Edit page" (on a news item "Edit news post") takes the lock (`session`, `start`). If someone else holds it the answer is 423 `kriswebb_locked` and the page shows who is editing instead of opening the editor.
 - The editor renews the lock every 30 seconds. Done and Cancel release it, and so does leaving the page (`pagehide`). A lock that is not renewed runs out after 150 seconds (the WordPress window).
 - WordPress locks per user. Two tabs, or two people sharing an account, would get past that, so every page load sends its own token in the `X-Kriswebb-Lock` header (an `apiFetch` middleware in `app.js`) and the lock remembers which tab took it (`_kriswebb_edit_lock_tab`). The other tab is told "You are editing this page in another tab or window".
 - A page that is only being viewed asks every 20 seconds who is editing. While someone is, it shows a strip with their name and turns the edit button off; when the content has changed it offers to load the page again.
@@ -233,7 +244,7 @@ dialogs/catalog.js    "Add module"
 dialogs/create.js     new page or news post
 dialogs/settings.js   title, summary, categories, status, trash (while editing it does not reload: `refreshHeading()` in shared.js swaps in the heading area and breadcrumbs from a fresh fetch of the page, so the editing session and lock stay)
 dialogs/categories.js news categories
-dialogs/versions.js   earlier versions: days folded in, an eye opens the preview in a new tab
+dialogs/versions.js   earlier versions: days folded in, an eye opens the preview in a frame over the page (`kw_frame=1` leaves out the dock and strips), where it can be restored
 dialogs/notice.js     the global notice (the fields of the banner module)
 form.js               the footer shared by the forms (save, cancel, discard confirmation)
 fields.js             one control per field type

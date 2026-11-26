@@ -60,7 +60,7 @@ final class PageModules
             PageHeading::offerFor($post);
         }
 
-        $items = self::describeBlocks(self::blocks($post), []);
+        $items = self::describeBlocks(self::blocks($post), [], false);
         PageHeading::wasTaken();
         wp_reset_postdata();
 
@@ -68,6 +68,9 @@ final class PageModules
             'version' => self::version($post),
             'items' => $items,
             'catalog' => Modules::catalog(),
+            // What the current user may do on this page, and whether they can lock modules.
+            'allowed' => Permissions::allowed($post->ID),
+            'canLock' => Permissions::isAdmin(),
         ];
     }
 
@@ -76,10 +79,12 @@ final class PageModules
      *
      * @param array<int,array<string,mixed>> $blocks Blocks.
      * @param int[]                          $parent Path of the container ([] at the top).
+     * @param bool                           $locked Whether a container around them is locked for editors.
      * @return array<int,array<string,mixed>>
      */
-    private static function describeBlocks(array $blocks, array $parent): array
+    private static function describeBlocks(array $blocks, array $parent, bool $locked): array
     {
+        $held = $locked && ! Permissions::isAdmin();
         $items = [];
         foreach (array_values($blocks) as $index => $block) {
             $path = array_merge($parent, [$index]);
@@ -90,11 +95,13 @@ final class PageModules
                     'index' => $index,
                     'path' => $path,
                     'kind' => 'block',
+                    'frozen' => $held,
                     'html' => render_block($block),
                 ];
                 continue;
             }
             $enabled = $module->isEnabled($attrs);
+            $own = Permissions::moduleLock($attrs);
             // Modules that are turned off are rendered too, so the editor shows what turning them on gives.
             $forced = $block;
             $forced['attrs']['enabled'] = true;
@@ -107,13 +114,18 @@ final class PageModules
                 'icon' => $module->icon,
                 'enabled' => $enabled,
                 'locked' => $module->locked,
+                // Locked by an administrator: "editorLock" is the lock itself, "frozen" whether it holds for the current user.
+                'editorLock' => $own,
+                'frozen' => $held || ('full' === $own && ! Permissions::isAdmin()),
+                // Has to stay where it is and on the page, but its content can be changed.
+                'fixed' => '' !== $own && ! Permissions::isAdmin(),
                 'spaceTop' => $module->spaceOn($attrs, 'top'),
                 'spaceBottom' => $module->spaceOn($attrs, 'bottom'),
                 'width' => $module->widthOf($attrs),
                 'widths' => $module->widths,
                 'values' => $module->editorValues($attrs),
                 'html' => $enabled ? render_block($block) : PageHeading::without(static fn() => render_block($forced)),
-                'children' => self::describeBlocks((array) ($block['innerBlocks'] ?? []), $path),
+                'children' => self::describeBlocks((array) ($block['innerBlocks'] ?? []), $path, $locked || 'full' === $own),
             ];
         }
         return $items;
@@ -124,10 +136,15 @@ final class PageModules
      *
      * @param array<int,array<string,mixed>> $blocks Blocks from blocks().
      * @param array<string,mixed>            $op     The change: "type" plus its arguments.
+     * @param int|null                       $post_id The page, to hold the change to what the current user may do on it. Null: no limits.
      * @return array<int,array<string,mixed>>|WP_Error
      */
-    public static function apply(array $blocks, array $op): array|WP_Error
+    public static function apply(array $blocks, array $op, ?int $post_id = null): array|WP_Error
     {
+        $guard = [
+            'admin' => null === $post_id || Permissions::isAdmin(),
+            'allowed' => null === $post_id ? ['edit' => true, 'add' => true, 'remove' => true, 'move' => true] : Permissions::allowed($post_id),
+        ];
         $type = (string) ($op['type'] ?? '');
         // "add" names the container it goes into ("parent", [] for the page); the others name the block ("path").
         $path = self::path('add' === $type ? ($op['parent'] ?? []) : ($op['path'] ?? (isset($op['index']) ? [$op['index']] : null)));
@@ -144,7 +161,8 @@ final class PageModules
             $blocks,
             $path,
             null,
-            static fn(array $siblings, ?Module $container) => self::change($siblings, $container, $type, $target, $op),
+            static fn(array $siblings, ?Module $container) => self::change($siblings, $container, $type, $target, $op, $guard),
+            $guard,
         );
     }
 
@@ -155,9 +173,10 @@ final class PageModules
      * @param int[]                          $path      Path to the container ([] is the list itself).
      * @param Module|null                    $container Module of the list's parent.
      * @param callable                       $change    function( array $siblings, ?Module $container ): array|WP_Error.
+     * @param array<string,mixed>            $guard     What the current user may do (see apply()).
      * @return array<int,array<string,mixed>>|WP_Error
      */
-    private static function within(array $blocks, array $path, ?Module $container, callable $change): array|WP_Error
+    private static function within(array $blocks, array $path, ?Module $container, callable $change, array $guard): array|WP_Error
     {
         if (! $path) {
             return $change($blocks, $container);
@@ -170,7 +189,11 @@ final class PageModules
         if (! $module) {
             return self::invalid();
         }
-        $inner = self::within((array) $blocks[$index]['innerBlocks'], $path, $module, $change);
+        // Everything inside a locked module is locked with it.
+        if (! $guard['admin'] && Permissions::moduleLocked((array) ($blocks[$index]['attrs'] ?? []))) {
+            return self::frozen();
+        }
+        $inner = self::within((array) $blocks[$index]['innerBlocks'], $path, $module, $change, $guard);
         if ($inner instanceof WP_Error) {
             return $inner;
         }
@@ -185,10 +208,16 @@ final class PageModules
      * @param Module|null                    $container The module they are inside (null at the top of the page).
      * @param int|null                       $index     Index of the block to change (not for "add").
      * @param array<string,mixed>            $op        The change.
+     * @param array<string,mixed>            $guard     What the current user may do (see apply()).
      * @return array<int,array<string,mixed>>|WP_Error
      */
-    private static function change(array $blocks, ?Module $container, string $type, ?int $index, array $op): array|WP_Error
+    private static function change(array $blocks, ?Module $container, string $type, ?int $index, array $op, array $guard): array|WP_Error
     {
+        // The locks of the page: adding (and copying), removing and moving.
+        $kind = Permissions::kindOf($type);
+        if ($kind && ! $guard['allowed'][$kind]) {
+            return self::frozen();
+        }
         if ('add' === $type) {
             $module = Modules::all()[(string) ($op['module'] ?? '')] ?? null;
             $position = (int) ($op['position'] ?? count($blocks));
@@ -212,11 +241,26 @@ final class PageModules
             return self::invalid();
         }
 
+        // A module that is locked completely cannot be changed in any way; one that is only protected
+        // keeps its place and stays on the page, but its content can be changed.
+        $attributes = (array) ($blocks[$index]['attrs'] ?? []);
+        if (! $guard['admin'] && (Permissions::moduleLocked($attributes) || (Permissions::moduleFixed($attributes) && in_array($type, ['move', 'remove', 'duplicate', 'toggle'], true)))) {
+            return self::frozen();
+        }
+
         if ('move' === $type) {
             $to = (int) ($op['to'] ?? -1);
             $moving = Modules::forBlock($blocks[$index]['blockName']);
             if (! isset($blocks[$to]) || ($moving && $moving->internal)) {
                 return self::invalid();
+            }
+            // A locked module keeps its place: nothing is moved across it.
+            if (! $guard['admin']) {
+                foreach (range(min($index, $to), max($index, $to)) as $between) {
+                    if ($between !== $index && Permissions::moduleFixed((array) ($blocks[$between]['attrs'] ?? []))) {
+                        return self::frozen();
+                    }
+                }
             }
             $moved = array_splice($blocks, $index, 1);
             array_splice($blocks, $to, 0, $moved);
@@ -237,6 +281,19 @@ final class PageModules
                     $attrs[$name] = $value;
                 }
                 $blocks[$index]['attrs'] = $module->sanitizeAttributes($attrs);
+                return $blocks;
+
+            case 'lock':
+                if (! $guard['admin']) {
+                    return self::frozen();
+                }
+                $level = $op['value'] ?? '';
+                if (in_array($level, ['structure', 'full'], true) || true === $level) {
+                    $attrs['editorLock'] = true === $level ? 'full' : $level;
+                } else {
+                    unset($attrs['editorLock']);
+                }
+                $blocks[$index]['attrs'] = $attrs;
                 return $blocks;
 
             case 'toggle':
@@ -350,6 +407,11 @@ final class PageModules
     private static function invalid(): WP_Error
     {
         return new WP_Error('kriswebb_invalid_change', __('The change could not be made.', 'kriswebb'), ['status' => 400]);
+    }
+
+    private static function frozen(): WP_Error
+    {
+        return Permissions::forbidden(__('An administrator has locked this.', 'kriswebb'));
     }
 
     private static function locked(): WP_Error

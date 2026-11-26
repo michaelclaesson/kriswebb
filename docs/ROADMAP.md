@@ -2,7 +2,7 @@
 
 What is planned, in order, and ideas that need a decision first. What is wrong or unverified today is in [`KNOWN-ISSUES.md`](KNOWN-ISSUES.md).
 
-Last updated 2026-11-19.
+Last updated 2026-11-26.
 
 ## Next
 

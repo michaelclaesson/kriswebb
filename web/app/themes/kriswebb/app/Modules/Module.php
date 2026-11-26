@@ -249,6 +249,8 @@ final class Module
             'spaceTop' => ['type' => 'boolean', 'default' => false],
             'spaceBottom' => ['type' => 'boolean', 'default' => true],
             'width' => ['type' => 'string', 'default' => $this->defaultWidth],
+            // Set by an administrator: editors cannot change, move or remove the module.
+            'editorLock' => ['type' => 'string', 'default' => ''],
         ];
         $types = FieldTypes::all();
         foreach ($this->fields as $name => $field) {
@@ -279,6 +281,13 @@ final class Module
                 $clean[$key] = $this->locked || (bool) $value;
             } elseif (in_array($key, ['spaceTop', 'spaceBottom'], true)) {
                 $clean[$key] = (bool) $value;
+            } elseif ('editorLock' === $key) {
+                // Only a lock is stored, never the default.
+                if ('structure' === $value) {
+                    $clean[$key] = 'structure';
+                } elseif (true === $value || 'full' === $value) {
+                    $clean[$key] = 'full';
+                }
             } elseif ('width' === $key) {
                 // The default width is not stored.
                 if (is_string($value) && in_array($value, $this->widths, true) && $value !== $this->defaultWidth) {

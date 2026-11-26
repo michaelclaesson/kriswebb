@@ -3,7 +3,7 @@
 /**
  * REST routes for the settings of one page or news item in the front-end editor.
  *
- *   POST   /kriswebb/v1/posts/<id>   { title, excerpt, categories, status }   status: publish or draft
+ *   POST   /kriswebb/v1/posts/<id>   { title, excerpt, categories, status, locks }   status: publish or draft; locks (administrators): { add, remove, move }
  *   DELETE /kriswebb/v1/posts/<id>                                 moves it to the trash
  *
  * @package Kriswebb
@@ -88,9 +88,18 @@ final class SettingsController
             $data['post_status'] = $request['status'];
         }
 
+        // The locks for editors are an administrator's: anyone else asking for them is refused.
+        $locks = $request['locks'];
+        if (null !== $locks && ! Permissions::isAdmin()) {
+            return Permissions::forbidden(__('Only an administrator can lock this page.', 'kriswebb'));
+        }
+
         $result = wp_update_post(wp_slash($data), true);
         if ($result instanceof WP_Error) {
             return $result;
+        }
+        if (is_array($locks)) {
+            Permissions::savePageLocks($post->ID, $locks);
         }
         \Kriswebb\Theme\Cache::purge();
 

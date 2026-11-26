@@ -6,6 +6,7 @@ export const {
 	createElement: h,
 	createPortal,
 	createRoot,
+	Fragment,
 	useCallback,
 	useEffect,
 	useLayoutEffect,

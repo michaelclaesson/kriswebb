@@ -123,7 +123,7 @@ $shadow: 0 .125rem .375rem rgb(0 0 0 / .12), 0 .5rem 1.5rem rgb(0 0 0 / .14);
 	cursor: pointer;
 }
 
-/* On pages without the "Edit modules" button the menu button is a pill with a word, not a lone circle. */
+/* On pages without the "Edit page" button the menu button is a pill with a word, not a lone circle. */
 .kw-dock--solo .kw-dock__more {
 	width: auto;
 	gap: .5rem;
@@ -274,6 +274,7 @@ html { scroll-padding-bottom: 6rem; }
 	color: var(--color-text);
 	box-shadow: 0 .25rem 1rem rgb(0 0 0 / .18);
 }
+.kw-layout__panel { max-width: min(20rem, 90vw); }
 .kw-layout__panel [role="group"] + [role="group"] { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--color-border); }
 .kw-layout__label { margin: 0 0 .125rem; padding: 0 .5rem; font-size: .8125rem; font-weight: 700; color: var(--color-muted); }
 .kw-layout__row { display: block; }
@@ -283,7 +284,7 @@ html { scroll-padding-bottom: 6rem; }
 	gap: .5rem;
 	width: 100%;
 	min-height: 2.5rem;
-	padding: 0 .5rem;
+	padding: .25rem .5rem;
 	border: 0;
 	border-radius: .375rem;
 	background: none;
@@ -309,6 +310,10 @@ html { scroll-padding-bottom: 6rem; }
 }
 
 .kw-badge--quiet { color: var(--color-text); background: none; }
+.kw-badge--lock { display: inline-flex; align-items: center; gap: .25rem; color: var(--color-text); background: none; }
+
+/* A module locked for the current user: grayed out, with the lock written out in its bar (never by color alone). */
+.kw-item.is-frozen > .kw-item__body { opacity: .5; filter: grayscale(1); }
 
 /* A hidden module is shown faded, with its state written out next to its name (never by color alone). */
 .kw-item.is-hidden .kw-item__body { opacity: .4; }
@@ -854,6 +859,12 @@ a.kw-draftbar__button { text-decoration: none; }
 	color: $ink;
 }
 .kw-versions__preview:hover { background: var(--kw-panel-surface); color: $ink; }
+
+/* An earlier version shown over the page. */
+.kw-preview .components-modal__content { display: flex; flex-direction: column; gap: .75rem; padding-bottom: 1rem; }
+.kw-preview__bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.kw-preview__note { flex: 1 1 14rem; margin: 0; color: #4b4b4b; font-size: .875rem; }
+.kw-preview__frame { flex: 1 1 auto; width: 100%; min-height: 60vh; border: 1px solid var(--kw-panel-border); border-radius: .25rem; background: #fff; }
 
 .kw-versions__day:focus-visible,
 .kw-versions__item:has(input:focus-visible),

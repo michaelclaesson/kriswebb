@@ -2,7 +2,7 @@
 /**
  * The dock: a small floating control in the corner for logged-in editors. It replaces the
  * WordPress toolbar on the public site and holds the shortcuts editors need there. On pages
- * built from modules the front-end editor adds its "Edit modules" button to it.
+ * built from modules the front-end editor adds its "Edit page" button to it.
  *
  * @package Kriswebb
  */
@@ -27,7 +27,7 @@ final class Dock
      */
     public static function isVisible(): bool
     {
-        return is_user_logged_in() && current_user_can('edit_posts');
+        return is_user_logged_in() && current_user_can('edit_posts') && ! VersionsController::framed();
     }
 
     public static function enqueue(): void
@@ -65,10 +65,10 @@ final class Dock
     private static function actions(): array
     {
         $actions = [];
-        if (current_user_can('edit_pages')) {
+        if (Permissions::canCreate('page')) {
             $actions[] = ['create-page', __('Create page', 'kriswebb')];
         }
-        if (current_user_can('edit_posts')) {
+        if (Permissions::canCreate('post')) {
             $actions[] = ['create-news', __('Write a news post', 'kriswebb')];
         }
         if (NoticeController::allowed()) {
@@ -88,7 +88,7 @@ final class Dock
     public static function renderDraftNotice(): void
     {
         $post = is_singular(['page', 'post']) ? get_queried_object() : null;
-        if (! $post instanceof \WP_Post || 'publish' === $post->post_status || ! current_user_can('edit_post', $post->ID)) {
+        if (! $post instanceof \WP_Post || 'publish' === $post->post_status || ! current_user_can('edit_post', $post->ID) || VersionsController::framed()) {
             return;
         }
         ?>
@@ -106,7 +106,7 @@ final class Dock
         if (! self::isVisible()) {
             return;
         }
-        // Without the "Edit modules" button next to it the menu button says what it is, in words.
+        // Without the "Edit page" button next to it the menu button says what it is, in words.
         $solo = null === Editor::editablePost();
         ?>
 		<?php // Not role="region": the WordPress components CSS repositions every element with that role.?>

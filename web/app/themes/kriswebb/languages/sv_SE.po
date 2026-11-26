@@ -203,8 +203,11 @@ msgstr "Sidan har ändrats av någon annan."
 msgid "The page was not found."
 msgstr "Sidan hittades inte."
 
-msgid "Edit modules"
-msgstr "Redigera moduler"
+msgid "Edit page"
+msgstr "Redigera sida"
+
+msgid "Edit news post"
+msgstr "Redigera nyhet"
 
 msgid "Done"
 msgstr "Klar"
@@ -1016,8 +1019,8 @@ msgstr "Ändra"
 msgid "Earlier versions"
 msgstr "Tidigare versioner"
 
-msgid "Choose an earlier version to restore. The eye opens a preview in a new tab. Restoring saves a new version and can be undone."
-msgstr "Välj en tidigare version att återställa. Ögat öppnar en förhandsgranskning i en ny flik. Återställningen sparas som en ny version och kan ångras."
+msgid "Choose an earlier version to restore. The eye shows a preview over the page, where the version can also be restored. Restoring saves a new version and can be undone."
+msgstr "Välj en tidigare version att återställa. Ögat visar en förhandsgranskning över sidan, där versionen också kan återställas. Återställningen sparas som en ny version och kan ångras."
 
 msgid "There are no earlier versions yet."
 msgstr "Det finns inga tidigare versioner ännu."
@@ -1067,8 +1070,12 @@ msgstr "Visa den aktuella versionen"
 msgid "Preview"
 msgstr "Förhandsgranska"
 
-msgid "opens in a new tab"
-msgstr "öppnas i en ny flik"
+#. translators: %s: date and time of the version
+msgid "Earlier version from %s"
+msgstr "Tidigare version från %s"
+
+msgid "Only you see this. Nothing is changed until you restore it."
+msgstr "Bara du ser detta. Inget ändras förrän du återställer den."
 
 #. translators: %s: name of the person editing the page
 msgid "%s is editing this page right now."
@@ -1102,3 +1109,72 @@ msgstr "Du redigerar nu den här sidan i en annan flik eller ett annat fönster,
 
 msgid "The other tab or window can no longer change the page. What is saved there is kept, but a change that is open and not saved is lost."
 msgstr "Den andra fliken eller det andra fönstret kan inte längre ändra sidan. Det som har sparats där finns kvar, men en ändring som är öppen och inte sparad går förlorad."
+
+msgid "Locked by an administrator"
+msgstr "Låst av administratör"
+
+msgid "Locked for editors"
+msgstr "Låst för redaktörer"
+
+msgid "Lock for editors"
+msgstr "Lås för redaktörer"
+
+msgid "Not locked"
+msgstr "Olåst"
+
+msgid "Protected: cannot be moved, copied, hidden or removed"
+msgstr "Skyddad: kan inte flyttas, kopieras, döljas eller tas bort"
+
+msgid "Locked: nothing can be changed"
+msgstr "Låst: inget kan ändras"
+
+msgid "Protected by an administrator"
+msgstr "Skyddad av administratör"
+
+msgid "Protected for editors"
+msgstr "Skyddad för redaktörer"
+
+msgid "Locks for editors"
+msgstr "Lås för redaktörer"
+
+msgid "A module can also be locked on its own. Administrators are never held back."
+msgstr "En enskild modul kan också låsas. Administratörer hindras aldrig."
+
+msgid "Adding modules"
+msgstr "Lägga till moduler"
+
+msgid "Removing modules"
+msgstr "Ta bort moduler"
+
+msgid "Moving modules"
+msgstr "Flytta moduler"
+
+msgid "An administrator has locked this."
+msgstr "En administratör har låst detta."
+
+msgid "Only an administrator can lock this page."
+msgstr "Bara en administratör kan låsa sidan."
+
+msgid "You are not allowed to create this here."
+msgstr "Du får inte skapa detta här."
+
+msgid "Editing on the page"
+msgstr "Redigering på sidan"
+
+msgid "Create pages"
+msgstr "Skapa sidor"
+
+msgid "Editors can create new pages from the front end."
+msgstr "Redaktörer kan skapa nya sidor från webbplatsen."
+
+msgid "Editors can write news posts from the front end."
+msgstr "Redaktörer kan skriva nyheter från webbplatsen."
+
+msgid "What editors may do. Administrators can always do everything. Turning a choice off also closes \"Add New\" in the admin for editors."
+msgstr "Vad redaktörer får göra. Administratörer kan alltid göra allt. Är ett val avstängt stängs även \"Lägg till\" i admin för redaktörer."
+
+msgid "Changing the content of modules, adding, removing and moving them can each be locked for editors per page, from the settings of the page. A single module can be locked from its own toolbar while editing."
+msgstr "Att ändra innehållet i moduler, lägga till, ta bort och flytta dem kan låsas för redaktörer per sida, från sidans inställningar. En enskild modul kan låsas från sitt eget verktygsfält under redigering."
+
+msgid "Changing the content of modules"
+msgstr "Ändra innehåll i moduler"

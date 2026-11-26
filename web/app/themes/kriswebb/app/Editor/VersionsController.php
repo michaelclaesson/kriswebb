@@ -97,6 +97,8 @@ final class VersionsController
                 'dayLabel' => self::dayLabel($stamp),
                 'time' => wp_date(get_option('time_format'), $stamp),
                 'preview' => self::previewUrl($post, $revision),
+                // The same page without the editing tools, for the frame that shows it above the page.
+                'previewFrame' => add_query_arg(self::FRAME_ARG, '1', self::previewUrl($post, $revision)),
                 'author' => $author ? $author->display_name : '',
                 'title' => get_the_title($revision),
                 'current' => $is_current,
@@ -213,6 +215,9 @@ final class VersionsController
     /** Query argument that shows a page as it was in a version. */
     public const PREVIEW_ARG = 'kw_revision';
 
+    /** Added when the preview is shown in a frame on the page: no dock, strips or pencils, only the page. */
+    public const FRAME_ARG = 'kw_frame';
+
     private static ?WP_Post $previewing = null;
 
     /**
@@ -225,6 +230,14 @@ final class VersionsController
         add_filter('wp_robots', [self::class, 'noindex']);
         add_action('template_redirect', [self::class, 'noCache'], 0);
         add_action('wp_body_open', [self::class, 'renderPreviewBar'], 20);
+    }
+
+    /**
+     * Whether this request is the preview shown in a frame. Only changes what is left out of the page.
+     */
+    public static function framed(): bool
+    {
+        return isset($_GET[self::FRAME_ARG]) && is_user_logged_in(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read only.
     }
 
     /**
@@ -281,7 +294,7 @@ final class VersionsController
     public static function renderPreviewBar(): void
     {
         $revision = self::$previewing;
-        if (! $revision) {
+        if (! $revision || self::framed()) {
             return;
         }
         $stamp = (int) get_post_time('U', true, $revision);

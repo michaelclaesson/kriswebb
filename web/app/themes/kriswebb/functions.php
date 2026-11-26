@@ -29,6 +29,7 @@ Kriswebb\Theme\Customizer::boot();
 Kriswebb\Theme\Cache::boot();
 Kriswebb\Theme\GlobalNotice::boot();
 Kriswebb\Theme\Security::boot();
+Kriswebb\Theme\Roles::boot();
 Kriswebb\Theme\Breadcrumbs::boot();
 Kriswebb\Modules\Modules::boot();
 Kriswebb\Editor\Editor::boot();

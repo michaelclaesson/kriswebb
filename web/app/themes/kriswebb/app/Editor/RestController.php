@@ -80,7 +80,7 @@ final class RestController
             return new WP_Error('kriswebb_conflict', __('The page was changed by someone else.', 'kriswebb'), ['status' => 409]);
         }
 
-        $blocks = PageModules::apply(PageModules::blocks($post), (array) $request['op']);
+        $blocks = PageModules::apply(PageModules::blocks($post), (array) $request['op'], $post->ID);
         if ($blocks instanceof WP_Error) {
             return $blocks;
         }

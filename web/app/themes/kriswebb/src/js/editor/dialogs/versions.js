@@ -7,6 +7,7 @@ import {
 	Button,
 	h,
 	Modal,
+	Fragment,
 	Spinner,
 	useEffect,
 	useState,
@@ -32,7 +33,7 @@ function groupByDay( versions ) {
 	return groups;
 }
 
-function VersionRow( { version, day, chosen, onChoose, strings } ) {
+function VersionRow( { version, day, chosen, onChoose, onPreview, strings } ) {
 	return h(
 		'li',
 		{ className: 'kw-versions__row' },
@@ -68,17 +69,85 @@ function VersionRow( { version, day, chosen, onChoose, strings } ) {
 			)
 		),
 		h(
-			'a',
+			'button',
 			{
+				type: 'button',
 				className: 'kw-versions__preview',
-				href: version.preview,
-				target: '_blank',
-				rel: 'noopener',
 				title: strings.versionPreview,
-				'aria-label': `${ strings.versionPreview } ${ day } ${ version.time }, ${ strings.versionPreviewNote }`,
+				'aria-label': `${ strings.versionPreview } ${ day } ${ version.time }`,
+				onClick: onPreview,
 			},
 			h( Icon, { name: 'eye', size: 18 } )
 		)
+	);
+}
+
+/** An earlier version shown over the page, so the person stays where they are; it can be restored from here. */
+function PreviewModal( {
+	preview,
+	strings,
+	saving,
+	error,
+	onRestore,
+	onClose,
+} ) {
+	const { version, day } = preview;
+	const title = strings.versionPreviewTitle.replace(
+		'%s',
+		`${ day } ${ version.time }`
+	);
+	return h(
+		Modal,
+		{
+			title,
+			size: 'fill',
+			className: 'kw-preview',
+			onRequestClose: onClose,
+		},
+		h(
+			'div',
+			{ className: 'kw-preview__bar' },
+			h(
+				'p',
+				{ className: 'kw-preview__note' },
+				strings.versionPreviewNote
+			),
+			error
+				? h(
+						'p',
+						{ className: 'kw-form__error', role: 'alert' },
+						error
+					)
+				: null,
+			version.current
+				? h(
+						'span',
+						{ className: 'kw-versions__current' },
+						strings.versionCurrent
+					)
+				: h(
+						Button,
+						{
+							...SIZE,
+							variant: 'primary',
+							isBusy: saving,
+							disabled: saving,
+							accessibleWhenDisabled: true,
+							onClick: onRestore,
+						},
+						saving ? strings.saving : strings.versionRestore
+					),
+			h(
+				Button,
+				{ ...SIZE, variant: 'tertiary', onClick: onClose },
+				strings.close
+			)
+		),
+		h( 'iframe', {
+			className: 'kw-preview__frame',
+			src: version.previewFrame,
+			title,
+		} )
 	);
 }
 
@@ -87,6 +156,7 @@ export function VersionsDialog( { post, strings, onClose } ) {
 	const [ chosen, setChosen ] = useState( null );
 	const [ saving, setSaving ] = useState( false );
 	const [ error, setError ] = useState( '' );
+	const [ preview, setPreview ] = useState( null ); // { version, day } shown over the page.
 
 	useEffect( () => {
 		apiFetch( { path: `${ post.path }/revisions` } )
@@ -97,15 +167,17 @@ export function VersionsDialog( { post, strings, onClose } ) {
 			} );
 	}, [ post.path, strings ] );
 
-	const restore = ( event ) => {
-		event.preventDefault();
-		if ( ! chosen ) {
+	const restore = ( event, id = chosen ) => {
+		if ( event ) {
+			event.preventDefault();
+		}
+		if ( ! id ) {
 			return;
 		}
 		setSaving( true );
 		setError( '' );
 		apiFetch( {
-			path: `${ post.path }/revisions/${ chosen }/restore`,
+			path: `${ post.path }/revisions/${ id }/restore`,
 			method: 'POST',
 		} )
 			.then( () => window.location.reload() )
@@ -116,95 +188,118 @@ export function VersionsDialog( { post, strings, onClose } ) {
 	};
 
 	return h(
-		Modal,
-		{
-			title: strings.versionsTitle,
-			className: 'kw-slideout',
-			overlayClassName: 'kw-slideout-overlay',
-			shouldCloseOnClickOutside: false,
-			onRequestClose: onClose,
-		},
+		Fragment,
+		null,
+		preview
+			? h( PreviewModal, {
+					preview,
+					strings,
+					saving,
+					error,
+					onRestore: () => restore( null, preview.version.id ),
+					onClose: () => setPreview( null ),
+				} )
+			: null,
 		h(
-			'form',
-			{ className: 'kw-form', onSubmit: restore },
+			Modal,
+			{
+				title: strings.versionsTitle,
+				className: 'kw-slideout',
+				overlayClassName: 'kw-slideout-overlay',
+				shouldCloseOnClickOutside: false,
+				onRequestClose: onClose,
+			},
 			h(
-				'div',
-				{ className: 'kw-form__fields' },
-				h( 'p', { className: 'kw-group__help' }, strings.versionsHelp ),
-				versions === null ? h( Spinner, null ) : null,
-				versions && ! versions.length
-					? h( 'p', null, strings.versionsNone )
-					: null,
-				versions && versions.length
-					? h(
-							'fieldset',
-							{ className: 'kw-versions' },
-							h(
-								'legend',
-								{ className: 'screen-reader-text' },
-								strings.versionsTitle
-							),
-							groupByDay( versions ).map( ( group, index ) =>
+				'form',
+				{ className: 'kw-form', onSubmit: restore },
+				h(
+					'div',
+					{ className: 'kw-form__fields' },
+					h(
+						'p',
+						{ className: 'kw-group__help' },
+						strings.versionsHelp
+					),
+					versions === null ? h( Spinner, null ) : null,
+					versions && ! versions.length
+						? h( 'p', null, strings.versionsNone )
+						: null,
+					versions && versions.length
+						? h(
+								'fieldset',
+								{ className: 'kw-versions' },
 								h(
-									'details',
-									{
-										key: group.day,
-										className: 'kw-versions__group',
-										open: index === 0,
-									},
+									'legend',
+									{ className: 'screen-reader-text' },
+									strings.versionsTitle
+								),
+								groupByDay( versions ).map( ( group, index ) =>
 									h(
-										'summary',
-										{ className: 'kw-versions__day' },
-										`${ group.label } (${ group.items.length })`
-									),
-									h(
-										'ul',
+										'details',
 										{
-											className: 'kw-versions__list',
-											role: 'list',
+											key: group.day,
+											className: 'kw-versions__group',
+											open: index === 0,
 										},
-										group.items.map( ( version ) =>
-											h( VersionRow, {
-												key: version.id,
-												version,
-												day: group.label,
-												chosen,
-												onChoose: setChosen,
-												strings,
-											} )
+										h(
+											'summary',
+											{ className: 'kw-versions__day' },
+											`${ group.label } (${ group.items.length })`
+										),
+										h(
+											'ul',
+											{
+												className: 'kw-versions__list',
+												role: 'list',
+											},
+											group.items.map( ( version ) =>
+												h( VersionRow, {
+													key: version.id,
+													version,
+													day: group.label,
+													chosen,
+													onChoose: setChosen,
+													onPreview: () =>
+														setPreview( {
+															version,
+															day: group.label,
+														} ),
+													strings,
+												} )
+											)
 										)
 									)
 								)
 							)
-						)
-					: null
-			),
-			h(
-				'div',
-				{ className: 'kw-form__footer' },
-				error
-					? h(
-							'p',
-							{ className: 'kw-form__error', role: 'alert' },
-							error
-						)
-					: null,
-				h(
-					Button,
-					{
-						...SIZE,
-						variant: 'primary',
-						type: 'submit',
-						isBusy: saving,
-						disabled: ! chosen || saving,
-						accessibleWhenDisabled: true,
-					},
-					saving ? strings.saving : strings.versionRestore
+						: null
 				),
 				h(
-					Button,
-					{ ...SIZE, variant: 'tertiary', onClick: onClose },
-					strings.cancel
+					'div',
+					{ className: 'kw-form__footer' },
+					error
+						? h(
+								'p',
+								{ className: 'kw-form__error', role: 'alert' },
+								error
+							)
+						: null,
+					h(
+						Button,
+						{
+							...SIZE,
+							variant: 'primary',
+							type: 'submit',
+							isBusy: saving,
+							disabled: ! chosen || saving,
+							accessibleWhenDisabled: true,
+						},
+						saving ? strings.saving : strings.versionRestore
+					),
+					h(
+						Button,
+						{ ...SIZE, variant: 'tertiary', onClick: onClose },
+						strings.cancel
+					)
 				)
 			)
 		)
