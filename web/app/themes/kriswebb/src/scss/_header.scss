@@ -175,6 +175,7 @@
 	background: var(--color-bg);
 	color: var(--color-text);
 }
+.edit-link { padding: 0; cursor: pointer; }
 .edit-link:hover { border-style: solid; border-color: var(--color-text); }
 
 /* With a mouse the pencil appears when the area is hovered; keyboard focus shows it too.

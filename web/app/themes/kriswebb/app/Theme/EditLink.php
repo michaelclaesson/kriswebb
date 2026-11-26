@@ -24,10 +24,15 @@ final class EditLink
             return;
         }
         ?>
+		<?php // Editors with the front-end editor change it in a dialog on the page; others go to the Customizer.?>
+		<?php if (\Kriswebb\Editor\Dock::isVisible()) : ?>
+		<button type="button" class="edit-link" data-kw-action="site">
+		<?php else : ?>
 		<a class="edit-link" href="<?php echo esc_url(self::url($section)); ?>">
+		<?php endif; ?>
 			<svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
 			<span class="screen-reader-text"><?php echo esc_html($label); ?></span>
-		</a>
+		<?php echo \Kriswebb\Editor\Dock::isVisible() ? '</button>' : '</a>'; ?>
 		<?php
     }
 

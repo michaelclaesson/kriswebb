@@ -1196,3 +1196,33 @@ msgstr "Redigera nyhet"
 
 msgid "Publishing"
 msgstr "Publicering"
+
+msgid "Header and footer"
+msgstr "Sidhuvud och sidfot"
+
+msgid "Header"
+msgstr "Sidhuvud"
+
+msgid "Site name"
+msgstr "Webbplatsens namn"
+
+msgid "Shown as the logo if no logo is chosen, and used as the logo's alt text."
+msgstr "Visas som logotyp om ingen logotyp är vald och används som logotypens alternativtext."
+
+msgid "A site name is needed."
+msgstr "Ett webbplatsnamn behövs."
+
+msgid "Logo"
+msgstr "Logotyp"
+
+msgid "Clear a column to hide it."
+msgstr "Töm en kolumn för att dölja den."
+
+msgid "Use {year} for the current year and {site_name} for the site name. Clear it to hide the line."
+msgstr "Använd {year} för aktuellt år och {site_name} för webbplatsens namn. Töm fältet för att dölja raden."
+
+msgid "Edit the menus in the admin"
+msgstr "Redigera menyerna i admin"
+
+msgid "The main menu and the footer links are menus."
+msgstr "Huvudmenyn och länkarna i sidfoten är menyer."

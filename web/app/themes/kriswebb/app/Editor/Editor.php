@@ -26,6 +26,7 @@ final class Editor
         add_action('rest_api_init', [SettingsController::class, 'register']);
         add_action('rest_api_init', [CategoriesController::class, 'register']);
         add_action('rest_api_init', [NoticeController::class, 'register']);
+        add_action('rest_api_init', [SiteController::class, 'register']);
         add_action('rest_api_init', [SearchController::class, 'register']);
         add_action('rest_api_init', [VersionsController::class, 'register']);
         add_action('rest_api_init', [Lock::class, 'register']);
@@ -112,6 +113,7 @@ final class Editor
                     ? ['path' => '/' . RestController::ROUTE_NAMESPACE . '/posts/' . $post->ID . '/lock'] + Lock::status($post->ID)
                     : null,
                 'notice' => self::noticeData(),
+                'site' => SiteController::allowed() ? SiteController::data() : null,
                 'categories' => [
                     'path' => '/' . RestController::ROUTE_NAMESPACE . '/categories',
                     'canManage' => current_user_can('manage_categories'),
@@ -317,6 +319,22 @@ final class Editor
             'cancelEditTitle' => __('Undo your changes?', 'kriswebb'),
             'cancelEditText' => __('Everything you have changed since you started editing is undone, and the page goes back to how it was.', 'kriswebb'),
             'cancelEditConfirm' => __('Undo changes', 'kriswebb'),
+            'siteTitle' => __('Header and footer', 'kriswebb'),
+            'siteNameNeeded' => __('A site name is needed.', 'kriswebb'),
+            'siteHeader' => __('Header', 'kriswebb'),
+            'siteFooter' => __('Footer', 'kriswebb'),
+            'siteName' => __('Site name', 'kriswebb'),
+            'siteNameHelp' => __('Shown as the logo if no logo is chosen, and used as the logo\'s alt text.', 'kriswebb'),
+            'siteLogo' => __('Logo', 'kriswebb'),
+            'siteLogoDark' => __('Dark mode logo', 'kriswebb'),
+            'siteLogoDarkHelp' => __('Optional. Shown instead of the logo in dark mode, for example a light version of the logo.', 'kriswebb'),
+            'siteCol1' => __('Footer column 1', 'kriswebb'),
+            'siteCol2' => __('Footer column 2', 'kriswebb'),
+            'siteFooterHelp' => __('Clear a column to hide it.', 'kriswebb'),
+            'siteCopy' => __('Copyright text', 'kriswebb'),
+            'siteCopyHelp' => __('Use {year} for the current year and {site_name} for the site name. Clear it to hide the line.', 'kriswebb'),
+            'siteMenus' => __('Edit the menus in the admin', 'kriswebb'),
+            'siteMenusHelp' => __('The main menu and the footer links are menus.', 'kriswebb'),
             'noticeTitle' => __('Global notice', 'kriswebb'),
             'noticeShow' => __('Show the notice on every page', 'kriswebb'),
             'noticeHelp' => __('Shown under the main menu on all pages of the site, for example about a disruption. A banner on a single page is added to that page instead.', 'kriswebb'),

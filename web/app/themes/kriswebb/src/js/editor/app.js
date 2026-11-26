@@ -20,6 +20,7 @@ import { CategoriesDialog } from './dialogs/categories.js';
 import { CreateDialog } from './dialogs/create.js';
 import { ModuleEditor } from './dialogs/module.js';
 import { NoticeDialog } from './dialogs/notice.js';
+import { SiteDialog } from './dialogs/site.js';
 import { SettingsDialog } from './dialogs/settings.js';
 import { VersionsDialog } from './dialogs/versions.js';
 import { Icon } from './icons.js';
@@ -62,7 +63,7 @@ apiFetch.use( ( options, next ) =>
 );
 
 export function App( { config, container } ) {
-	const { strings, path, create, post, categories, notice, lock } = config;
+	const { strings, path, create, post, categories, notice, site, lock } = config;
 	// Archives and the like have no modules to edit, but pages and news can still be created.
 	const editable = !! path && !! container;
 	const [ editing, setEditing ] = useState( false );
@@ -72,7 +73,7 @@ export function App( { config, container } ) {
 	const [ editKey, setEditKey ] = useState( null ); // Key (path) of the module open in the slide-out.
 	const [ addAt, setAddAt ] = useState( null ); // { parent, position } where a module is being added.
 	const [ removing, setRemoving ] = useState( null );
-	const [ dialog, setDialog ] = useState( null ); // 'page', 'news', 'settings', 'notice' or 'versions'.
+	const [ dialog, setDialog ] = useState( null ); // 'page', 'news', 'settings', 'notice', 'site' or 'versions'.
 	const [ list, setList ] = useState( null ); // Element the list is rendered into.
 	const [ banner, setBanner ] = useState( null ); // Element for the strip at the top of the page.
 	const [ cancelling, setCancelling ] = useState( false ); // Asking whether to undo the changes.
@@ -558,6 +559,7 @@ export function App( { config, container } ) {
 				'create-news': 'news',
 				settings: 'settings',
 				notice: 'notice',
+				site: 'site',
 				versions: 'versions',
 			}[ button ? button.dataset.kwAction : '' ];
 			if ( ! wanted ) {
@@ -957,6 +959,13 @@ export function App( { config, container } ) {
 		dialog === 'notice' && notice
 			? h( NoticeDialog, {
 					notice,
+					strings,
+					onClose: () => setDialog( null ),
+				} )
+			: null,
+		dialog === 'site' && site
+			? h( SiteDialog, {
+					site,
 					strings,
 					onClose: () => setDialog( null ),
 				} )
