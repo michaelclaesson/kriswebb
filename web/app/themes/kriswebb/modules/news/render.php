@@ -11,17 +11,33 @@
 
 defined('ABSPATH') || exit;
 
+$count = max(1, min(12, (int) $fields['count']));
 $args = [
     'post_type' => 'post',
     'post_status' => 'publish',
-    'posts_per_page' => max(1, min(12, (int) $fields['count'])),
     'ignore_sticky_posts' => true,
     'no_found_rows' => true,
+    'fields' => 'ids',
 ];
 if ('' !== $fields['category']) {
     $args['cat'] = (int) $fields['category'];
 }
-$query = new WP_Query($args);
+// Pinned news (WordPress "sticky" posts) always comes first, newest first, then the latest of the rest.
+$sticky = array_map('intval', (array) get_option('sticky_posts'));
+$pinned = $sticky ? (new WP_Query($args + ['post__in' => $sticky, 'posts_per_page' => $count]))->posts : [];
+$rest = count($pinned) < $count ? (new WP_Query($args + ['post__not_in' => $sticky, 'posts_per_page' => $count - count($pinned)]))->posts : [];
+$ids = array_map('intval', array_merge($pinned, $rest));
+$query = new WP_Query(
+    [
+        'post_type' => 'post',
+        'post_status' => 'publish',
+        'post__in' => $ids ?: [0],
+        'orderby' => 'post__in',
+        'posts_per_page' => $count,
+        'ignore_sticky_posts' => true,
+        'no_found_rows' => true,
+    ],
+);
 $has_posts = $query->have_posts();
 
 $heading = $render('heading');
@@ -51,7 +67,8 @@ $archive_url = $posts_page ? (string) get_permalink($posts_page) : home_url('/')
     while ($query->have_posts()) {
         $query->the_post();
         ?>
-			<li class="module-news__item post-card">
+			<li class="<?php echo esc_attr(implode(' ', Kriswebb\Theme\Posts::cardClasses('module-news__item post-card'))); ?>">
+				<?php Kriswebb\Theme\Posts::pinnedMark(); ?>
 				<?php if ('yes' === $fields['showCategories']) : ?>
 					<?php Kriswebb\Theme\Posts::categories(); ?>
 				<?php endif; ?>

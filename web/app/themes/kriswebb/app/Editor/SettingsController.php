@@ -3,7 +3,7 @@
 /**
  * REST routes for the settings of one page or news item in the front-end editor.
  *
- *   POST   /kriswebb/v1/posts/<id>   { title, excerpt, categories, status, locks }   status: publish or draft; locks (administrators): { add, remove, move }
+ *   POST   /kriswebb/v1/posts/<id>   { title, excerpt, categories, pinned, status, locks }   status: publish or draft; locks (administrators): { add, remove, move }
  *   DELETE /kriswebb/v1/posts/<id>                                 moves it to the trash
  *
  * @package Kriswebb
@@ -88,6 +88,15 @@ final class SettingsController
             $data['post_status'] = $request['status'];
         }
 
+        // Pinned news is WordPress's own "sticky" setting. Pinning is a publishing decision.
+        $pin = null;
+        if (isset($request['pinned']) && 'post' === $post->post_type) {
+            if (! current_user_can('publish_post', $post->ID)) {
+                return Permissions::forbidden(__('You are not allowed to pin news.', 'kriswebb'));
+            }
+            $pin = rest_sanitize_boolean($request['pinned']);
+        }
+
         // The locks for editors are an administrator's: anyone else asking for them is refused.
         $locks = $request['locks'];
         if (null !== $locks && ! Permissions::isAdmin()) {
@@ -97,6 +106,9 @@ final class SettingsController
         $result = wp_update_post(wp_slash($data), true);
         if ($result instanceof WP_Error) {
             return $result;
+        }
+        if (null !== $pin) {
+            $pin ? stick_post($post->ID) : unstick_post($post->ID);
         }
         if (is_array($locks)) {
             Permissions::savePageLocks($post->ID, $locks);

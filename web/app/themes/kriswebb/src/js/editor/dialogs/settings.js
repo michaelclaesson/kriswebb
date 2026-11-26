@@ -27,6 +27,7 @@ export function SettingsDialog( {
 		title: post.title,
 		excerpt: post.excerpt,
 		categories: post.categories,
+		pinned: !! post.pinned,
 		status: post.status === 'publish' ? 'publish' : 'draft',
 		locks: post.locks || {
 			edit: false,
@@ -66,7 +67,11 @@ export function SettingsDialog( {
 		const data = {
 			title: values.title,
 			...( post.type === 'post'
-				? { excerpt: values.excerpt, categories: values.categories }
+				? {
+						excerpt: values.excerpt,
+						categories: values.categories,
+						...( post.canPin ? { pinned: values.pinned } : {} ),
+				  }
 				: {} ),
 			...( statusChanged ? { status: values.status } : {} ),
 			// What editors may not do on the page: an administrator's setting.
@@ -87,6 +92,7 @@ export function SettingsDialog( {
 						? {
 								excerpt: values.excerpt,
 								categories: values.categories,
+								pinned: values.pinned,
 							}
 						: {} ),
 					...( statusChanged ? { status: values.status } : {} ),
@@ -170,6 +176,19 @@ export function SettingsDialog( {
 							strings,
 							onChange: set( 'categories' ),
 						} )
+					: null,
+				post.type === 'post' && post.canPin
+					? h(
+							'div',
+							{ className: 'kw-field' },
+							h( CheckboxControl, {
+								__nextHasNoMarginBottom: true,
+								label: strings.pinned,
+								help: strings.pinnedHelp,
+								checked: values.pinned,
+								onChange: set( 'pinned' ),
+							} )
+						)
 					: null,
 				canChangeStatus
 					? h(

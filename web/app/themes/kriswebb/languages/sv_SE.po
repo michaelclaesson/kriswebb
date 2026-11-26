@@ -1178,3 +1178,15 @@ msgstr "Att ändra innehållet i moduler, lägga till, ta bort och flytta dem ka
 
 msgid "Changing the content of modules"
 msgstr "Ändra innehåll i moduler"
+
+msgid "You are not allowed to pin news."
+msgstr "Du har inte behörighet att nåla fast nyheter."
+
+msgid "Pin this news item"
+msgstr "Nåla fast nyheten"
+
+msgid "A pinned item is always first in the news lists and stands out."
+msgstr "En fastnålad nyhet ligger alltid först i nyhetslistorna och sticker ut."
+
+msgid "Pinned"
+msgstr "Fastnålad"

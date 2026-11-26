@@ -87,6 +87,24 @@
 	overflow-wrap: anywhere;
 }
 
+.post-card--pinned {
+	position: relative;
+	border-color: var(--color-link-on-panel);
+	box-shadow: inset 0 .25rem 0 var(--color-link-on-panel), var(--panel-shadow);
+}
+
+.post-pinned {
+	position: absolute;
+	top: clamp(1rem, 2.5vw, 1.5rem);
+	right: clamp(1rem, 2.5vw, 1.5rem);
+	display: flex;
+	color: var(--color-link-on-panel);
+}
+.post-pinned .icon { width: 1.5rem; height: 1.5rem; transform: rotate(45deg); }
+
+/* Keep the first lines clear of the pin. */
+.post-card--pinned > :not(.post-pinned) { padding-right: 2.25rem; }
+
 .post-categories a {
 	display: inline-block;
 	padding: .125rem .5rem;

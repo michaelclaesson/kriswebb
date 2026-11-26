@@ -58,6 +58,12 @@
 
 .module-news__list--cards .post-card__title { font-size: var(--news-card-title-size, 1.25rem); }
 
+/* Pinned news: the same mark as on the news page, stronger than the module's own card border. */
+.module-news__list .module-news__item.post-card--pinned {
+	border-color: var(--color-link-on-panel);
+	box-shadow: inset 0 .25rem 0 var(--color-link-on-panel), var(--panel-shadow);
+}
+
 @media (forced-colors: active) {
 	.module-news__list .module-news__item { border-color: CanvasText; }
 }

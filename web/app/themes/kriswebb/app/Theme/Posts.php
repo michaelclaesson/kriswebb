@@ -65,6 +65,70 @@ final class Posts
 		<?php
     }
 
+    public static function boot(): void
+    {
+        add_filter('the_posts', [self::class, 'pinFirstInCategory'], 10, 2);
+    }
+
+    /**
+     * Class for a news card: "post-card--pinned" when the current post is pinned. WordPress's own
+     * "sticky" class only exists on the news page, so the styling does not rely on it.
+     *
+     * @param string $extra Other classes.
+     * @return string[]
+     */
+    public static function cardClasses(string $extra = 'post-card'): array
+    {
+        return get_post_class($extra . (is_sticky() ? ' post-card--pinned' : ''));
+    }
+
+    /**
+     * WordPress puts pinned posts first on the news page only. Do the same on the first page of a
+     * category: its pinned posts first, also those that are older than the page's posts.
+     *
+     * @param \WP_Post[] $posts Posts of the query.
+     * @param \WP_Query  $query The query.
+     * @return \WP_Post[]
+     */
+    public static function pinFirstInCategory(array $posts, \WP_Query $query): array
+    {
+        if (! $query->is_main_query() || ! $query->is_category() || $query->is_paged()) {
+            return $posts;
+        }
+        $sticky = array_map('intval', (array) get_option('sticky_posts'));
+        $term = (int) $query->get_queried_object_id();
+        if (! $sticky || ! $term) {
+            return $posts;
+        }
+        $pinned = get_posts(
+            [
+                'post_type' => 'post',
+                'post_status' => 'publish',
+                'post__in' => $sticky,
+                'cat' => $term,
+                'posts_per_page' => -1,
+                'ignore_sticky_posts' => true,
+                'no_found_rows' => true,
+            ],
+        );
+        if (! $pinned) {
+            return $posts;
+        }
+        $pinned_ids = wp_list_pluck($pinned, 'ID');
+        $rest = array_filter($posts, static fn(\WP_Post $post) => ! in_array($post->ID, $pinned_ids, true));
+        return array_merge($pinned, array_values($rest));
+    }
+
+    /**
+     * A visible (text, not color alone) mark on the current post when it is pinned.
+     */
+    public static function pinnedMark(): void
+    {
+        if (is_sticky()) {
+            echo '<span class="post-pinned">' . Icons::svg('pin') . '<span class="screen-reader-text">' . esc_html__('Pinned', 'kriswebb') . '</span></span>';
+        }
+    }
+
     /**
      * Prints the categories of the current post as text (not as color alone).
      */

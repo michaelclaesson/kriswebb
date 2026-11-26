@@ -17,7 +17,8 @@ if (! have_posts()) {
     while (have_posts()) {
         the_post();
         ?>
-		<article <?php post_class('post-card'); ?>>
+		<article class="<?php echo esc_attr(implode(' ', Kriswebb\Theme\Posts::cardClasses())); ?>">
+			<?php Kriswebb\Theme\Posts::pinnedMark(); ?>
 			<?php Kriswebb\Theme\Posts::categories(); ?>
 			<h2 class="post-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?> <span class="post-card__arrow" aria-hidden="true">→</span></a></h2>
 			<div class="post-card__excerpt"><?php the_excerpt(); ?></div>
