@@ -75,10 +75,17 @@ final class Dock
             $actions[] = ['notice', __('Global notice', 'kriswebb')];
         }
         if (is_singular(['page', 'post']) && current_user_can('edit_post', (int) get_queried_object_id())) {
-            $actions[] = ['settings', __('Settings', 'kriswebb')];
             $actions[] = ['versions', __('Earlier versions', 'kriswebb')];
         }
         return $actions;
+    }
+
+    /**
+     * Whether the page or news item being viewed has settings the user may change.
+     */
+    private static function hasSettings(): bool
+    {
+        return is_singular(['page', 'post']) && current_user_can('edit_post', (int) get_queried_object_id());
     }
 
     /**
@@ -113,6 +120,12 @@ final class Dock
 		<aside class="kw-dock<?php echo $solo ? ' kw-dock--solo' : ''; ?>" aria-label="<?php esc_attr_e('Editing tools', 'kriswebb'); ?>">
 			<?php // The front-end editor puts its buttons here on pages built from modules.?>
 			<div class="kw-dock__editor" id="kriswebb-dock-editor"></div>
+			<?php if (self::hasSettings()) : ?>
+				<button type="button" class="kw-chip kw-dock__settings" data-kw-action="settings">
+					<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="17" y2="17"/><circle cx="9" cy="7" r="2.25" fill="var(--color-bg)"/><circle cx="15" cy="17" r="2.25" fill="var(--color-bg)"/></svg>
+					<span class="kw-dock__settings-label"><?php esc_html_e('Settings', 'kriswebb'); ?></span>
+				</button>
+			<?php endif; ?>
 			<details class="kw-dock__menu">
 				<summary class="kw-dock__more">
 					<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>

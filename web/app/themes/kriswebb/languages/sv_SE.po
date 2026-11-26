@@ -1190,3 +1190,9 @@ msgstr "En fastnålad nyhet ligger alltid först i nyhetslistorna och sticker ut
 
 msgid "Pinned"
 msgstr "Fastnålad"
+
+msgid "Edit news item"
+msgstr "Redigera nyhet"
+
+msgid "Publishing"
+msgstr "Publicering"

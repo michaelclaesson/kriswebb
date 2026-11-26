@@ -62,7 +62,7 @@ export function FormFooter( {
 						{
 							...SIZE,
 							key: 'cancel',
-							variant: 'tertiary',
+							variant: 'secondary',
 							onClick: onCancel,
 						},
 						strings.cancel

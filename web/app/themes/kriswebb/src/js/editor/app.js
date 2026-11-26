@@ -83,6 +83,21 @@ export function App( { config, container } ) {
 	const changed = useRef( false ); // Whether anything was saved since editing started.
 	const held = useRef( false ); // Whether this page holds the editing lock.
 	const starting = useRef( false );
+	// After a reload the page can be rendered before the old page's request to give up the lock has
+	// arrived: "you are editing in another tab" is then asked again a few times before it is believed.
+	useEffect( () => {
+		if ( ! lock || ! lock.holder || ! lock.holder.mine ) {
+			return;
+		}
+		const timers = [ 600, 1800, 4000 ].map( ( delay ) =>
+			window.setTimeout( () => {
+				apiFetch( { path: lock.path } )
+					.then( ( status ) => setHolder( status.holder ) )
+					.catch( () => {} );
+			}, delay )
+		);
+		return () => timers.forEach( window.clearTimeout );
+	}, [] ); // eslint-disable-line react-hooks/exhaustive-deps
 	const holderNow = useRef( holder );
 	holderNow.current = holder;
 	/** "<Name> is editing this page right now", or that you are doing so yourself in another tab. */
@@ -170,8 +185,11 @@ export function App( { config, container } ) {
 			const section = sections[ items.indexOf( item ) ];
 			return section
 				? section.querySelector(
-						':scope > .kw-item__body > .module'
-					) || section.querySelector( ':scope > .kw-item__body' )
+						':scope > .kw-item__body > .module, :scope > .kw-news-edit > .kw-item__body > .module'
+					) ||
+						section.querySelector(
+							':scope > .kw-item__body, :scope > .kw-news-edit > .kw-item__body'
+						)
 				: null;
 		} );
 	};
@@ -508,6 +526,13 @@ export function App( { config, container } ) {
 		createNews: () => setDialog( 'news' ),
 		canEditCategories: categories.canManage,
 		editCategories: () => setDialog( 'categories' ),
+		// The lock of this page is given up first, so the news item (and this page) can be edited by others.
+		editNews: ( url ) => {
+			setBusy( true );
+			endSession( 'end', () => {
+				window.location.href = `${ url.split( '#' )[ 0 ] }#${ EDIT_HASH }`;
+			} );
+		},
 	};
 
 	// Closing the slide-out returns focus to the Edit button of that module.

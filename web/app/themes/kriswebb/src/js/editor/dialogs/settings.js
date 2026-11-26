@@ -177,35 +177,46 @@ export function SettingsDialog( {
 							onChange: set( 'categories' ),
 						} )
 					: null,
-				post.type === 'post' && post.canPin
+				canChangeStatus || ( post.type === 'post' && post.canPin )
 					? h(
-							'div',
-							{ className: 'kw-field' },
-							h( CheckboxControl, {
-								__nextHasNoMarginBottom: true,
-								label: strings.pinned,
-								help: strings.pinnedHelp,
-								checked: values.pinned,
-								onChange: set( 'pinned' ),
-							} )
-						)
-					: null,
-				canChangeStatus
-					? h(
-							'div',
-							{ className: 'kw-field' },
-							h( SelectControl, {
-								...SIZE,
-								__nextHasNoMarginBottom: true,
-								label: strings.status,
-								value: values.status,
-								options: statusOptions(
-									strings,
-									strings.statusPublished,
-									strings.statusDraft
-								),
-								onChange: set( 'status' ),
-							} )
+							'fieldset',
+							{ className: 'kw-group' },
+							h(
+								'legend',
+								{ className: 'kw-group__legend' },
+								strings.publishing
+							),
+						post.type === 'post' && post.canPin
+							? h(
+									'div',
+									{ className: 'kw-field' },
+									h( CheckboxControl, {
+										__nextHasNoMarginBottom: true,
+										label: strings.pinned,
+										help: strings.pinnedHelp,
+										checked: values.pinned,
+										onChange: set( 'pinned' ),
+									} )
+								)
+							: null,
+						canChangeStatus
+							? h(
+									'div',
+									{ className: 'kw-field' },
+									h( SelectControl, {
+										...SIZE,
+										__nextHasNoMarginBottom: true,
+										label: strings.status,
+										value: values.status,
+										options: statusOptions(
+											strings,
+											strings.statusPublished,
+											strings.statusDraft
+										),
+										onChange: set( 'status' ),
+									} )
+								)
+							: null
 						)
 					: null,
 				post.canLock
@@ -262,7 +273,7 @@ export function SettingsDialog( {
 								...SIZE,
 								key: 'delete',
 								className: 'kw-form__delete',
-								variant: 'tertiary',
+								variant: 'secondary',
 								isDestructive: true,
 								onClick: () => setDeleting( true ),
 							},

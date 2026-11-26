@@ -2,7 +2,7 @@
  * The list shown in editing mode: one item per module with its actions, the "add" slots
  * between them, and the boxes of a container (the columns of a columns module).
  */
-import { h, Tooltip, useRef, useState } from './wp.js';
+import { h, Tooltip, useLayoutEffect, useRef, useState } from './wp.js';
 import { Icon } from './icons.js';
 import { keyOf } from './shared.js';
 
@@ -13,6 +13,68 @@ export function Preview( { html, className } ) {
 		inert: '',
 		dangerouslySetInnerHTML: { __html: html },
 	} );
+}
+
+/**
+ * A news module in editing mode: the module as visitors see it, with a pencil on each news card
+ * that leads to that news item in editing mode. The preview is inert, so the pencils are a layer
+ * of their own on top of it, placed over the cards.
+ */
+function NewsPreview( { html, className, strings, actions, busy } ) {
+	const wrap = useRef( null );
+	const [ cards, setCards ] = useState( [] );
+	useLayoutEffect( () => {
+		const measure = () => {
+			if ( ! wrap.current ) {
+				return;
+			}
+			const origin = wrap.current.getBoundingClientRect();
+			setCards(
+				[ ...wrap.current.querySelectorAll( '.module-news__item' ) ]
+					.map( ( card ) => {
+						const link = card.querySelector( '.post-card__title a' );
+						const box = card.getBoundingClientRect();
+						return link
+							? {
+									url: link.href,
+									title: link.textContent
+										.replace( /\s*→\s*$/, '' )
+										.trim(),
+									top: box.top - origin.top,
+									right: origin.right - box.right,
+								}
+							: null;
+					} )
+					.filter( Boolean )
+			);
+		};
+		measure();
+		const observer = new window.ResizeObserver( measure );
+		observer.observe( wrap.current );
+		return () => observer.disconnect();
+	}, [ html ] );
+
+	return h(
+		'div',
+		{ className: 'kw-news-edit', ref: wrap },
+		h( Preview, { html, className } ),
+		cards.map( ( card ) =>
+			h(
+				'button',
+				{
+					key: card.url,
+					type: 'button',
+					className: 'kw-news-pencil',
+					style: { top: card.top, right: card.right },
+					'aria-label': `${ strings.editNewsPost }: ${ card.title }`,
+					'aria-disabled': busy || undefined,
+					title: strings.editNewsPost,
+					onClick: busy ? undefined : () => actions.editNews( card.url ),
+				},
+				h( Icon, { name: 'edit', size: 18 } )
+			)
+		)
+	);
 }
 
 /**
@@ -559,9 +621,18 @@ export function Item( {
 						)
 					)
 				)
-			: h( Preview, {
-					html: item.html,
-					className: `kw-item__body${ isModule ? '' : ' kw-item__body--text' }`,
-				} )
+			: isModule && item.name === 'news' && item.enabled
+				? h( NewsPreview, {
+						html: item.html,
+						className: 'kw-item__body',
+						strings,
+						actions,
+						busy,
+					} )
+				: h( Preview, {
+						html: item.html,
+						className: `kw-item__body${ isModule ? '' : ' kw-item__body--text' }`,
+					} )
 	);
 }
+

@@ -111,6 +111,17 @@ $shadow: 0 .125rem .375rem rgb(0 0 0 / .12), 0 .5rem 1.5rem rgb(0 0 0 / .14);
 .kw-dock__busy { display: inline-flex; padding: 0 .25rem; }
 .kw-dock__busy .components-spinner { margin: 0; }
 .kw-dock__menu { position: relative; }
+@media (max-width: 30rem) {
+	.kw-dock__settings { padding-inline: .75rem; }
+	.kw-dock__settings-label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
 
 .kw-dock__more {
 	display: inline-flex;
@@ -313,7 +324,8 @@ html { scroll-padding-bottom: 6rem; }
 .kw-badge--lock { display: inline-flex; align-items: center; gap: .25rem; color: var(--color-text); background: none; }
 
 /* A module locked for the current user: grayed out, with the lock written out in its bar (never by color alone). */
-.kw-item.is-frozen > .kw-item__body { opacity: .5; filter: grayscale(1); }
+.kw-item.is-frozen > .kw-item__body,
+.kw-item.is-frozen > .kw-news-edit { opacity: .5; filter: grayscale(1); }
 
 /* A hidden module is shown faded, with its state written out next to its name (never by color alone). */
 .kw-item.is-hidden .kw-item__body { opacity: .4; }
@@ -880,3 +892,25 @@ a.kw-draftbar__button { text-decoration: none; }
 	.kw-versions__item:has(input:focus-visible),
 	.kw-versions__preview:focus-visible { outline-color: Highlight; }
 }
+
+/* A news module while editing: a pencil over the top right corner of each news card. */
+.kw-news-edit { position: relative; }
+.kw-news-pencil {
+	position: absolute;
+	margin: .75rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: 0;
+	border: 1px solid var(--color-border);
+	border-radius: 50%;
+	color: var(--color-text);
+	background: var(--color-bg);
+	cursor: pointer;
+}
+.kw-news-pencil:hover { border-color: var(--color-text); }
+.kw-news-pencil[aria-disabled="true"] { opacity: .6; cursor: default; }
+/* The pin moves aside for the pencil. */
+.modules--editing .post-pinned { right: calc(clamp(1rem, 2.5vw, 1.5rem) + 2.75rem); }
