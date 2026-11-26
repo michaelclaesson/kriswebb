@@ -158,10 +158,61 @@
 	.header-tools { order: 2; }
 	.nav-toggle { order: 3; }
 	.main-nav { order: 10; flex-basis: 100%; }
-	.main-nav.is-collapsible:not(.is-open) { display: none; }
 	.main-nav__list { flex-direction: column; }
 	.main-nav__list a { display: block; }
+
+	/* With JavaScript the menu slides in from the right instead of pushing the page down. */
+	.main-nav.is-collapsible {
+		position: fixed;
+		inset: 0 0 0 auto;
+		z-index: 1000;
+		flex-basis: auto;
+		width: min(22rem, 100%);
+		padding: 4.5rem var(--space) var(--space);
+		overflow-y: auto;
+		background: var(--color-bg);
+		box-shadow: -.5rem 0 1.5rem rgb(0 0 0 / .2);
+		transform: translateX(100%);
+		visibility: hidden;
+		transition: transform .25s ease, visibility 0s linear .25s;
+	}
+	.main-nav.is-collapsible.is-open {
+		transform: none;
+		visibility: visible;
+		transition: transform .25s ease;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.main-nav.is-collapsible,
+		.main-nav.is-collapsible.is-open { transition: none; }
+	}
 }
+
+:root.nav-open { overflow: hidden; }
+.nav-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 999;
+	background: rgb(0 0 0 / .4);
+}
+.nav-backdrop[hidden] { display: none; }
+.nav-close {
+	position: absolute;
+	top: var(--space);
+	right: var(--space);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border: 2px solid transparent;
+	border-radius: 50%;
+	background: var(--color-secondary);
+	color: var(--color-on-secondary);
+	cursor: pointer;
+}
+.nav-close:hover { border-color: var(--color-border); }
+.main-nav:not(.is-collapsible) .nav-close { display: none; }
 .site-header--burger { @include collapsed-nav; }
 
 @media (max-width: 48em) {
